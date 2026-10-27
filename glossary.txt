@@ -1,0 +1,16 @@
+# Глосарій: англійською = українською. Один термін на рядок. Редагуй під себе.
+Tom Nook = Том Нук
+Timmy = Тіммі
+Tommy = Томмі
+Isabelle = Ізабель
+Blathers = Блезерс
+K.K. Slider = К.К. Слайдер
+Bells = дзвоники
+Nook Miles = Нук-милі
+Nook Miles+ = Нук-милі+
+Resident Services = Центр обслуговування мешканців
+DIY recipe = рецепт DIY
+turnip = ріпа
+villager = мешканець
+island = острів
+museum = музей

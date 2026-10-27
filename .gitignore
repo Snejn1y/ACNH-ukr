@@ -1,0 +1,14 @@
+romfs/
+mod/
+state/
+work/
+prod.keys
+title.keys
+*.keys
+__pycache__/
+*.pyc
+tools/RomfsExtract/bin/
+tools/RomfsExtract/obj/
+tools/*.exe
+.superpowers/
+.pytest_cache/

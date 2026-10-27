@@ -1,0 +1,126 @@
+from acnhua.formats.msbt import load_archive, raw_to_markup
+from acnhua.tags import (VARIANT_LABELS, Masked, Tag, decode_variants,
+                         encode_variants, mask, split_markup, unmask)
+
+
+def test_decode_player_gender():
+    assert decode_variants(Tag(50, 6, "000002003004", False)) == ("", ["", "а"])
+
+
+def test_decode_headed_types():
+    assert decode_variants(Tag(50, 24, "120000cd04003e043904040030044f040000", False)) is not None
+    t = Tag(50, 17, "0e0000cd04003e043904040030044f040000", False)
+    assert decode_variants(t) == ("0e0000cd", ["ой", "ая", ""])
+    # 50.9 head is always 2 bytes, even when it is 0000 (would also parse as an empty variant)
+    t = Tag(50, 9, "000000000200300404003e043204", False)
+    assert decode_variants(t) == ("0000", ["", "а", "ов"])
+
+
+def test_decode_non_variant_tags():
+    for t in [Tag(50, 0, "010000cd", False), Tag(50, 23, "01cd", False), Tag(50, 3, "", False),
+              Tag(125, 0, "0000", False), Tag(110, 14, "", True),
+              Tag(50, 6, "0000", False),          # only one variant
+              Tag(50, 6, "0200", False),          # truncated
+              Tag(50, 6, "02007b0002003004", False)]:  # '{' inside a variant
+        assert decode_variants(t) is None, t
+
+
+def test_variant_labels():
+    assert VARIANT_LABELS[6] == "чол|жін"
+    assert VARIANT_LABELS[22] == "наз|знах|дав|род"
+    for ty, n in {5: 2, 6: 2, 7: 2, 9: 3, 17: 3, 22: 4, 24: 4}.items():
+        assert len(VARIANT_LABELS[ty].split("|")) == n
+
+
+def test_encode_decode_roundtrip_all_ru(corpus_ru_tags):   # усі теги 50.x з корпусу
+    decoded = 0
+    for t in corpus_ru_tags:
+        d = decode_variants(t)
+        if d:
+            decoded += 1
+            assert encode_variants(t.group, t.type, *d) == t
+            assert len(d[1]) == len(VARIANT_LABELS[t.type].split("|")), t
+    assert decoded > 1000
+
+
+def test_split_markup_roundtrip_all_ru(romfs_message):
+    for path in sorted(romfs_message.glob("*_EUru.sarc.zs")):
+        for msbt in load_archive(path).values():
+            for raw in msbt.messages:
+                mk = raw_to_markup(raw)
+                assert "".join(map(str, split_markup(mk))) == mk
+                m = mask(mk)
+                assert unmask(m.text, m) == (mk, [])
+
+
+def test_split_markup():
+    assert split_markup("a{50.3}b{/110.14}{125.0:0000}") == [
+        "a", Tag(50, 3, "", False), "b", Tag(110, 14, "", True), Tag(125, 0, "0000", False)]
+    assert split_markup("") == []
+
+
+def test_mask_unmask_identity():
+    ru = "Я смастерил{50.6:000002003004}\n{50.23:01cd}{125.0:0000}!"
+    m = mask(ru)
+    assert m.text == "Я смастерил{0:|а}\n[[1]][[2]]!"
+    assert unmask(m.text, m) == (ru, [])
+
+
+def test_unmask_ukrainian_variants():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    out, errs = unmask("Я змайструва{0:в|ла}!", m)
+    assert errs == [] and decode_variants(split_markup(out)[1]) == ("", ["в", "ла"])
+
+
+def test_unmask_reordered_placeholders():
+    m = mask("{50.23:01cd}{125.0:0000} {115.0:00cd}")
+    out, errs = unmask("[[2]] [[0]][[1]]", m)
+    assert errs == [] and out == "{115.0:00cd} {50.23:01cd}{125.0:0000}"
+
+
+def test_unmask_missing_placeholder():      # "[[1]]" відсутній → помилка "[[1]] x0"
+    m = mask("Я смастерил{50.6:000002003004}\n{50.23:01cd}{125.0:0000}!")
+    out, errs = unmask("Я змайструва{0:в|ла}\n[[2]]!", m)
+    assert out is None and any("[[1]] x0" in e for e in errs)
+
+
+def test_unmask_duplicate_placeholder():    # "[[1]]" двічі → помилка
+    m = mask("A{50.23:01cd}{125.0:0000}")
+    out, errs = unmask("A[[0]][[1]][[1]]", m)
+    assert out is None and any("[[1]] x2" in e for e in errs)
+
+
+def test_unmask_bad_variant_count():        # "{0:в}" для 2-варіантного тегу → помилка, без винятку
+    m = mask("Я смастерил{50.6:000002003004}!")
+    out, errs = unmask("Я змайструва{0:в}!", m)
+    assert out is None and errs
+    out, errs = unmask("Я змайструва{0:в|ла|ло}!", m)
+    assert out is None and errs
+
+
+def test_unmask_unknown_placeholder():      # "[[7]]" якого немає → помилка
+    m = mask("A{125.0:0000}")
+    out, errs = unmask("A[[0]][[7]]", m)
+    assert out is None and any("[[7]]" in e for e in errs)
+    out, errs = unmask("A[[0]]{7:а|б}", m)
+    assert out is None and any("{7:" in e for e in errs)
+
+
+def test_unmask_wrong_placeholder_kind():
+    m = mask("Я смастерил{50.6:000002003004}{125.0:0000}")
+    out, errs = unmask("Я змайстрував[[0]]{1:а|б}", m)
+    assert out is None and len(errs) >= 2
+
+
+def test_unmask_stray_braces_and_brackets():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    for bad in ["Я змайструва{0:в|ла}! {", "Я змайструва{0:в|ла}! }", "Я змайструва{0:в|ла} [[x]]",
+                "Я змайструва{0:в|ла} ]]", "Я змайструва{0:в|{ла}", "Я змайструва{0:в|ла}{50.6}"]:
+        out, errs = unmask(bad, m)
+        assert out is None and errs, bad
+
+
+def test_mask_returns_masked():
+    m = mask("plain")
+    assert m == Masked("plain", [])
+    assert unmask("", m) == ("", [])  # emptiness is checked elsewhere; structure is fine

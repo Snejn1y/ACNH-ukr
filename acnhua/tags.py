@@ -33,6 +33,8 @@ _BAD_VARIANT_CHARS = set("{}[]|")
 # unmask error suffix for an empty form where RU's full form is not empty; prompt.py maps it to a
 # Ukrainian retry hint
 EMPTY_FORM = "has an empty form — write the complete word for every form"
+SPACE_IN_FORM = "has spaces at the edge of a form — forms are trimmed words"
+GLUED_BEFORE = "has letters glued before it — write the whole word inside {n:…}, nothing before it"
 TAG_ORDER_BROKEN = "closes before it opens"
 COLOR_END = "ffff"   # {0.3:ffff} ends a colour run, any other {0.3:XXXX} starts one
 
@@ -127,15 +129,26 @@ def encode_variants(group: int, type: int, head_hex: str, variants: list) -> Tag
 
 
 # the word part right before a variant tag: letters/apostrophes, hyphens only inside the word
-# (\Z, not $: "$" would also match before a final "\n")
 _LETTER = "A-Za-z\u0400-\u04ff'"
-_STEM_RE = re.compile(rf"(?:[{_LETTER}]+-)*[{_LETTER}]+\Z")
+_LETTER_RE = re.compile(rf"[{_LETTER}]")
+
+
+def _is_letter(c: str) -> bool:
+    return bool(_LETTER_RE.fullmatch(c))
 
 
 def word_stem(text: str) -> str:
-    """Maximal run of word letters at the very end of `text` ("" if it ends otherwise)."""
-    m = _STEM_RE.search(text)
-    return m.group() if m else ""
+    """Maximal run of word letters at the very end of `text` ("" if it ends otherwise); a hyphen
+    counts only between letters. Scans backwards, linear in the stem length."""
+    i = len(text)
+    while i > 0:
+        if _is_letter(text[i - 1]):
+            i -= 1
+        elif text[i - 1] == "-" and i < len(text) and i > 1 and _is_letter(text[i - 2]):
+            i -= 1
+        else:
+            break
+    return text[i:]
 
 
 def mask(ru_markup: str) -> Masked:
@@ -248,6 +261,10 @@ def unmask(model_text: str, masked: Masked):
     decoded = [decode_variants(t) for t in masked.slots]
     counts = [0] * len(masked.slots)
     out, pos, order = [], 0, []
+    # variant slots that RU's own masked text has a letter right before (never, by construction:
+    # mask moves the maximal stem into the forms; kept so an RU echo always round-trips)
+    ru_glued = {int(r.group(2)) for r in _PH_RE.finditer(masked.text)
+                if r.group(2) is not None and r.start() and _is_letter(masked.text[r.start() - 1])}
     for m in _PH_RE.finditer(model_text):
         out.append(model_text[pos:m.start()])
         pos = m.end()
@@ -276,10 +293,20 @@ def unmask(model_text: str, masked: Masked):
             if not all(_ok_variant(f) for f in forms):
                 errors.append(f"{{{n}:…}} has bad characters in variants")
                 continue
-            if any(not f and r for f, r in zip(forms, masked.ru_forms(n))):
+            ru_forms = masked.ru_forms(n)
+            if any(not f and r for f, r in zip(forms, ru_forms)):
                 errors.append(f"{{{n}:…}} {EMPTY_FORM}")
                 continue
-            stem = masked.stems[n] if n < len(masked.stems) else ""
+            # forms are trimmed words (a few RU forms carry a trailing space: tolerated there)
+            if any(f != f.strip() and r == r.strip() for f, r in zip(forms, ru_forms)):
+                errors.append(f"{{{n}:…}} {SPACE_IN_FORM}")
+                continue
+            # the whole word goes inside {n:…}: a letter glued before it would double the stem
+            if (m.start() and _is_letter(model_text[m.start() - 1])
+                    and n not in ru_glued):
+                errors.append(f"{{{n}:…}} {GLUED_BEFORE}")
+                continue
+            stem =masked.stems[n] if n < len(masked.stems) else ""
             prefix, variants = split_forms(forms, stem, d[1])
             t = masked.slots[n]
             try:

@@ -218,3 +218,23 @@ def test_charset_without_db_clear_message(tmp_path):
     from acnhua.checks import load_charset
     with pytest.raises(RuntimeError, match="init"):
         load_charset(tmp_path / "missing.db")
+
+
+def test_charset_tmp_removed_on_write_failure(tmp_path, monkeypatch):
+    import os
+    import pytest
+    from acnhua import checks
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    db_path = tmp_path / "state" / "t.db"
+    db = StateDB(db_path)
+    db.upsert_entries([Entry("A", "f", "l", "Hello", "Привет")])
+    db.close()
+
+    def boom(*a):
+        raise OSError("disk full")
+    monkeypatch.setattr(checks.os, "replace", boom)
+    with pytest.raises(OSError):
+        checks.build_charset(db_path)
+    assert not list(db_path.parent.glob("*.tmp"))
+    assert os.path.exists(db_path)

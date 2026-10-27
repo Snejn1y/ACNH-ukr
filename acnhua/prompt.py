@@ -5,7 +5,7 @@ marker, while the meaning and tone come from EN. All illustrations are synthetic
 """
 from .checks import ELLIPSIS, prompt_en, stand_in, visible_text
 from .corpus import Entry
-from .tags import EMPTY_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag, decode_variants
+from .tags import EMPTY_FORM, GLUED_BEFORE, SPACE_IN_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag, decode_variants
 
 _WHO = {
     5: "стать персонажа, підставленого в текст",
@@ -56,6 +56,9 @@ _ERROR_HINTS = {
                 "літери й звичайну пунктуацію)",
 }
 _EMPTY_FORM_HINT = "порожня форма; у кожній формі {n:…} напиши повне українське слово"
+_GLUED_HINT = ("перед {n:…} приліплено літери; пиши ціле слово всередині {n:…}, "
+               "нічого не приліплюй перед маркером")
+_SPACE_HINT = "пробіли на краях форми; кожна форма {n:…} — слово без пробілів на початку й у кінці"
 _VARIANT_COUNT_HINT = "кількість форм у {n:…} має бути така сама, як у RU; кожна форма — повне слово"
 _TAG_ORDER_HINT = "маркер кінця стоїть перед маркером початку; збережи порядок початок/кінець як у RU"
 
@@ -63,6 +66,10 @@ _TAG_ORDER_HINT = "маркер кінця стоїть перед маркер�
 def _hint_text(error: str):
     if error.endswith(EMPTY_FORM):
         return _EMPTY_FORM_HINT
+    if error.endswith(GLUED_BEFORE):
+        return _GLUED_HINT
+    if error.endswith(SPACE_IN_FORM):
+        return _SPACE_HINT
     if TAG_ORDER_BROKEN in error:
         return _TAG_ORDER_HINT
     if "variants, expected" in error:

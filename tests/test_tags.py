@@ -1,5 +1,8 @@
+import re
+import time
+
 from acnhua.formats.msbt import load_archive, raw_to_markup
-from acnhua.tags import (EMPTY_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag,
+from acnhua.tags import (EMPTY_FORM, GLUED_BEFORE, SPACE_IN_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag,
                          common_prefix, decode_variants, encode_variants, mask, split_markup,
                          tags_reordered, unmask, variants_same_as_ru, word_stem)
 
@@ -44,6 +47,9 @@ def test_encode_decode_roundtrip_all_ru(corpus_ru_tags):   # усі теги 50.
     assert decoded > 1000
 
 
+_GLUED_RE = re.compile(r"[A-Za-zЀ-ӿ']\{[0-9]+:")
+
+
 def test_split_markup_roundtrip_all_ru(romfs_message):
     for path in sorted(romfs_message.glob("*_EUru.sarc.zs")):
         for msbt in load_archive(path).values():
@@ -52,6 +58,8 @@ def test_split_markup_roundtrip_all_ru(romfs_message):
                 assert "".join(map(str, split_markup(mk))) == mk
                 m = mask(mk)
                 assert unmask(m.text, m) == (mk, [])
+                # mask moves the maximal stem: no letter is ever glued before {n:
+                assert not _GLUED_RE.search(m.text), m.text
 
 
 def test_split_markup():
@@ -267,3 +275,42 @@ def test_unmask_order_violation_already_in_ru_is_tolerated():
     ru = f"a{C_END} b{C_START}c"                            # RU itself starts with an end
     out, errs = unmask("а[[0]] б[[1]]в", mask(ru))
     assert errs == []
+
+
+# ---------------------------------------------------------------- fix round 1
+
+def test_letters_glued_before_forms_is_error():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    for bad in ["Я змайстру{0:змайстрував|змайструвала}!",      # stem written twice
+                "Я змай{0:стрував|струвала}!",                   # split by hand: same rule
+                "Я з'{0:їв|їла}!"]:
+        out, errs = unmask(bad, m)
+        assert out is None and errs == [f"{{0:…}} {GLUED_BEFORE}"], bad
+    out, errs = unmask("Я {0:змайстрував|змайструвала}!", m)
+    assert errs == [] and out is not None
+    out, errs = unmask("Я…{0:змайстрував|змайструвала}!", m)   # punctuation before is fine
+    assert errs == []
+
+
+def test_space_at_form_edge_is_error():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    for bad in ["Я {0: змайстрував|змайструвала}!", "Я {0:змайстрував |змайструвала}!",
+                "Я {0:змайстрував|   }!"]:
+        out, errs = unmask(bad, m)
+        assert out is None and errs == [f"{{0:…}} {SPACE_IN_FORM}"], bad
+    out, errs = unmask("Я {0:зробив би|зробила б}!", m)          # inner space is fine
+    assert errs == []
+    t = encode_variants(50, 24, "0e0000cd", ["один ", "одну ", "одно ", ""])   # RU edge space
+    m = mask(f"x {t}раз")
+    out, errs = unmask("x {0:один |одну |одне |}раз", m)
+    assert errs == []
+
+
+def test_word_stem_linear_on_long_runs():
+    text = "а" * 20000
+    t0 = time.perf_counter()
+    assert word_stem(text) == text
+    m = mask(text + "{50.6:000002003004}")
+    assert time.perf_counter() - t0 < 0.5
+    assert m.stems == [text]
+    assert word_stem("кто-то") == "кто-то" and word_stem("a--b") == "b" and word_stem("-b") == "b"

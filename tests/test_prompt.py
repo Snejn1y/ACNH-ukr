@@ -125,3 +125,11 @@ def test_has_hint():
     assert has_hint("ru_letters") and has_hint("bad_char:U+1F600")
     assert has_hint("{0:…} has an empty form — write the complete word for every form")
     assert not has_hint("[[3]] x0")
+
+
+def test_retry_hints_glued_and_space():
+    from acnhua.tags import GLUED_BEFORE, SPACE_IN_FORM
+    e = _entry()
+    _, user = build_messages(e, mask(e.ru), {}, f"{{1:…}} {GLUED_BEFORE}; {{1:…}} {SPACE_IN_FORM}",
+                             False)
+    assert "нічого не приліплюй перед маркером" in user and "без пробілів" in user

@@ -143,8 +143,11 @@ def build_charset(db_path) -> frozenset:
         con.close()
     p = charset_path(db_path)
     tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(sorted(map(ord, cs))), encoding="utf-8")
-    os.replace(tmp, p)
+    try:
+        tmp.write_text(json.dumps(sorted(map(ord, cs))), encoding="utf-8")
+        os.replace(tmp, p)
+    finally:
+        tmp.unlink(missing_ok=True)   # left only if the write or replace failed
     return cs
 
 

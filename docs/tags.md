@@ -44,3 +44,8 @@ the remainders (`в|ла`) with the RU head. Forms identical to RU keep RU's own
 masking round-trips every RU line byte-for-byte; such a translation gets the soft flag
 `variants_same_as_ru` (RU word copied, or a name like `Сайрус` that is the same in both).
 The form count must equal RU; a form may be empty only where the RU full form is empty.
+Forms are trimmed words (edge spaces only where RU's form has them), and no letter may be
+glued directly before `{n:` (that would double the stem, e.g. `змайстру{n:змайстрував|…}`).
+Limitation: a variant tag directly after another tag has an empty stem, so it is still shown
+as bare endings when RU's variants are endings (e.g. `[[0]]{1:|по}`, `{1:|а}`); 52 distinct RU
+texts have such a slot (many are already whole words such as `{n:пень|пень|пню|пня}`).

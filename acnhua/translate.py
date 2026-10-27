@@ -12,7 +12,7 @@ from .glossary import load_glossary, terms_in
 from .llm import LlmTimeout, LlmUnavailable, chat
 from .prompt import build_messages
 from .tags import Tag, decode_variants, mask, split_markup, unmask
-from .wrap import rewrap
+from .wrap import is_multiline, rewrap
 
 BATCH = 20
 PLAIN_TEMPERATURE = 0.2
@@ -149,7 +149,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat) -> Result:
     terms = terms_in(visible_text(entry.en), glossary)
     term_keys = list(terms)
     masked = mask(entry.ru)
-    max_len = line_limits(entry.en, entry.ru)[0]
+    # single-line sources (UI strings) never get line breaks; too_long still flags overflow
+    max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None
     prev_error, model = None, None
     attempts = 0
     for model, temperature, plain in _plan(cfg, entry.ru):

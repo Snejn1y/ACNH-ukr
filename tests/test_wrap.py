@@ -36,3 +36,16 @@ def test_rewrap_trailing_newline_preserved():
 
 def test_rewrap_leading_newline_preserved():
     assert rewrap("\nаа бб", 10) == "\nаа бб"
+
+
+def test_rewrap_none_keeps_single_line():
+    assert rewrap("аа бб вв гг дд", None) == "аа бб вв гг дд"
+    assert rewrap("аа\nбб{0.4}вв\nгг", None) == "аа бб{0.4}вв гг"
+
+
+def test_is_multiline():
+    from acnhua.wrap import is_multiline
+    assert not is_multiline("Happy birthday!", "С днем рождения!")
+    assert is_multiline("Pick a resident\nto move.", "Кто должен переехать?")
+    assert is_multiline("Pick one.", "Кто должен\nпереехать?")
+    assert not is_multiline("a{0.4}b", "в{0.4}г")

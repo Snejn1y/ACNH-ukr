@@ -106,3 +106,25 @@ def test_soft_rusism_brati_ok_prymaty_flagged():
     en = "I took part in the event now"
     assert not [f for f in soft_flags(en, "Я брала участь", rus) if f.startswith("rusism")]
     assert any(f.startswith("rusism") for f in soft_flags(en, "приймати участь", rus))
+
+
+def test_hard_stand_in_leak():
+    assert "stand_in" in hard_errors("Тобі треба <число> контролери", "Нужно [[0]] контроллера")
+    assert "stand_in" not in hard_errors("Тобі треба [[0]] контролери", "Нужно [[0]] контроллера")
+
+
+def test_prompt_en_stand_ins():
+    from acnhua.checks import prompt_en
+    assert prompt_en("You will need {90.0:0000} controllers.") == "You will need <число> controllers."
+    assert prompt_en("Dear {115.0:00cd},") == "Dear <ім'я>,"
+    assert prompt_en("Hi, {110.1}{110.0}") == "Hi, <ім'я гравця>…"
+    assert prompt_en("A {0.3:0100}{125.0:0000}{0.3:ffff}!{10.2}") == "A <предмет>!"
+
+
+def test_hard_ru_copy():
+    ru = "[[0]]Все ясно![[1]] Положись на меня.[[2]]"
+    assert "ru_copy" in hard_errors(ru, ru)                       # template returned unchanged
+    assert "ru_copy" in hard_errors("[[0]]Все ясно! Положись на меня[[1]][[2]]", ru)
+    assert "ru_copy" not in hard_errors("[[0]]Усе ясно![[1]] Поклади це на мене.[[2]]", ru)
+    assert "ru_copy" not in hard_errors("Так, добре!", "Да, хорошо!")   # no і but not RU words
+    assert "ru_copy" not in hard_errors("Ок", "Ок")                      # too short to judge

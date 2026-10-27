@@ -13,6 +13,15 @@ _PLACEHOLDER_RE = re.compile(r"\[\[[0-9]+\]\]|\{[0-9]+:[^{}]*\}")
 _BRACKETS = "[]|"
 _LATIN_RE = re.compile(r"[A-Za-z]+")
 
+# Readable stand-ins for EN insertion/value tags in the prompt (tags vanish in visible_text).
+ELLIPSIS = "…"            # {110.0} renders as an ellipsis in game text
+_STAND_IN_110 = {1: "<ім'я гравця>", 5: "<прізвисько>", 6: "<прізвисько>",
+                 8: "<назва острова>", 9: "<назва острова>", 33: "<назва острова>",
+                 34: "<назва острова>"}
+_STAND_IN_90 = {28: "<місяць>", 35: "<місяць>"}
+STAND_INS = ("<число>", "<місяць>", "<ім'я>", "<ім'я гравця>", "<прізвисько>",
+             "<назва острова>", "<назва>", "<предмет>")
+
 
 def normalize_apostrophes(text: str) -> str:
     return text.replace("’", "'").replace("ʼ", "'")
@@ -20,6 +29,22 @@ def normalize_apostrophes(text: str) -> str:
 
 def _has_control(s: str) -> bool:
     return any(ord(c) < 0x20 and c != "\n" for c in s)
+
+
+_CYR_WORD_RE = re.compile(r"[А-Яа-яЁёІіЇїЄєҐґ']+")
+_UK_ONLY = set("іїєґІЇЄҐ")
+RU_COPY_MIN_WORDS = 3
+RU_COPY_SHARE = 0.9
+
+
+def _looks_like_ru_copy(text: str, ru_text: str) -> bool:
+    """Model returned (almost) the Russian template: >=90% of its words are RU words and it has
+    no Ukrainian-only letter. Russian without ыэъё otherwise passes every other check."""
+    words = [w.lower() for w in _CYR_WORD_RE.findall(text)]
+    if len(words) < RU_COPY_MIN_WORDS or any(c in _UK_ONLY for c in text):
+        return False
+    ru_words = {w.lower() for w in _CYR_WORD_RE.findall(ru_text)}
+    return sum(w in ru_words for w in words) >= RU_COPY_SHARE * len(words)
 
 
 def hard_errors(model_text: str, ru_masked_text: str) -> list:
@@ -36,7 +61,11 @@ def hard_errors(model_text: str, ru_masked_text: str) -> list:
         errs.append("wrapping_quotes")
     if _has_control(model_text):
         errs.append("control_char")
+    if any(si in model_text for si in STAND_INS):
+        errs.append("stand_in")
     rest = _PLACEHOLDER_RE.sub("", model_text)
+    if _looks_like_ru_copy(rest, _PLACEHOLDER_RE.sub("", ru_masked_text)):
+        errs.append("ru_copy")
     if any(c in rest for c in _BRACKETS) and not any(
             c in _PLACEHOLDER_RE.sub("", ru_masked_text) for c in _BRACKETS):
         errs.append("stray_bracket")
@@ -52,6 +81,38 @@ def visible_text(markup: str) -> str:
             d = decode_variants(part)
             if d:
                 out.append(max(d[1], key=len))
+    return "".join(out)
+
+
+def stand_in(tag: Tag):
+    """Readable stand-in for an insertion/value tag (None: tag is dropped from the EN view)."""
+    if tag.closing:
+        return None
+    if tag.group == 90:
+        return _STAND_IN_90.get(tag.type, "<число>")
+    if tag.group == 110:
+        return ELLIPSIS if tag.type == 0 else _STAND_IN_110.get(tag.type, "<назва>")
+    if tag.group in (115, 150):
+        return "<ім'я>"
+    if tag.group == 125:
+        return "<предмет>"
+    if tag.group == 140:
+        return "<назва>"
+    return None
+
+
+def prompt_en(markup: str) -> str:
+    """EN text for the prompt: visible text with insertion tags shown as stand-ins."""
+    out = []
+    for part in split_markup(markup):
+        if isinstance(part, str):
+            out.append(part)
+        else:
+            d = decode_variants(part)
+            if d:
+                out.append(max(d[1], key=len))
+            else:
+                out.append(stand_in(part) or "")
     return "".join(out)
 
 

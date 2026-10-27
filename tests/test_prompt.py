@@ -16,12 +16,19 @@ def test_build_messages_contains_parts():
     e = _entry()
     m = mask(e.ru)
     system, user = build_messages(e, m, {"island": "острів"}, None, False)
-    assert "Hello, " in user
+    assert "Hello, <ім'я>!" in user          # insertion shown as a stand-in, not deleted
     assert m.text in user
+    assert user.index(m.text) < user.index("Hello, <ім'я>!")   # template first, then EN
+    assert "У відповіді мають бути всі маркери: [[0]], {1:…}, [[2]]" in user
     assert "island = острів" in user
-    assert "чол|жін" in system
-    assert "гравець" in system
-    assert "[[0]]" in system or "[[n]]" in system
+    assert "{1:…} — 2 варіанти, порядок чол|жін (стать гравця)" in system
+    assert "[[0]] — підставляється значення (у EN показано як <ім'я>)" in system
+    assert "[[2]] — підставляється значення (у EN показано як <предмет>)" in system
+    assert "перепиши російський шаблон" in system
+    assert "не взаємозамінні" in system
+    assert "{n:|а}" in system                 # empty variants are legal
+    assert "{ } [ ] |" in system              # forbidden inside variants
+    assert "ы, э, ъ, ё" in system and "не калькуй" in system
     assert "Попередня спроба" not in user
     _, user2 = build_messages(e, m, {}, "bad count", False)
     assert "Попередня спроба мала помилку: bad count" in user2
@@ -30,8 +37,33 @@ def test_build_messages_contains_parts():
 
 def test_variant_description_only_for_present_types():
     e = _entry()
-    system, _ = build_messages(e, mask(e.ru), {}, None, False)
-    assert "наз|знах|дав|род" not in system
+    system, user = build_messages(e, mask(e.ru), {}, None, False)
+    assert "наз|знах|дав|род" not in system + user
+
+
+def test_variant_rules_only_with_variant_tags():
+    e = Entry("A", "f", "l", "Hi{10.2} there", "Привет{10.2} там")
+    system, user = build_messages(e, mask(e.ru), {}, None, False)
+    assert "Варіантні маркери" not in system
+    assert "[[0]] — пауза в мовленні" in system
+
+
+def test_legend_color_pair_and_ellipsis():
+    e = Entry("A", "f", "l", "Go {0.3:0100}there{0.3:ffff}{110.0}",
+              "Иди {0.3:0100}туда{0.3:ffff}{110.0}")
+    system, user = build_messages(e, mask(e.ru), {}, None, False)
+    assert "Go there…" in user
+    assert "[[0]] — початок виділення кольором" in system
+    assert "[[1]] — кінець виділення кольором" in system
+    assert "[[2]] — три крапки" in system
+
+
+def test_tagless_ru_uses_translation_prompt():
+    e = Entry("A", "f", "l", "Hello!", "Привет!")
+    system, user = build_messages(e, mask(e.ru), {}, None, False)
+    assert "переклади англійську репліку" in system
+    assert "шаблон" not in user
+    assert user.index("Hello!") < user.index("Привет!")
 
 
 def test_build_messages_plain_has_no_markup():
@@ -39,8 +71,15 @@ def test_build_messages_plain_has_no_markup():
     system, user = build_messages(e, mask(e.ru), {}, None, True)
     assert "[[" not in system and "[[" not in user
     assert "{0:" not in user and "{0:" not in system
+    assert "Hello, <ім'я>!" in user
 
 
 def test_chat_raises_unavailable():
     with pytest.raises(LlmUnavailable):
         chat("http://127.0.0.1:9/v1", "m", "s", "u", 0.2, 2)
+
+
+def test_retry_hint_readable():
+    e = _entry()
+    _, user = build_messages(e, mask(e.ru), {}, "ru_copy; [[0]] x0", False)
+    assert "ru_copy (текст лишився російським" in user and "[[0]] x0" in user

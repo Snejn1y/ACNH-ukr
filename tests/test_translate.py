@@ -245,3 +245,17 @@ def test_unexpected_exception_marks_failed_and_continues(tmp_path):
     flags = db._con.execute("select flags from lines where label='L0'").fetchone()[0]
     db.close()
     assert "error:RuntimeError" in flags
+
+
+def test_single_line_source_never_wrapped(tmp_path):
+    e = _entry(en="Happy birthday!", ru="С днем рождения!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Аааа бббб вввв гггг!"))
+    assert r.status == "done"
+    assert r.uk == "Аааа бббб вввв гггг!"
+    assert "too_long" in r.flags
+
+
+def test_multi_line_source_still_wrapped(tmp_path):
+    e = _entry(en="Happy\nbirthday!", ru="С днем\nрождения!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Аааа бббб вввв гггг!"))
+    assert r.uk == "Аааа бббб\nвввв\nгггг!"   # max_len 9

@@ -20,5 +20,13 @@ def _wrap_page(page: str, max_len: int) -> str:
     return head + "\n".join(lines) + tail
 
 
-def rewrap(uk_markup: str, max_len: int) -> str:
+def is_multiline(en: str, ru: str) -> bool:
+    """True if EN or RU (visible text) has a line break; single-line sources stay single-line."""
+    return "\n" in visible_text(en) or "\n" in visible_text(ru)
+
+
+def rewrap(uk_markup: str, max_len) -> str:
+    """Greedy re-wrap to `max_len`; max_len None joins each page into one line (no breaks)."""
+    if max_len is None:
+        max_len = float("inf")
     return PAGE_BREAK.join(_wrap_page(p, max_len) for p in uk_markup.split(PAGE_BREAK))

@@ -1,8 +1,10 @@
 """Quality checks: hard errors on raw model text (pre-unmask), soft flags on final markup."""
+import json
 import re
+import sqlite3
 from pathlib import Path
 
-from .tags import Tag, decode_variants, split_markup
+from .tags import Tag, decode_variants, split_markup, tags_reordered
 
 PAGE_BREAK = "{0.4}"
 
@@ -61,7 +63,72 @@ def _has_stand_in(text: str) -> bool:
     return any(_CYR_RE.search(m.group()) for m in _STAND_IN_RE.finditer(text))
 
 
-def hard_errors(model_text: str, ru_masked_text: str) -> list:
+# ---------------------------------------------------------------- character whitelist
+
+UK_EXTRA_CHARS = frozenset("іїєґІЇЄҐ'")
+CHARSET_FILE = "charset.json"
+# CJK, kana, Hangul, fullwidth forms and surrogates are excluded even though a few language-menu
+# lines contain them: Ukrainian output never needs them, and a lone surrogate cannot be encoded.
+_EXCLUDED_RANGES = ((0xD800, 0xDFFF), (0x2E80, 0x9FFF), (0xA960, 0xA97F), (0xAC00, 0xD7FF),
+                    (0xF900, 0xFAFF), (0xFE30, 0xFE4F), (0xFF00, 0xFFEF))
+
+
+def _excluded(c: str) -> bool:
+    o = ord(c)
+    return any(lo <= o <= hi for lo, hi in _EXCLUDED_RANGES)
+
+
+def corpus_charset(markups) -> frozenset:
+    """Characters of the visible text (incl. variant bodies) of the given markup strings, plus the
+    Ukrainian-only letters and the ASCII apostrophe, minus CJK/fullwidth/surrogates."""
+    chars = set()
+    for markup in markups:
+        for part in split_markup(markup):
+            if isinstance(part, str):
+                chars.update(part)
+            else:
+                d = decode_variants(part)
+                if d:
+                    for v in d[1]:
+                        chars.update(v)
+    return frozenset(c for c in chars | UK_EXTRA_CHARS if not _excluded(c))
+
+
+def charset_path(db_path) -> Path:
+    return Path(db_path).with_name(CHARSET_FILE)
+
+
+def build_charset(db_path) -> frozenset:
+    """Compute the whitelist from every EN/RU line in the DB (read-only) and cache it next to it."""
+    con = sqlite3.connect(f"file:{Path(db_path).resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        cs = corpus_charset(m for row in con.execute("SELECT en, ru FROM lines") for m in row)
+    finally:
+        con.close()
+    charset_path(db_path).write_text(json.dumps(sorted(map(ord, cs))), encoding="utf-8")
+    return cs
+
+
+def load_charset(db_path) -> frozenset:
+    """Cached whitelist (state/charset.json, rebuilt by `init`), computed on first use."""
+    p = charset_path(db_path)
+    if p.is_file():
+        return frozenset(map(chr, json.loads(p.read_text(encoding="utf-8"))))
+    return build_charset(db_path)
+
+
+def bad_chars(text: str, charset) -> list:
+    """Sorted distinct characters of `text` outside `charset` (placeholder syntax excluded)."""
+    def body(m):   # [[n]] -> "", {n:a|b} -> "ab" (variant text is checked too)
+        s = m.group()
+        return s[s.index(":") + 1:-1].replace("|", "") if s.startswith("{") else ""
+
+    rest = _PLACEHOLDER_RE.sub(body, text)
+    return sorted({c for c in rest if c not in charset and c != "\n"})
+
+
+def hard_errors(model_text: str, ru_masked_text: str, charset=None) -> list:
+    """Hard errors of a raw model answer; `charset` (None = skip) is the allowed-character set."""
     errs = []
     if any(c in _RU_ONLY for c in model_text):
         errs.append("ru_letters")
@@ -83,6 +150,10 @@ def hard_errors(model_text: str, ru_masked_text: str) -> list:
     if any(c in rest for c in _BRACKETS) and not any(
             c in _PLACEHOLDER_RE.sub("", ru_masked_text) for c in _BRACKETS):
         errs.append("stray_bracket")
+    if charset is not None:
+        bad = bad_chars(model_text, charset)
+        if bad:
+            errs.append("bad_char:" + ",".join(f"U+{ord(c):04X}" for c in bad[:10]))
     return errs
 
 
@@ -162,6 +233,8 @@ def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "") -> list:
         if w.lower() not in en_words and w not in seen:
             seen.add(w)
             flags.append(f"latin:{w}")
+    if ru and tags_reordered(ru, uk_markup):
+        flags.append("tags_reordered")
     max_len, max_lines = line_limits(en, ru)
     for page in uk_markup.split(PAGE_BREAK):
         lines = visible_text(page).split("\n")

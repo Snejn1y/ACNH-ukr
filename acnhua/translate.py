@@ -4,12 +4,12 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import (hard_errors, line_limits, load_rusisms, normalize_apostrophes, soft_flags,
-                     visible_text)
+from .checks import (hard_errors, line_limits, load_charset, load_rusisms, normalize_apostrophes,
+                     soft_flags, visible_text)
 from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
-from .llm import LlmTimeout, LlmUnavailable, chat
+from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .prompt import build_messages
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
@@ -20,6 +20,9 @@ SECONDARY_TEMPERATURE = 0.2
 PROGRESS_ROWS = 20
 PROGRESS_SECONDS = 60
 AUTO_PLACED = "tags_auto_placed"
+# waits (s) before re-trying an unreachable Ollama; ~10 min in all, then the run stops
+RETRY_DELAYS = (10, 20, 40, 80, 160, 290)
+LAST_ERROR_MAX = 300
 
 
 @dataclass
@@ -93,6 +96,25 @@ def _is_empty(markup: str) -> bool:
     return not visible_text(markup).strip()
 
 
+def _no_letters(markup: str) -> bool:
+    """Visible text without any letter (e.g. ': ', ' = '): nothing to translate."""
+    return not any(c.isalpha() for c in visible_text(markup))
+
+
+def _edges(text: str) -> tuple:
+    """(leading, trailing) whitespace of `text` (spaces, NBSP, newlines...)."""
+    if not text.strip():
+        return "", ""
+    lead = text[:len(text) - len(text.lstrip())]
+    return lead, text[len(text.rstrip()):]
+
+
+def restore_edges(uk_markup: str, ref: str) -> str:
+    """Put the edge whitespace of the RU reference text back (the model answer is stripped)."""
+    lead, trail = _edges(ref)
+    return lead + uk_markup.strip() + trail
+
+
 def _has_variant_tags(markup: str) -> bool:
     return any(isinstance(p, Tag) and decode_variants(p) for p in split_markup(markup))
 
@@ -121,11 +143,16 @@ def _valid_markup(markup: str) -> bool:
     return True
 
 
-def _attempt(entry, masked, text: str, plain: bool):
+def _attempt(entry, masked, text: str, plain: bool, charset=None):
     """(uk_markup | None, errors) for one raw model answer."""
     text = normalize_apostrophes(text)
     if plain:
-        errs = hard_errors(text, visible_text(entry.ru))
+        ru_vis = visible_text(entry.ru)
+        errs = hard_errors(text, ru_vis, charset)
+        # the tagless prompt has no markers: any marker syntax in the answer is junk
+        # (hard_errors ignores well-formed [[n]] / {n:…}, which only make sense in markup mode)
+        if any(c in text and c not in ru_vis for c in "[]{}|") and "stray_bracket" not in errs:
+            errs.append("stray_bracket")
         if errs:
             return None, errs
         uk = place_tags_plain(entry.ru, text)
@@ -136,43 +163,53 @@ def _attempt(entry, masked, text: str, plain: bool):
         if uk_tags != ru_tags or not _valid_markup(uk):
             return None, ["stray_markup"]
         return uk, []
-    errs = hard_errors(text, masked.text)
+    errs = hard_errors(text, masked.text, charset)
     if errs:
         return None, errs
     return unmask(text, masked)
 
 
-def translate_entry(entry, cfg, glossary, rusisms, llm=chat) -> Result:
-    """Translate one line. Raises LlmUnavailable (nothing is decided for the line then)."""
-    if _is_empty(entry.en) or _is_empty(entry.ru):
+def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None) -> Result:
+    """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
+    (nothing is decided for the line then); timeouts and bad answers are failed attempts.
+    `charset`: allowed output characters (None = no whitelist check)."""
+    if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en):
         return Result("skipped", None, 0, None, [], [])
     terms = terms_in(visible_text(entry.en), glossary)
     term_keys = list(terms)
     masked = mask(entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None
-    prev_error, model = None, None
+    prev_error, last_error, model = None, None, None
     attempts = 0
     for model, temperature, plain in _plan(cfg, entry.ru):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain)
         try:
             answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
-        except LlmTimeout:
+        except LlmTimeout as e:
             attempts += 1
             prev_error = "timeout"
+            last_error = f"timeout ({model}): {e}"
+            continue
+        except LlmBadResponse as e:
+            # server-side trouble, not the model's mistake: no retry hint for the next attempt
+            attempts += 1
+            last_error = f"bad_response ({model}): {e}"
             continue
         attempts += 1
-        uk, errs = _attempt(entry, masked, answer, plain)
+        uk, errs = _attempt(entry, masked, answer, plain, charset)
         if uk is None:
-            prev_error = _summary(errs)
+            prev_error = last_error = _summary(errs)
             continue
         uk = rewrap(uk, max_len)
+        uk = restore_edges(uk, visible_text(entry.ru) if plain else masked.text)
         flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru)
         if plain:
             flags.append(AUTO_PLACED)
         return Result("done", uk, attempts, model, flags, term_keys)
-    return Result("failed", None, attempts, model, [], term_keys)
+    flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
+    return Result("failed", None, attempts, model, flags, term_keys)
 
 
 # ---------------------------------------------------------------- run loop
@@ -193,15 +230,43 @@ def _progress(db, selector, processed: int, started: float):
           flush=True)
 
 
-def run(cfg, selector, max_minutes: float | None, llm=chat) -> dict:
-    """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure."""
+def with_retry(llm, sleep=time.sleep, delays=RETRY_DELAYS):
+    """Wrap an llm call: an unreachable server is retried after each of `delays` seconds (Ctrl+C
+    interrupts the wait); timeouts, bad answers and a missing model are raised at once."""
+    def call(*args):
+        for delay in (*delays, None):
+            try:
+                return llm(*args)
+            except (LlmTimeout, LlmBadResponse, LlmModelMissing):
+                raise
+            except LlmUnavailable as e:
+                if delay is None:
+                    raise
+                print(f"[run] Ollama unreachable ({e}); retrying in {delay}s (Ctrl+C stops)",
+                      flush=True)
+                sleep(delay)
+    return call
+
+
+_LOAD = object()
+
+
+def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
+        charset=_LOAD) -> dict:
+    """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
+
+    charset: allowed output characters; by default the corpus whitelist (state/charset.json).
+    """
     glossary = load_glossary(cfg.paths.glossary) if Path(cfg.paths.glossary).is_file() else {}
     rusisms = load_rusisms(cfg.paths.rusisms) if Path(cfg.paths.rusisms).is_file() else []
     db = StateDB(cfg.paths.db)
+    call = with_retry(llm, sleep)
     started = time.monotonic()
     deadline = None if max_minutes is None else started + max_minutes * 60
     processed, last_report = 0, started
     try:
+        if charset is _LOAD:
+            charset = load_charset(cfg.paths.db)
         try:
             stop = False
             while not stop:
@@ -211,7 +276,14 @@ def run(cfg, selector, max_minutes: float | None, llm=chat) -> dict:
                     break
                 for row in rows:
                     try:
-                        r = translate_entry(row, cfg, glossary, rusisms, llm=llm)
+                        r = translate_entry(row, cfg, glossary, rusisms, llm=call,
+                                            charset=charset)
+                    except LlmModelMissing as e:
+                        print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "
+                              f"stays pending). Check `ollama list` / the model names in "
+                              f"config.toml.", flush=True)
+                        stop = True
+                        break
                     except LlmUnavailable as e:
                         print(f"[run] Ollama unavailable, stopping (line {row.archive}/"
                               f"{row.file}:{row.label} stays pending): {e}", flush=True)

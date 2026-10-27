@@ -59,7 +59,18 @@ def build(cfg) -> dict:
         for archive, path in paths.items():
             arc = load_archive(path)
             index = {(f, l): (f, i) for f, m in arc.items() for i, l in enumerate(m.labels)}
-            chosen = dict(db.done_lines(archive))
+            chosen = {}
+            for (f, l), markup in db.done_lines(archive).items():
+                if (f, l) not in index:
+                    continue
+                fi, i = index[(f, l)]
+                # same tag check as overrides: a translation saved under older/looser checks
+                # must not reach the mod with broken tags
+                if not override_valid(raw_to_markup(arc[fi].messages[i]), markup or ""):
+                    print(f"warning: {archive}/{f}:{l}: done translation's tags differ from the "
+                          f"RU line, RU kept")
+                    continue
+                chosen[(f, l)] = markup
             for (a, f, l), markup in overrides.items():
                 if a != archive:
                     continue

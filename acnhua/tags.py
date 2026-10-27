@@ -4,6 +4,7 @@ See docs/tags.md for the meaning of each group-50 tag type.
 """
 import re
 import struct
+from collections import Counter
 from dataclasses import dataclass
 
 from .formats.msbt import markup_to_raw
@@ -28,6 +29,12 @@ VARIANT_LABELS = {
 }
 
 _BAD_VARIANT_CHARS = set("{}[]|")
+
+# unmask error suffix for a {n:…} slot whose variants are RU's unchanged (RU endings glued to a
+# Ukrainian base give non-words like "зробива"); prompt.py maps it to a Ukrainian retry hint
+VARIANTS_COPIED = "variants copied from RU — write Ukrainian endings"
+TAG_ORDER_BROKEN = "closes before it opens"
+COLOR_END = "ffff"   # {0.3:ffff} ends a colour run, any other {0.3:XXXX} starts one
 
 
 @dataclass(frozen=True)
@@ -125,12 +132,48 @@ def mask(ru_markup: str) -> Masked:
 _PH_RE = re.compile(r"\[\[([0-9]+)\]\]|\{([0-9]+):([^{}]*)\}")
 
 
-def unmask(model_text: str, masked: Masked):
-    """(markup, []) on success, (None, hard_errors) otherwise. Never raises on bad model text."""
+def _order_violations(tags) -> list:
+    """Indices of tags that end something not open: a colour end {0.3:ffff} with no colour run
+    started, or a closing tag {/g.t} before an opener {g.t…} of the same group/type."""
+    opened, color, bad = Counter(), False, []
+    for i, t in enumerate(tags):
+        if t.group == 0 and t.type == 3 and not t.closing:
+            if t.params == COLOR_END:
+                if not color:
+                    bad.append(i)
+                color = False
+            else:
+                color = True
+        elif t.closing:
+            k = (t.group, t.type)
+            if opened[k]:
+                opened[k] -= 1
+            else:
+                bad.append(i)
+        else:
+            opened[(t.group, t.type)] += 1
+    return bad
+
+
+def non_variant_tags(markup: str) -> list:
+    return [p for p in split_markup(markup) if isinstance(p, Tag) and not decode_variants(p)]
+
+
+def tags_reordered(ru_markup: str, uk_markup: str) -> bool:
+    """Non-variant tags appear in a different order than in RU (soft: pauses, effects moved)."""
+    return non_variant_tags(uk_markup) != non_variant_tags(ru_markup)
+
+
+def unmask(model_text: str, masked: Masked, reject_ru_variants: bool = True):
+    """(markup, []) on success, (None, hard_errors) otherwise. Never raises on bad model text.
+
+    reject_ru_variants: a {n:…} slot whose variants equal RU's (and are not all empty) is an
+    error — RU endings are almost never valid Ukrainian. Off only for the RU round-trip test.
+    """
     errors = []
     decoded = [decode_variants(t) for t in masked.slots]
     counts = [0] * len(masked.slots)
-    out, pos = [], 0
+    out, pos, order = [], 0, []
     for m in _PH_RE.finditer(model_text):
         out.append(model_text[pos:m.start()])
         pos = m.end()
@@ -141,6 +184,7 @@ def unmask(model_text: str, masked: Masked):
             errors.append(f"{token}: no such placeholder")
             continue
         counts[n] += 1
+        order.append(n)
         d = decoded[n]
         if plain_n is not None:
             if d:
@@ -159,6 +203,9 @@ def unmask(model_text: str, masked: Masked):
             if bad:
                 errors.append(f"{{{n}:…}} has bad characters in variants")
                 continue
+            if reject_ru_variants and variants == d[1] and any(variants):
+                errors.append(f"{{{n}:…}} {VARIANTS_COPIED}")
+                continue
             t = masked.slots[n]
             try:
                 out.append(str(encode_variants(t.group, t.type, d[0], variants)))
@@ -175,6 +222,15 @@ def unmask(model_text: str, masked: Masked):
     for junk in ("{", "}", "[[", "]]"):
         if junk in rest:
             errors.append(f"stray {junk!r} outside placeholders")
+
+    if not errors:
+        # tag order: a colour end / closing tag before its opener breaks the effect in game
+        plain = [n for n in order if not decoded[n]]
+        ru_plain = [n for n in range(len(masked.slots)) if not decoded[n]]
+        uk_bad = _order_violations([masked.slots[n] for n in plain])
+        if len(uk_bad) > len(_order_violations([masked.slots[n] for n in ru_plain])):
+            errors.append(f"[[{plain[uk_bad[0]]}]] {TAG_ORDER_BROKEN} — keep the RU order of "
+                          f"start/end markers")
 
     if errors:
         return None, errors

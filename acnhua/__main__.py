@@ -1,8 +1,9 @@
-"""CLI: python -E -m acnhua <init|translate|build|status> (run from the repo root)."""
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue> (run from the repo root)."""
 import argparse
 import sys
 
 from .build_mod import build
+from .checks import build_charset
 from .config import load_config
 from .corpus import iter_corpus
 from .db import Selector, StateDB
@@ -25,20 +26,39 @@ def _selector(cfg, args, allow_all=False) -> Selector:
     raise SystemExit("choose one of --pilot, --archives A,B, --prefix P")
 
 
+def safe_console(*streams):
+    """A character the console code page (cp1251) cannot show must not kill a long run."""
+    for s in streams or (sys.stdout, sys.stderr):
+        reconfigure = getattr(s, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="backslashreplace")
+
+
+def _add_selector(p, required=True):
+    g = p.add_mutually_exclusive_group(required=required)
+    g.add_argument("--pilot", action="store_true")
+    g.add_argument("--archives")
+    g.add_argument("--prefix")
+
+
 def main(argv=None) -> int:
+    safe_console()
     ap = argparse.ArgumentParser(prog="acnhua", description="ACNH EN->UK translation pipeline")
     ap.add_argument("--config", default="config.toml")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init", help="create the DB and load the USen/EUru corpus")
     t = sub.add_parser("translate", help="translate pending lines via Ollama")
-    g = t.add_mutually_exclusive_group(required=True)
-    g.add_argument("--pilot", action="store_true")
-    g.add_argument("--archives")
-    g.add_argument("--prefix")
+    _add_selector(t)
     t.add_argument("--max-minutes", type=float, default=None)
     sub.add_parser("build", help="write the mod archives")
     s = sub.add_parser("status", help="counts per status")
     s.add_argument("--pilot", action="store_true")
+    q = sub.add_parser("requeue", help="set failed (or all done) lines back to pending")
+    w = q.add_mutually_exclusive_group(required=True)
+    w.add_argument("--failed", action="store_true", help="lines with status failed")
+    w.add_argument("--all-done", action="store_true",
+                   help="lines with status done (re-translate them with the current checks)")
+    _add_selector(q)
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -49,6 +69,8 @@ def main(argv=None) -> int:
         finally:
             db.close()
         print(f"init: {n} new lines added")
+        cs = build_charset(cfg.paths.db)
+        print(f"init: output character whitelist of {len(cs)} characters cached")
     elif args.cmd == "translate":
         from .translate import run
         print(run(cfg, _selector(cfg, args), args.max_minutes))
@@ -67,6 +89,14 @@ def main(argv=None) -> int:
             db.close()
         for st, n in counts.items():
             print(f"{st}: {n}")
+    elif args.cmd == "requeue":
+        status = "failed" if args.failed else "done"
+        db = StateDB(cfg.paths.db)
+        try:
+            n = db.requeue(_selector(cfg, args), status)
+        finally:
+            db.close()
+        print(f"requeue: {n} {status} lines set back to pending")
     return 0
 
 

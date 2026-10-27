@@ -144,3 +144,42 @@ def test_hard_ru_copy_interjections_not_flagged():
               "Так-так-так!", "Ла-ла-ла!", "[[0]]Ха-ха-ха![[1]]"]:
         assert "ru_copy" not in hard_errors(t, t), t
     assert "ru_copy" not in hard_errors("Ого, ого, ого!", "Ого-го!")
+
+
+# ---------------------------------------------------------------- character whitelist (final review #9)
+
+def test_bad_char_with_injected_charset():
+    from acnhua.checks import bad_chars
+    cs = frozenset("Привіт, !а")
+    assert hard_errors("Привіт, [[0]] {1:|а}!", "x", cs) == []
+    assert "bad_char:U+1F600" in hard_errors("Привіт 😀", "x", cs)
+    assert "bad_char:U+4F60" in hard_errors("Привіт 你", "x", cs)
+    assert "bad_char:U+D83D" in hard_errors("Привіт \ud83d", "x", cs)
+    assert bad_chars("П{0:|ж}", cs) == ["ж"]          # variant bodies are checked too
+    assert hard_errors("Привіт 😀", "x") == []         # no charset: check off
+
+
+def test_corpus_charset_and_cache(tmp_path):
+    import json
+    from acnhua.checks import charset_path, corpus_charset, load_charset
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    cs = corpus_charset(["Hi{0.3:0500}!", "Я{50.6:000002003004}", "日本語　x", "\ud83d"])
+    assert set("Hi!Яа") <= cs and set("іїєґІЇЄҐ'") <= cs
+    assert not {"0", ".", ":", "{"} & cs                # tag syntax is not text
+    assert not set("日本語　\ud83d") & cs
+    db_path = tmp_path / "state" / "t.db"
+    db = StateDB(db_path)
+    db.upsert_entries([Entry("A", "f", "l", "Hello", "Привет")])
+    db.close()
+    cs = load_charset(db_path)
+    assert set("HeloПривет") <= cs and "і" in cs and "z" not in cs
+    assert set(map(chr, json.loads(charset_path(db_path).read_text()))) == cs
+    charset_path(db_path).write_text("[122]")           # cache is used as is
+    assert load_charset(db_path) == frozenset("z")
+
+
+def test_soft_tags_reordered():
+    ru = "Раз{10.2} два{20.1:0300} три"
+    assert "tags_reordered" in soft_flags("a b c", "Один{20.1:0300} два{10.2} три", [], ru=ru)
+    assert "tags_reordered" not in soft_flags("a b c", "Один{10.2} два{20.1:0300} три", [], ru=ru)

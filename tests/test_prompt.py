@@ -94,3 +94,21 @@ def test_retry_hint_readable():
     e = _entry()
     _, user = build_messages(e, mask(e.ru), {}, "ru_copy; [[0]] x0", False)
     assert "ru_copy (текст лишився російським" in user and "[[0]] x0" in user
+
+
+def test_variant_guidance_against_ru_endings():
+    e = _entry()
+    system, _ = build_messages(e, mask(e.ru), {}, None, False)
+    assert "Не переписуй варіанти з RU без змін" in system
+    assert "межа між основою й варіантами" in system
+    assert "основа перед маркером + цей варіант" in system
+
+
+def test_retry_hints_new_errors():
+    e = _entry()
+    err = "{1:…} variants copied from RU — write Ukrainian endings; bad_char:U+1F600; " \
+          "[[2]] closes before it opens — keep the RU order of start/end markers"
+    _, user = build_messages(e, mask(e.ru), {}, err, False)
+    assert "варіанти скопійовано з RU без змін" in user
+    assert "bad_char (недопустимі символи" in user and "[U+1F600]" in user
+    assert "збережи порядок початок/кінець як у RU" in user

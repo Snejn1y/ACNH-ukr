@@ -7,7 +7,7 @@ from acnhua.corpus import Entry
 from acnhua.db import Selector, StateDB
 from acnhua.llm import LlmUnavailable
 from acnhua.tags import Tag
-from acnhua.translate import place_tags_plain, run, translate_entry
+from acnhua.translate import RETRY_DELAYS, place_tags_plain, restore_edges, run, translate_entry
 
 NAME = str(Tag(115, 0, "", False))          # {115.0}, plain placeholder
 COLOR = str(Tag(0, 3, "0500", False))       # {0.3:0500}, plain placeholder
@@ -149,8 +149,11 @@ def test_ollama_down_keeps_pending(tmp_path):
     cfg = _cfg(tmp_path)
     _seed(cfg)
     llm = fake_llm_returning(LlmUnavailable("connection refused"))
-    counts = run(cfg, Selector(["A"], []), None, llm=llm)
-    assert len(llm.calls) == 1
+    slept = []
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, sleep=slept.append, charset=None)
+    assert slept == list(RETRY_DELAYS)              # backoff ~10 min in all, then stop
+    assert sum(slept) <= 600 and slept[0] == 10
+    assert len(llm.calls) == 1 + len(RETRY_DELAYS)
     assert counts["pending"] == 3
     assert counts["failed"] == 0
     assert [r[1:3] for r in _statuses(cfg)] == [("pending", 0)] * 3
@@ -161,11 +164,11 @@ def test_run_resumes(tmp_path):
     _seed(cfg)
     sel = Selector(["A"], [])
     llm1 = fake_llm_returning("Привіт!")
-    c1 = run(cfg, sel, 0.0, llm=llm1)
+    c1 = run(cfg, sel, 0.0, llm=llm1, charset=None)
     assert len(llm1.calls) == 1
     assert c1["done"] == 1 and c1["pending"] == 2
     llm2 = fake_llm_returning("Привіт!")
-    c2 = run(cfg, sel, None, llm=llm2)
+    c2 = run(cfg, sel, None, llm=llm2, charset=None)
     assert len(llm2.calls) == 1          # only L1; L0 not re-translated, E skipped
     assert c2 == {"pending": 0, "done": 2, "failed": 0, "skipped": 1}
     rows = _statuses(cfg)
@@ -177,7 +180,7 @@ def test_run_ctrl_c_clean_stop(tmp_path):
     cfg = _cfg(tmp_path)
     _seed(cfg)
     llm = fake_llm_returning("Привіт!", KeyboardInterrupt())
-    counts = run(cfg, Selector(["A"], []), None, llm=llm)
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, charset=None)
     assert counts["done"] == 1 and counts["pending"] == 2
 
 
@@ -239,7 +242,7 @@ def test_unexpected_exception_marks_failed_and_continues(tmp_path):
     cfg = _cfg(tmp_path)
     _seed(cfg)
     llm = fake_llm_returning(RuntimeError("boom"), "Привіт!")
-    counts = run(cfg, Selector(["A"], []), None, llm=llm)
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, charset=None)
     assert counts == {"pending": 0, "done": 1, "failed": 1, "skipped": 1}
     db = StateDB(cfg.paths.db)
     flags = db._con.execute("select flags from lines where label='L0'").fetchone()[0]
@@ -259,3 +262,121 @@ def test_multi_line_source_still_wrapped(tmp_path):
     e = _entry(en="Happy\nbirthday!", ru="С днем\nрождения!")
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Аааа бббб вввв гггг!"))
     assert r.uk == "Аааа бббб\nвввв\nгггг!"   # max_len 9
+
+
+# ---------------------------------------------------------------- final review fixes
+
+def test_edge_whitespace_restored(tmp_path):
+    # model answers come back stripped; RU edge whitespace (space, NBSP, newline) is put back
+    e = _entry(en=" Bells", ru=" динь")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("дзень"))
+    assert r.status == "done" and r.uk == " дзень"
+    e = _entry(en="Hi\n", ru="Привет\n")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Привіт"))
+    assert r.uk == "Привіт\n"
+    e = _entry(en="\xa0Hi, {115.0}", ru=f"\xa0Привет, {NAME}")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("  Привіт, [[0]] "))
+    assert r.uk == f"\xa0Привіт, {NAME}"
+
+
+def test_restore_edges():
+    assert restore_edges("x", " a \n") == " x \n"
+    assert restore_edges(" x\n", "a") == "x"
+    assert restore_edges("{0.4}x", "") == "{0.4}x"
+
+
+def test_no_letter_lines_keep_ru(tmp_path):
+    llm = fake_llm_returning("x")
+    for en, ru in [(": ", ": "), ("\xa0=\xa0", "\xa0=\xa0"), (f"{NAME}!", f"{NAME}!")]:
+        r = translate_entry(_entry(en=en, ru=ru), _cfg(tmp_path), {}, [], llm=llm)
+        assert r.status == "skipped" and r.uk is None
+    assert llm.calls == []
+
+
+def test_failed_records_last_error(tmp_path):
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=fake_llm_returning("Привыт, [[0]]!"))
+    assert r.status == "failed"
+    assert len(r.flags) == 1 and r.flags[0].startswith("last_error:ru_letters")
+    long = "Привіт " + "[[9]]" * 200
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=fake_llm_returning(long))
+    assert r.flags[0].startswith("last_error:") and len(r.flags[0]) <= 300
+
+
+def test_bad_response_is_failed_attempt(tmp_path):
+    from acnhua.llm import LlmBadResponse
+    llm = fake_llm_returning(LlmBadResponse("HTTP 500: boom"), "Привіт, [[0]]!")
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and r.attempts == 2
+    assert "Попередня спроба" not in llm.calls[1]["user"]    # not the model's mistake
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning(LlmBadResponse("malformed response")))
+    assert r.status == "failed" and r.attempts == 5
+    assert r.flags[0].startswith("last_error:bad_response")
+
+
+def test_model_missing_stops_run_without_retry(tmp_path, capsys):
+    from acnhua.llm import LlmModelMissing
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    llm = fake_llm_returning(LlmModelMissing("model 'lapa-iq4' not found at http://x (HTTP 404)"))
+    slept = []
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, sleep=slept.append, charset=None)
+    assert len(llm.calls) == 1 and slept == []
+    assert counts["pending"] == 3
+    assert "lapa-iq4" in capsys.readouterr().out
+
+
+def test_unreachable_then_back_continues(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    down = LlmUnavailable("connection refused")
+    llm = fake_llm_returning(down, down, "Привіт!")
+    slept = []
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, sleep=slept.append, charset=None)
+    assert slept == [10, 20]
+    assert counts == {"pending": 0, "done": 2, "failed": 0, "skipped": 1}
+
+
+def test_ctrl_c_during_retry_wait(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+
+    def sleep(_):
+        raise KeyboardInterrupt
+
+    llm = fake_llm_returning(LlmUnavailable("connection refused"))
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, sleep=sleep, charset=None)
+    assert counts["pending"] == 3 and len(llm.calls) == 1
+
+
+def test_bad_char_whitelist(tmp_path):
+    charset = frozenset("Привітня, !") | frozenset("[]0")
+    llm = fake_llm_returning("Привіт, [[0]] 😀!", "Привіт, [[0]] 你!", "Привіт, [[0]]!")
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm, charset=charset)
+    assert r.status == "done" and r.attempts == 3
+    assert "bad_char" in llm.calls[1]["user"] and "U+1F600" in llm.calls[1]["user"]
+
+
+def test_run_uses_cached_charset(tmp_path):
+    from acnhua.checks import charset_path
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    run(cfg, Selector(["A"], []), 0.0, llm=fake_llm_returning("Привіт 0"))  # builds the cache
+    assert charset_path(cfg.paths.db).is_file()
+    counts = run(cfg, Selector(["A"], []), None, llm=fake_llm_returning("Привіт 😀"))
+    assert counts["failed"] == 1
+
+
+def test_tags_reordered_soft_flag(tmp_path):
+    e = _entry(en="One{10.2} two{20.1:0300} three", ru="Один{10.2} два{20.1:0300} три")
+    r = translate_entry(e, _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("Перший[[1]] другий[[0]] третій"))
+    assert r.status == "done" and "tags_reordered" in r.flags
+
+
+def test_plain_mode_rejects_marker_syntax(tmp_path):
+    e = _entry(en="Oh!{10.2} Too bad.", ru="Ох!{10.2} Как жаль.")
+    llm = fake_llm_returning(*["Ох! Шкода."] * 4, "Ох![[0]] Шкода.")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "failed" and len(llm.calls) == 5
+    assert r.flags == ["last_error:stray_bracket"]

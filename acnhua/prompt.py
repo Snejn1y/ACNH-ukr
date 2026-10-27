@@ -5,7 +5,7 @@ marker, while the meaning and tone come from EN. All illustrations are synthetic
 """
 from .checks import ELLIPSIS, prompt_en, stand_in, visible_text
 from .corpus import Entry
-from .tags import VARIANT_LABELS, Masked, Tag, decode_variants
+from .tags import TAG_ORDER_BROKEN, VARIANT_LABELS, VARIANTS_COPIED, Masked, Tag, decode_variants
 
 _WHO = {
     5: "стать персонажа, підставленого в текст",
@@ -38,9 +38,13 @@ _TASK_VARIANTS = """
 Варіантні маркери {n:а|б|…}: гра підставляє один із варіантів залежно від роду, числа чи відмінка.
 - Напиши українські закінчення в тій самій кількості варіантів, що в RU, розділяючи їх «|». Порожній варіант дозволений: {n:|а} означає «нічого» для першого й «а» для другого.
 - Усередині варіантів не можна писати { } [ ] | чи інші маркери.
-- Текст перед маркером + варіант = повне слово. Межу можна зсунути, щоб усі форми були правильні.
+- Текст перед маркером + варіант = повне слово. Перевір КОЖЕН варіант: основа перед маркером + цей варіант мусить дати правильне українське слово.
+- Російські закінчення з RU майже ніколи не підходять українському слову. Не переписуй варіанти з RU без змін — це помилка. Зазвичай межа між основою й варіантами в українському слові інша: зміни основу перед маркером і перенеси в варіанти ту частину, що змінюється.
+- Якщо українські закінчення збіглися б із RU, зсунь межу (включи у варіанти більше літер слова), щоб варіанти відрізнялися від RU.
 - Не обирай одну форму сам і не пиши «/» між формами: кожен {n:…} із RU має бути у відповіді, гра сама підставить потрібну форму.
 Вигадані ілюстрації механізму: «придума{0:в|ла}» дає «придумав» / «придумала»; «яблук{1:о|а|}» дає «яблуко» / «яблука» / «яблук».
+Вигаданий приклад зсуву межі: RU «Я прочитал{0:|а}» → НЕ «Я прочитав{0:|а}» (дає неіснуюче «прочитава»), а «Я прочита{0:в|ла}» (дає «прочитав» / «прочитала»).
+Вигаданий приклад для числа: RU «{0:гриб|гриба|грибов}» → «{0:гриб|гриби|грибів}».
 Вигаданий приклад: RU «[[0]]Я видел{1:|а} синего кита[[2]]!» → «[[0]]Я бачи{1:в|ла} синього кита[[2]]!»"""
 
 _TASK_PLAIN = """
@@ -53,7 +57,25 @@ _ERROR_HINTS = {
     "ru_copy": "ru_copy (текст лишився російським — напиши українською)",
     "stand_in": "stand_in (у тексті лишились <…>-підказки з EN — заміни їх маркерами з RU)",
     "stray_bracket": "stray_bracket (зайві дужки чи «|» поза маркерами; маркер пишеться як [[n]])",
+    "bad_char": "bad_char (недопустимі символи: емодзі, ієрогліфи тощо — пиши лише українські "
+                "літери й звичайну пунктуацію)",
 }
+_VARIANTS_COPIED_HINT = ("варіанти скопійовано з RU без змін; напиши українські закінчення: "
+                         "зміни основу перед маркером так, щоб основа + кожен варіант давали "
+                         "правильне українське слово, і варіанти відрізнялися від RU")
+_TAG_ORDER_HINT = "маркер кінця стоїть перед маркером початку; збережи порядок початок/кінець як у RU"
+
+
+def _hint(error: str) -> str:
+    """Readable retry hint for one error of checks.hard_errors / tags.unmask."""
+    code, _, detail = error.partition(":")
+    if code in _ERROR_HINTS:
+        return _ERROR_HINTS[code] + (f" [{detail}]" if detail else "")
+    if error.endswith(VARIANTS_COPIED):
+        return f"{error} ({_VARIANTS_COPIED_HINT})"
+    if TAG_ORDER_BROKEN in error:
+        return f"{error} ({_TAG_ORDER_HINT})"
+    return error
 
 # description of non-variant tags in the marker legend
 _GROUP_DESC = {
@@ -132,6 +154,6 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
     if terms:
         parts.append("Глосарій:\n" + "\n".join(f"{k} = {v}" for k, v in terms.items()))
     if prev_error:
-        hint = "; ".join(_ERROR_HINTS.get(e, e) for e in prev_error.split("; "))
+        hint = "; ".join(_hint(e) for e in prev_error.split("; "))
         parts.append(f"Попередня спроба мала помилку: {hint}. Виправ її.")
     return system, "\n\n".join(parts)

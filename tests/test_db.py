@@ -64,3 +64,23 @@ def test_pending_and_status(tmp_path):
     assert db.counts(sel)["skipped"] == 1
     assert rows[0].en and rows[0].attempts == 0
     db.close()
+
+
+def test_requeue(tmp_path):
+    import pytest
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries(_entries())
+    for i, arch in db._con.execute("select id, archive from lines").fetchall():
+        st = "failed" if arch == "TalkSNpc" else "done"
+        db.save_result(i, st, "uk", 3, "m", ["f"], ["t"])
+    assert db.requeue(Selector(["LayoutMsg"], []), "failed") == 0
+    assert db.requeue(Selector([], ["TalkSNpc/sza/"]), "failed") == 1
+    r = db._con.execute("select status, uk, attempts, model, flags, terms from lines "
+                        "where file='sza/SP_sza_x'").fetchone()
+    assert r == ("pending", None, 0, None, None, None)
+    assert db.counts(Selector(["TalkSNpc", "LayoutMsg"], [])) == {
+        "pending": 1, "done": 1, "failed": 1, "skipped": 0}
+    assert db.requeue(Selector(["LayoutMsg"], []), "done") == 1
+    with pytest.raises(ValueError):
+        db.requeue(Selector(["LayoutMsg"], []), "pending")
+    db.close()

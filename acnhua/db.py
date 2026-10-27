@@ -103,6 +103,18 @@ class StateDB:
         with self._con:
             self._con.execute("UPDATE lines SET status=?, updated=? WHERE id=?", (status, _now(), id))
 
+    def requeue(self, selector: Selector, status: str) -> int:
+        """Set `status` rows of `selector` back to pending (uk/attempts/model/flags/terms cleared).
+        Returns the number of rows changed."""
+        if status not in ("failed", "done"):
+            raise ValueError(f"cannot requeue status {status!r}")
+        where, params = selector.sql()
+        with self._con:
+            cur = self._con.execute(
+                f"UPDATE lines SET status='pending', uk=NULL, attempts=0, model=NULL, flags=NULL, "
+                f"terms=NULL, updated=? WHERE status=? AND {where}", [_now(), status] + params)
+        return cur.rowcount
+
     def counts(self, selector: Selector) -> dict:
         where, params = selector.sql()
         out = {s: 0 for s in STATUSES}

@@ -91,3 +91,13 @@ def test_override_invalid_ignored(cfg, capsys):
 
 def test_missing_overrides_file(tmp_path):
     assert load_overrides(tmp_path / "nope.tsv") == {}
+
+
+def test_done_with_broken_tags_falls_back_to_ru(cfg, capsys):
+    arc, f, label, ru = _first(cfg)
+    _done(cfg, "LayoutMsg", f, label, "Тест{115.0}")      # RU line has no tags
+    assert build(cfg)["LayoutMsg"] == 0
+    out = capsys.readouterr().out
+    assert "warning" in out and label in out and "RU kept" in out
+    assert _dec(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs") == _dec(
+        cfg.paths.romfs_message / "LayoutMsg_EUru.sarc.zs")

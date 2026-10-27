@@ -1,6 +1,7 @@
 from acnhua.formats.msbt import load_archive, raw_to_markup
-from acnhua.tags import (VARIANT_LABELS, Masked, Tag, decode_variants,
-                         encode_variants, mask, split_markup, unmask)
+from acnhua.tags import (TAG_ORDER_BROKEN, VARIANT_LABELS, VARIANTS_COPIED, Masked, Tag,
+                         decode_variants, encode_variants, mask, split_markup, tags_reordered,
+                         unmask)
 
 
 def test_decode_player_gender():
@@ -50,7 +51,7 @@ def test_split_markup_roundtrip_all_ru(romfs_message):
                 mk = raw_to_markup(raw)
                 assert "".join(map(str, split_markup(mk))) == mk
                 m = mask(mk)
-                assert unmask(m.text, m) == (mk, [])
+                assert unmask(m.text, m, reject_ru_variants=False) == (mk, [])
 
 
 def test_split_markup():
@@ -63,7 +64,7 @@ def test_mask_unmask_identity():
     ru = "Я смастерил{50.6:000002003004}\n{50.23:01cd}{125.0:0000}!"
     m = mask(ru)
     assert m.text == "Я смастерил{0:|а}\n[[1]][[2]]!"
-    assert unmask(m.text, m) == (ru, [])
+    assert unmask(m.text, m, reject_ru_variants=False) == (ru, [])
 
 
 def test_unmask_ukrainian_variants():
@@ -140,4 +141,64 @@ def test_unmask_ascii_digit_index_only():
     out, errs = unmask("A[[٠]]", m)       # arabic-indic digit zero
     assert out is None and errs
     out, errs = unmask("A[[0]]", m)
+    assert errs == []
+
+
+# ---------------------------------------------------------------- RU variants copied (final review #1)
+
+def test_unmask_rejects_variants_copied_from_ru():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    out, errs = unmask("Я змайстрував{0:|а}!", m)        # RU endings glued to a UA base
+    assert out is None
+    assert errs == ["{0:…} variants copied from RU — write Ukrainian endings"]
+    m3 = mask("{50.9:000000000200300404003e043204} x")  # {0:|а|ов}
+    assert m3.text == "{0:|а|ов} x"
+    out, errs = unmask("{0:|а|ов} x", m3)
+    assert out is None and VARIANTS_COPIED in errs[0]
+    out, errs = unmask("{0:|и|ів} x", m3)
+    assert errs == [] and out is not None
+
+
+def test_unmask_all_empty_variants_not_a_copy():
+    m = mask("A{50.6:00000000}B")                        # {0:|}
+    assert m.text == "A{0:|}B"
+    out, errs = unmask("A{0:|}B", m)
+    assert errs == [] and out == "A{50.6:00000000}B"
+
+
+# ---------------------------------------------------------------- tag order (final review #7)
+
+C_START, C_END = "{0.3:0500}", "{0.3:ffff}"
+
+
+def test_unmask_color_end_before_start_is_error():
+    m = mask(f"Это {C_START}важно{C_END}!")
+    out, errs = unmask("Це [[1]]важливо[[0]]!", m)
+    assert out is None and len(errs) == 1
+    assert TAG_ORDER_BROKEN in errs[0] and errs[0].startswith("[[1]]")
+    out, errs = unmask("Це [[0]]важливо[[1]]!", m)
+    assert errs == [] and out == f"Це {C_START}важливо{C_END}!"
+
+
+def test_unmask_closing_before_opener_is_error():
+    m = mask("Раз{10.5:0100} два{/10.5} три")
+    out, errs = unmask("Раз[[1]] два[[0]] три", m)
+    assert out is None and TAG_ORDER_BROKEN in errs[0]
+
+
+def test_unmask_other_reorder_is_allowed_and_flagged():
+    ru = "Раз{10.2} два{20.1:0300} три"
+    out, errs = unmask("Раз[[1]] два[[0]] три", mask(ru))
+    assert errs == [] and out == "Раз{20.1:0300} два{10.2} три"
+    assert tags_reordered(ru, out)
+    assert not tags_reordered(ru, "Раз{10.2} два {20.1:0300}три")
+    # two colour runs swapped as whole runs: no end before a start -> allowed, only reordered
+    ru2 = f"{C_START}a{C_END} {{0.3:0300}}b{C_END}"
+    out, errs = unmask("[[2]]б[[3]] [[0]]а[[1]]", mask(ru2))
+    assert errs == [] and tags_reordered(ru2, out)
+
+
+def test_unmask_order_violation_already_in_ru_is_tolerated():
+    ru = f"a{C_END} b{C_START}c"                            # RU itself starts with an end
+    out, errs = unmask("а[[0]] б[[1]]в", mask(ru))
     assert errs == []

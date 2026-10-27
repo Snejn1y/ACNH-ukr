@@ -1,0 +1,195 @@
+from pathlib import Path
+
+import pytest
+
+from acnhua.config import Config, Ollama, Paths, Pilot
+from acnhua.corpus import Entry
+from acnhua.db import Selector, StateDB
+from acnhua.llm import LlmUnavailable
+from acnhua.tags import Tag
+from acnhua.translate import place_tags_plain, run, translate_entry
+
+NAME = str(Tag(115, 0, "", False))          # {115.0}, plain placeholder
+COLOR = str(Tag(0, 3, "0500", False))       # {0.3:0500}, plain placeholder
+GENDER = str(Tag(50, 6, "000002003004", False))  # {50.6:…}, variant tag
+
+
+class FakeLlm:
+    """Same signature as llm.chat; returns scripted answers in order (last one repeats)."""
+
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = []
+
+    def __call__(self, url, model, system, user, temperature, timeout):
+        self.calls.append({"model": model, "temperature": temperature,
+                           "system": system, "user": user})
+        a = self.answers[min(len(self.calls) - 1, len(self.answers) - 1)]
+        if isinstance(a, BaseException):
+            raise a
+        return a
+
+
+def fake_llm_returning(*answers):
+    return FakeLlm(*answers)
+
+
+def _cfg(tmp_path):
+    gl = tmp_path / "glossary.txt"
+    gl.write_text("island = острів\n", encoding="utf-8")
+    rs = tmp_path / "rusisms.txt"
+    rs.write_text("# test\nприймати участь\n", encoding="utf-8")
+    return Config(
+        Paths(Path("romfs/Message"), tmp_path / "state" / "t.db", tmp_path / "mod",
+              gl, tmp_path / "overrides.tsv", rs),
+        Ollama("http://127.0.0.1:1/v1", 5, "lapa-iq4", "lapa", [0.2, 0.5, 0.7]),
+        Pilot(["A"], []),
+    )
+
+
+def _entry(en=f"Hello, {NAME}!", ru=f"Привет, {NAME}!"):
+    return Entry("A", "f", "l", en, ru)
+
+
+def test_success_first_try(tmp_path):
+    llm = fake_llm_returning("Привіт, [[0]]!")
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done"
+    assert r.attempts == 1
+    assert r.model == "lapa-iq4"
+    assert r.uk == f"Привіт, {NAME}!"
+    assert r.flags == []
+    assert llm.calls[0]["temperature"] == 0.2
+
+
+def test_escalates_to_secondary(tmp_path):
+    llm = fake_llm_returning("Привыт, [[0]]!", "Привыт, [[0]]!", "Привыт, [[0]]!",
+                             "Привіт, [[0]]!")
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done"
+    assert r.model == "lapa"
+    assert r.attempts == 4
+    assert [(c["model"], c["temperature"]) for c in llm.calls] == [
+        ("lapa-iq4", 0.2), ("lapa-iq4", 0.5), ("lapa-iq4", 0.7), ("lapa", 0.2)]
+    assert "Попередня спроба" not in llm.calls[0]["user"]
+    assert "ru_letters" in llm.calls[1]["user"]
+
+
+def test_plain_fallback(tmp_path):
+    e = _entry(en=f"Oh!{COLOR} What a pity.", ru=f"Ох!{COLOR} Как жаль.")
+    llm = fake_llm_returning("Ох! Шкода.", "Ох! Шкода.", "Ох! Шкода.", "Ох! Шкода.",
+                             "Ох! Шкода.")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done"
+    assert r.attempts == 5
+    assert r.model == "lapa-iq4"
+    assert "tags_auto_placed" in r.flags
+    assert r.uk == f"Ох!{COLOR} Шкода."
+    assert "[[0]]" not in llm.calls[4]["user"]
+
+
+def test_plain_fallback_not_for_variant_tags(tmp_path):
+    e = _entry(en="You came!", ru=f"Ты приш{GENDER}!")
+    llm = fake_llm_returning("Ти прийшов!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "failed"
+    assert r.attempts == 4
+    assert r.uk is None
+    assert len(llm.calls) == 4
+
+
+def test_no_fallback_for_tagless_ru(tmp_path):
+    e = _entry(en="Hello!", ru="Привет!")
+    llm = fake_llm_returning("Привыт!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "failed"
+    assert r.attempts == 4
+
+
+def test_empty_source_skipped(tmp_path):
+    llm = fake_llm_returning("x")
+    for en, ru in (("", "Привет"), ("Hello", "")):
+        r = translate_entry(_entry(en=en, ru=ru), _cfg(tmp_path), {}, [], llm=llm)
+        assert r.status == "skipped"
+        assert r.attempts == 0
+    assert llm.calls == []
+
+
+def test_soft_flags_and_terms(tmp_path):
+    e = _entry(en="Welcome to the island!", ru="Добро пожаловать на остров!")
+    llm = fake_llm_returning("Ласкаво просимо на острів, OK!")
+    r = translate_entry(e, _cfg(tmp_path), {"island": "острів", "bell": "дзвін"}, [], llm=llm)
+    assert r.status == "done"
+    assert r.terms == ["island"]
+    assert "latin:OK" in r.flags
+    assert "island = острів" in llm.calls[0]["user"]
+
+
+def test_apostrophe_normalized(tmp_path):
+    e = _entry(en="Family!", ru="Семья!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Сім’я!"))
+    assert r.uk == "Сім'я!"
+
+
+def _seed(cfg, n=2):
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", f"L{i}", f"Hello {i}", f"Привет {i}") for i in range(n)]
+                      + [Entry("A", "f", "E", "", "")])
+    db.close()
+
+
+def _statuses(cfg):
+    db = StateDB(cfg.paths.db)
+    rows = db._con.execute("select label, status, attempts, uk from lines order by id").fetchall()
+    db.close()
+    return rows
+
+
+def test_ollama_down_keeps_pending(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    llm = fake_llm_returning(LlmUnavailable("connection refused"))
+    counts = run(cfg, Selector(["A"], []), None, llm=llm)
+    assert len(llm.calls) == 1
+    assert counts["pending"] == 3
+    assert counts["failed"] == 0
+    assert [r[1:3] for r in _statuses(cfg)] == [("pending", 0)] * 3
+
+
+def test_run_resumes(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    sel = Selector(["A"], [])
+    llm1 = fake_llm_returning("Привіт!")
+    c1 = run(cfg, sel, 0.0, llm=llm1)
+    assert len(llm1.calls) == 1
+    assert c1["done"] == 1 and c1["pending"] == 2
+    llm2 = fake_llm_returning("Привіт!")
+    c2 = run(cfg, sel, None, llm=llm2)
+    assert len(llm2.calls) == 1          # only L1; L0 not re-translated, E skipped
+    assert c2 == {"pending": 0, "done": 2, "failed": 0, "skipped": 1}
+    rows = _statuses(cfg)
+    assert rows[0][:3] == ("L0", "done", 1)
+    assert rows[2][:3] == ("E", "skipped", 0)
+
+
+def test_run_ctrl_c_clean_stop(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    llm = fake_llm_returning("Привіт!", KeyboardInterrupt())
+    counts = run(cfg, Selector(["A"], []), None, llm=llm)
+    assert counts["done"] == 1 and counts["pending"] == 2
+
+
+def test_place_tags_plain_positions():
+    assert place_tags_plain("Ох!{10.2} Как жаль.", "Ох! Шкода.") == "Ох!{10.2} Шкода."
+
+
+def test_place_tags_plain_edges_and_order():
+    a, b = "{0.3:0500}", "{0.3:ffff}"
+    assert place_tags_plain(f"{a}Привет{b}", "Привіт") == f"{a}Привіт{b}"
+    assert place_tags_plain(f"{a}{b}Привет", "Привіт") == f"{a}{b}Привіт"
+    assert place_tags_plain("Один два три", "Один два три") == "Один два три"
+    out = place_tags_plain(f"Раз{a} два{b} три", "Раз два три")
+    assert out.index(a) < out.index(b)
+    assert place_tags_plain(f"Ты приш{GENDER}!", "Ти прийшов!") is None

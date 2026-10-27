@@ -193,3 +193,55 @@ def test_place_tags_plain_edges_and_order():
     out = place_tags_plain(f"Раз{a} два{b} три", "Раз два три")
     assert out.index(a) < out.index(b)
     assert place_tags_plain(f"Ты приш{GENDER}!", "Ти прийшов!") is None
+
+
+# ---------------------------------------------------------------- robustness (timeout / unexpected errors)
+
+def test_timeout_escalates_and_can_end_done(tmp_path):
+    from acnhua.llm import LlmTimeout
+    llm = fake_llm_returning(LlmTimeout("read timed out"), LlmTimeout("read timed out"),
+                             "Привіт, [[0]]!")
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done"
+    assert r.attempts == 3
+    assert "timeout" in llm.calls[1]["user"]
+
+
+def test_timeouts_everywhere_end_failed(tmp_path):
+    from acnhua.llm import LlmTimeout
+    llm = fake_llm_returning(LlmTimeout("read timed out"))
+    r = translate_entry(_entry(), _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "failed"
+    assert r.attempts == 5
+
+
+def test_chat_distinguishes_timeout_from_unreachable(monkeypatch):
+    import urllib.error
+    import urllib.request
+    from acnhua import llm as llm_mod
+
+    def boom(exc):
+        def f(*a, **k):
+            raise exc
+        return f
+
+    monkeypatch.setattr(urllib.request, "urlopen", boom(TimeoutError("timed out")))
+    with pytest.raises(llm_mod.LlmTimeout):
+        llm_mod.chat("http://x", "m", "s", "u", 0.2, 1)
+    monkeypatch.setattr(urllib.request, "urlopen",
+                        boom(urllib.error.URLError(ConnectionRefusedError("refused"))))
+    with pytest.raises(llm_mod.LlmUnavailable) as ei:
+        llm_mod.chat("http://x", "m", "s", "u", 0.2, 1)
+    assert not isinstance(ei.value, llm_mod.LlmTimeout)
+
+
+def test_unexpected_exception_marks_failed_and_continues(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    llm = fake_llm_returning(RuntimeError("boom"), "Привіт!")
+    counts = run(cfg, Selector(["A"], []), None, llm=llm)
+    assert counts == {"pending": 0, "done": 1, "failed": 1, "skipped": 1}
+    db = StateDB(cfg.paths.db)
+    flags = db._con.execute("select flags from lines where label='L0'").fetchone()[0]
+    db.close()
+    assert "error:RuntimeError" in flags

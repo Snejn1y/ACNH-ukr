@@ -1,0 +1,93 @@
+import shutil
+from pathlib import Path
+
+import pytest
+import zstandard
+
+from acnhua.build_mod import build, load_overrides
+from acnhua.config import Config, Ollama, Paths, Pilot
+from acnhua.corpus import Entry
+from acnhua.db import StateDB
+from acnhua.formats.msbt import load_archive, markup_to_raw, raw_to_markup
+
+SMALL = ["LayoutMsg", "Tutorials"]
+
+
+def _dec(p):
+    return zstandard.ZstdDecompressor().decompress(Path(p).read_bytes(), max_output_size=1 << 30)
+
+
+@pytest.fixture()
+def cfg(tmp_path, romfs_message):
+    rom = tmp_path / "romfs"
+    rom.mkdir()
+    for a in SMALL:
+        shutil.copy(romfs_message / f"{a}_EUru.sarc.zs", rom / f"{a}_EUru.sarc.zs")
+    return Config(Paths(rom, tmp_path / "state" / "t.db", tmp_path / "mod", tmp_path / "g.txt",
+                        tmp_path / "overrides.tsv", tmp_path / "r.txt"),
+                  Ollama("http://x", 5, "a", "b", [0.2]), Pilot([], []))
+
+
+def _first(cfg, archive="LayoutMsg"):
+    arc = load_archive(cfg.paths.romfs_message / f"{archive}_EUru.sarc.zs")
+    for f in sorted(arc):
+        for lb, raw in zip(arc[f].labels, arc[f].messages):
+            if "{" not in raw_to_markup(raw) and len(raw) > 2:
+                return arc, f, lb, raw_to_markup(raw)
+    raise AssertionError("no tagless message")
+
+
+def _done(cfg, archive, f, label, uk):
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry(archive, f, label, "en", "ru")])
+    row = db._con.execute("select id from lines where label=? and file=?", (label, f)).fetchone()
+    db.save_result(row[0], "done", uk, 1, "m", [], [])
+    db.close()
+
+
+def test_build_without_translations_is_identical(cfg):
+    counts = build(cfg)
+    assert counts == {a: 0 for a in SMALL}
+    for a in SMALL:
+        n = f"{a}_EUru.sarc.zs"
+        assert _dec(cfg.paths.mod_out / n) == _dec(cfg.paths.romfs_message / n)
+
+
+def test_build_replaces_only_done(cfg):
+    arc, f, label, _ = _first(cfg)
+    _done(cfg, "LayoutMsg", f, label, "Тест")
+    assert build(cfg)["LayoutMsg"] == 1
+    new = load_archive(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs")
+    for fn, m in arc.items():
+        for i, (lb, raw) in enumerate(zip(m.labels, m.messages)):
+            want = markup_to_raw("Тест") if (fn, lb) == (f, label) else raw
+            assert new[fn].messages[i] == want
+    assert _dec(cfg.paths.mod_out / "Tutorials_EUru.sarc.zs") == _dec(
+        cfg.paths.romfs_message / "Tutorials_EUru.sarc.zs")
+
+
+def test_override_wins(cfg):
+    arc, f, label, ru = _first(cfg)
+    _done(cfg, "LayoutMsg", f, label, "Тест")
+    cfg.paths.overrides.write_text(f"LayoutMsg/{f}\t{label}\tВручну\\nдва\n", encoding="utf-8")
+    assert load_overrides(cfg.paths.overrides) == {("LayoutMsg", f, label): "Вручну\nдва"}
+    assert build(cfg)["LayoutMsg"] == 1
+    new = load_archive(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs")
+    assert new[f].messages[new[f].labels.index(label)] == markup_to_raw("Вручну\nдва")
+
+
+def test_override_invalid_ignored(cfg, capsys):
+    arc, f, label, ru = _first(cfg)
+    cfg.paths.overrides.write_text(
+        f"LayoutMsg/{f}\t{label}\tЗ тегом{{115.0}}\n"
+        f"LayoutMsg/{f}\tNO_SUCH_LABEL\tТекст\n", encoding="utf-8")
+    counts = build(cfg)
+    out = capsys.readouterr().out
+    assert counts["LayoutMsg"] == 0
+    assert out.lower().count("warning") == 2
+    assert _dec(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs") == _dec(
+        cfg.paths.romfs_message / "LayoutMsg_EUru.sarc.zs")
+
+
+def test_missing_overrides_file(tmp_path):
+    assert load_overrides(tmp_path / "nope.tsv") == {}

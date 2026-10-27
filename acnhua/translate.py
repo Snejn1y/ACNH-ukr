@@ -9,7 +9,7 @@ from .checks import (hard_errors, line_limits, load_rusisms, normalize_apostroph
 from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
-from .llm import LlmUnavailable, chat
+from .llm import LlmTimeout, LlmUnavailable, chat
 from .prompt import build_messages
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import rewrap
@@ -155,7 +155,12 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat) -> Result:
     for model, temperature, plain in _plan(cfg, entry.ru):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain)
-        answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
+        try:
+            answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
+        except LlmTimeout:
+            attempts += 1
+            prev_error = "timeout"
+            continue
         attempts += 1
         uk, errs = _attempt(entry, masked, answer, plain)
         if uk is None:
@@ -211,6 +216,10 @@ def run(cfg, selector, max_minutes: float | None, llm=chat) -> dict:
                               f"{row.file}:{row.label} stays pending): {e}", flush=True)
                         stop = True
                         break
+                    except Exception as e:   # one bad line must not stop an unattended run
+                        print(f"[run] error on {row.archive}/{row.file}:{row.label}: "
+                              f"{type(e).__name__}: {e}", flush=True)
+                        r = Result("failed", None, 0, None, [f"error:{type(e).__name__}"], [])
                     db.save_result(row.id, r.status, r.uk, r.attempts, r.model, r.flags, r.terms)
                     processed += 1
                     now = time.monotonic()

@@ -1,0 +1,92 @@
+"""Builds the LayeredFS mod: RU archives with `done` translations and manual overrides substituted."""
+from collections import Counter
+from pathlib import Path
+
+from .db import StateDB
+from .formats.msbt import load_archive, markup_to_raw, raw_to_markup, save_archive
+from .tags import Tag, decode_variants, split_markup
+
+
+def load_overrides(path) -> dict:
+    """{(archive, file, label): markup} from `archive/file<TAB>label<TAB>markup` lines.
+
+    A literal backslash-n in the markup column stands for a newline. Blank and `#` lines are
+    skipped; a missing file means no overrides.
+    """
+    path = Path(path)
+    out = {}
+    if not path.is_file():
+        return out
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) != 3 or "/" not in cols[0]:
+            print(f"warning: overrides line {n} malformed, ignored")
+            continue
+        archive, file = cols[0].split("/", 1)
+        out[(archive, file, cols[1])] = cols[2].replace("\\n", "\n")
+    return out
+
+
+def _tag_key(tag: Tag):
+    v = decode_variants(tag)
+    if v is not None:
+        return ("variant", tag.group, tag.type, v[0], len(v[1]))
+    return ("tag", tag.group, tag.type, tag.params, tag.closing)
+
+
+def _tag_multiset(markup: str) -> Counter:
+    return Counter(_tag_key(p) for p in split_markup(markup) if isinstance(p, Tag))
+
+
+def override_valid(ru_markup: str, markup: str) -> bool:
+    return _tag_multiset(markup) == _tag_multiset(ru_markup)
+
+
+def build(cfg) -> dict:
+    """Write every *_EUru.sarc.zs into cfg.paths.mod_out. Returns {archive: replaced lines}."""
+    src = Path(cfg.paths.romfs_message)
+    out_dir = Path(cfg.paths.mod_out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    overrides = load_overrides(cfg.paths.overrides)
+    paths = {p.name[: -len("_EUru.sarc.zs")]: p for p in sorted(src.glob("*_EUru.sarc.zs"))}
+    for key in sorted(k for k in overrides if k[0] not in paths):
+        print(f"warning: override {key[0]}/{key[1]}:{key[2]}: unknown archive, ignored")
+    db = StateDB(cfg.paths.db)
+    counts = {}
+    try:
+        for archive, path in paths.items():
+            arc = load_archive(path)
+            index = {(f, l): (f, i) for f, m in arc.items() for i, l in enumerate(m.labels)}
+            chosen = dict(db.done_lines(archive))
+            for (a, f, l), markup in overrides.items():
+                if a != archive:
+                    continue
+                if (f, l) not in index:
+                    print(f"warning: override {archive}/{f}:{l}: label not in archive, ignored")
+                    continue
+                fi, i = index[(f, l)]
+                if not override_valid(raw_to_markup(arc[fi].messages[i]), markup):
+                    print(f"warning: override {archive}/{f}:{l}: tags differ from the RU line, "
+                          f"ignored")
+                    continue
+                chosen[(f, l)] = markup
+            replaced, n = {}, 0
+            for (f, l), markup in chosen.items():
+                if (f, l) not in index:
+                    continue
+                fi, i = index[(f, l)]
+                try:
+                    raw = markup_to_raw(markup)
+                except (ValueError, UnicodeEncodeError) as e:
+                    print(f"warning: {archive}/{f}:{l}: invalid markup, RU kept ({e})")
+                    continue
+                arc[fi].messages[i] = raw
+                replaced[fi] = arc[fi]
+                n += 1
+            save_archive(out_dir / path.name, path, replaced)
+            counts[archive] = n
+    finally:
+        db.close()
+    return counts

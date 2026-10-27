@@ -85,16 +85,25 @@ def _desc(tag: Tag) -> str:
     return _GROUP_DESC.get(g, "службовий маркер")
 
 
+def _n_variants(k: int) -> str:
+    """Ukrainian plural: 1 варіант, 2-4 варіанти, 5+ (and 11-14) варіантів."""
+    if k % 10 == 1 and k % 100 != 11:
+        return f"{k} варіант"
+    if 2 <= k % 10 <= 4 and not 12 <= k % 100 <= 14:
+        return f"{k} варіанти"
+    return f"{k} варіантів"
+
+
 def _legend(masked: Masked) -> list:
     lines = []
     for n, tag in enumerate(masked.slots):
         d = decode_variants(tag)
         if d and tag.type in VARIANT_LABELS:
             who = _WHO.get(tag.type, "")
-            lines.append(f"- {{{n}:…}} — {len(d[1])} варіанти, порядок {VARIANT_LABELS[tag.type]}"
+            lines.append(f"- {{{n}:…}} — {_n_variants(len(d[1]))}, порядок {VARIANT_LABELS[tag.type]}"
                          + (f" ({who})" if who else ""))
         elif d:
-            lines.append(f"- {{{n}:…}} — {len(d[1])} варіанти")
+            lines.append(f"- {{{n}:…}} — {_n_variants(len(d[1]))}")
         else:
             lines.append(f"- [[{n}]] — {_desc(tag)}")
     return lines

@@ -19,8 +19,6 @@ _STAND_IN_110 = {1: "<ім'я гравця>", 5: "<прізвисько>", 6: "<
                  8: "<назва острова>", 9: "<назва острова>", 33: "<назва острова>",
                  34: "<назва острова>"}
 _STAND_IN_90 = {28: "<місяць>", 35: "<місяць>"}
-STAND_INS = ("<число>", "<місяць>", "<ім'я>", "<ім'я гравця>", "<прізвисько>",
-             "<назва острова>", "<назва>", "<предмет>")
 
 
 def normalize_apostrophes(text: str) -> str:
@@ -33,18 +31,34 @@ def _has_control(s: str) -> bool:
 
 _CYR_WORD_RE = re.compile(r"[А-Яа-яЁёІіЇїЄєҐґ']+")
 _UK_ONLY = set("іїєґІЇЄҐ")
-RU_COPY_MIN_WORDS = 3
+RU_COPY_MIN_WORDS = 3      # distinct words of >= RU_COPY_MIN_LEN letters
+RU_COPY_MIN_LEN = 3
 RU_COPY_SHARE = 0.9
+_STAND_IN_RE = re.compile(r"<[^<>\n]{1,30}>")
+_CYR_RE = re.compile(r"[А-Яа-яЁёІіЇїЄєҐґ]")
+
+
+def _long_words(text: str) -> set:
+    return {w.lower() for w in _CYR_WORD_RE.findall(text) if len(w.strip("'")) >= RU_COPY_MIN_LEN}
 
 
 def _looks_like_ru_copy(text: str, ru_text: str) -> bool:
-    """Model returned (almost) the Russian template: >=90% of its words are RU words and it has
-    no Ukrainian-only letter. Russian without ыэъё otherwise passes every other check."""
-    words = [w.lower() for w in _CYR_WORD_RE.findall(text)]
-    if len(words) < RU_COPY_MIN_WORDS or any(c in _UK_ONLY for c in text):
+    """Model returned (almost) the Russian template: >=3 distinct words of 3+ letters, >=90% of
+    them RU words, no Ukrainian-only letter. Russian without ыэъё otherwise passes every other
+    check. Distinct long words only, so interjections shared by UK and RU (Ха-ха-ха!, Ага, ага!)
+    are not flagged."""
+    if any(c in _UK_ONLY for c in text):
         return False
-    ru_words = {w.lower() for w in _CYR_WORD_RE.findall(ru_text)}
-    return sum(w in ru_words for w in words) >= RU_COPY_SHARE * len(words)
+    words = _long_words(text)
+    if len(words) < RU_COPY_MIN_WORDS:
+        return False
+    ru_words = _long_words(ru_text)
+    return len(words & ru_words) >= RU_COPY_SHARE * len(words)
+
+
+def _has_stand_in(text: str) -> bool:
+    """A `<…>` stand-in (exact or model-invented, e.g. <Число>) copied from the EN view."""
+    return any(_CYR_RE.search(m.group()) for m in _STAND_IN_RE.finditer(text))
 
 
 def hard_errors(model_text: str, ru_masked_text: str) -> list:
@@ -61,7 +75,7 @@ def hard_errors(model_text: str, ru_masked_text: str) -> list:
         errs.append("wrapping_quotes")
     if _has_control(model_text):
         errs.append("control_char")
-    if any(si in model_text for si in STAND_INS):
+    if _has_stand_in(model_text):
         errs.append("stand_in")
     rest = _PLACEHOLDER_RE.sub("", model_text)
     if _looks_like_ru_copy(rest, _PLACEHOLDER_RE.sub("", ru_masked_text)):

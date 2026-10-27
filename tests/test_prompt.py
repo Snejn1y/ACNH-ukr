@@ -48,6 +48,17 @@ def test_variant_rules_only_with_variant_tags():
     assert "[[0]] — пауза в мовленні" in system
 
 
+def test_variant_count_plural():
+    from acnhua.prompt import _n_variants
+    assert [_n_variants(k) for k in (1, 2, 3, 4, 5, 11, 12, 21, 22, 25)] == [
+        "1 варіант", "2 варіанти", "3 варіанти", "4 варіанти", "5 варіантів", "11 варіантів",
+        "12 варіантів", "21 варіант", "22 варіанти", "25 варіантів"]
+    from acnhua.tags import encode_variants
+    t4 = encode_variants(50, 24, "0e0000cd", ["ый", "ую", "ое", "ые"])
+    system, _ = build_messages(Entry("A", "f", "l", "Hi", f"котор{t4}"), mask(f"котор{t4}"), {}, None, False)
+    assert "{0:…} — 4 варіанти, порядок ч|ж|с|мн" in system
+
+
 def test_legend_color_pair_and_ellipsis():
     e = Entry("A", "f", "l", "Go {0.3:0100}there{0.3:ffff}{110.0}",
               "Иди {0.3:0100}туда{0.3:ffff}{110.0}")

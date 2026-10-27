@@ -111,6 +111,11 @@ def test_soft_rusism_brati_ok_prymaty_flagged():
 def test_hard_stand_in_leak():
     assert "stand_in" in hard_errors("Тобі треба <число> контролери", "Нужно [[0]] контроллера")
     assert "stand_in" not in hard_errors("Тобі треба [[0]] контролери", "Нужно [[0]] контроллера")
+    # model-invented variants of a stand-in are caught too
+    for bad in ["Тобі треба <Число> контролери", "Привіт, <ім'я персонажа>!", "Ось <предмет >."]:
+        assert "stand_in" in hard_errors(bad, "Привет [[0]]"), bad
+    assert "stand_in" not in hard_errors("Стрілка <- сюди, 2 < 3 > 1", "Стрелка")   # no Cyrillic inside
+    assert "stand_in" not in hard_errors("<" + "а" * 31 + ">", "x")                # longer than 30
 
 
 def test_prompt_en_stand_ins():
@@ -128,3 +133,14 @@ def test_hard_ru_copy():
     assert "ru_copy" not in hard_errors("[[0]]Усе ясно![[1]] Поклади це на мене.[[2]]", ru)
     assert "ru_copy" not in hard_errors("Так, добре!", "Да, хорошо!")   # no і but not RU words
     assert "ru_copy" not in hard_errors("Ок", "Ок")                      # too short to judge
+    # a copied Russian sentence with >=3 distinct 3+-letter words and no ыэъё is still caught
+    ru2 = "Посмотри, как все получится завтра."
+    assert "ru_copy" in hard_errors(ru2, ru2)
+
+
+def test_hard_ru_copy_interjections_not_flagged():
+    """Repeated interjections are identical in UK and RU: never a ru_copy."""
+    for t in ["Ха-ха-ха!", "Ой-ой-ой!", "Ну-ну-ну...", "Ага, ага, ага!", "Хм-м-м...",
+              "Так-так-так!", "Ла-ла-ла!", "[[0]]Ха-ха-ха![[1]]"]:
+        assert "ru_copy" not in hard_errors(t, t), t
+    assert "ru_copy" not in hard_errors("Ого, ого, ого!", "Ого-го!")

@@ -75,7 +75,7 @@ def load_rusisms(path) -> list:
     return out
 
 
-def soft_flags(en: str, uk_markup: str, rusisms: list) -> list:
+def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "") -> list:
     flags = []
     text = visible_text(uk_markup)
     for rx in rusisms:
@@ -87,7 +87,7 @@ def soft_flags(en: str, uk_markup: str, rusisms: list) -> list:
         if w.lower() not in en_words and w not in seen:
             seen.add(w)
             flags.append(f"latin:{w}")
-    max_len, max_lines = line_limits(en, "")
+    max_len, max_lines = line_limits(en, ru)
     for page in uk_markup.split(PAGE_BREAK):
         lines = visible_text(page).split("\n")
         if len(lines) > max_lines or any(len(l) > max_len for l in lines):

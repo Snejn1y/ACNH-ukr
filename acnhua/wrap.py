@@ -3,8 +3,10 @@ from .checks import PAGE_BREAK, visible_text
 
 
 def _wrap_page(page: str, max_len: int) -> str:
-    body = page.rstrip("\n")
-    tail = page[len(body):]
+    stripped = page.rstrip("\n")
+    tail = page[len(stripped):]
+    body = stripped.lstrip("\n")
+    head = stripped[:len(stripped) - len(body)]
     lines, cur, cur_len = [], [], 0
     for w in body.replace("\n", " ").split(" "):
         wl = len(visible_text(w))
@@ -15,7 +17,7 @@ def _wrap_page(page: str, max_len: int) -> str:
             cur_len += wl + (1 if cur else 0)
             cur.append(w)
     lines.append(" ".join(cur))
-    return "\n".join(lines) + tail
+    return head + "\n".join(lines) + tail
 
 
 def rewrap(uk_markup: str, max_len: int) -> str:

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from acnhua.checks import (hard_errors, load_rusisms, normalize_apostrophes,
                            soft_flags, visible_text, line_limits)
 
@@ -67,7 +69,7 @@ def test_soft_too_long():
 def test_visible_text():
     assert visible_text("{40.2:00cd0000}аб{/40.2}в") == "абв"
     assert visible_text("Я{50.6:000002003004}") == "Яа"   # longest variant of ["", "а"]
-    assert visible_text("a\nb{0.4}c") == "a\nb{0.4}c".replace("{0.4}", "{0.4}") or True
+    assert visible_text("a\nb{0.4}c") == "a\nbc"
 
 
 def test_line_limits_pages():
@@ -90,3 +92,17 @@ def test_real_rusisms_file_compiles():
     assert len(lines) >= 25 and "любий" not in lines
     for r in lines:
         re.compile(r)
+
+
+def test_soft_too_long_uses_ru_limits():
+    en = "hi there"
+    uk = "ааааа ббббб"
+    assert "too_long" in soft_flags(en, uk, [])
+    assert "too_long" not in soft_flags(en, uk, [], ru="ааааааа бббббб")
+
+
+def test_soft_rusism_brati_ok_prymaty_flagged():
+    rus = load_rusisms(Path(__file__).resolve().parent.parent / "rusisms.txt")
+    en = "I took part in the event now"
+    assert not [f for f in soft_flags(en, "Я брала участь", rus) if f.startswith("rusism")]
+    assert any(f.startswith("rusism") for f in soft_flags(en, "приймати участь", rus))

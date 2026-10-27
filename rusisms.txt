@@ -1,8 +1,7 @@
 # Starter list of Russianisms / calques for soft_flags. One regex per line, '#' = comment.
 # Matched case-insensitively on word boundaries. Project data, not game translation.
 прийня\w* участь
-приймає\w* участь
-бра\w+ участь
+прийма\w* участь
 на протязі
 слідуюч\w+
 кушат\w*
@@ -23,8 +22,9 @@
 учавств\w+
 участвов\w+
 по відношенню до
-в слідстві
-відмічат\w+
-задават\w+ питання
 в залежності від
 приймаючи до уваги
+ізвин\w+
+навєрн\w+
+по цьому поводу
+несмотря на

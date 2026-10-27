@@ -32,3 +32,7 @@ def test_rewrap_tag_never_split_and_zero_width():
 
 def test_rewrap_trailing_newline_preserved():
     assert rewrap("аа бб\n{0.4}вв", 10) == "аа бб\n{0.4}вв"
+
+
+def test_rewrap_leading_newline_preserved():
+    assert rewrap("\nаа бб", 10) == "\nаа бб"

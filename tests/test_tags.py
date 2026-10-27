@@ -124,3 +124,20 @@ def test_mask_returns_masked():
     m = mask("plain")
     assert m == Masked("plain", [])
     assert unmask("", m) == ("", [])  # emptiness is checked elsewhere; structure is fine
+
+
+def test_unmask_rejects_bad_variant_chars():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    for bad in ["Я змайструва{0:в\n|ла}!", "Я змайструва{0:в|ла\x00}!", "Я змайструва{0:в|ла\t}!"]:
+        out, errs = unmask(bad, m)
+        assert out is None and errs, repr(bad)
+    out, errs = unmask("Я змайструва{0:в|ла}!", m)
+    assert out is not None and not errs
+
+
+def test_unmask_ascii_digit_index_only():
+    m = mask("A{125.0:0000}")
+    out, errs = unmask("A[[٠]]", m)       # arabic-indic digit zero
+    assert out is None and errs
+    out, errs = unmask("A[[0]]", m)
+    assert errs == []

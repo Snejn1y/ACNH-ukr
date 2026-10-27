@@ -122,7 +122,7 @@ def mask(ru_markup: str) -> Masked:
     return Masked("".join(text), slots)
 
 
-_PH_RE = re.compile(r"\[\[(\d+)\]\]|\{(\d+):([^{}]*)\}")
+_PH_RE = re.compile(r"\[\[([0-9]+)\]\]|\{([0-9]+):([^{}]*)\}")
 
 
 def unmask(model_text: str, masked: Masked):
@@ -155,7 +155,7 @@ def unmask(model_text: str, masked: Masked):
             if len(variants) != len(d[1]):
                 errors.append(f"{{{n}:…}} has {len(variants)} variants, expected {len(d[1])}")
                 continue
-            bad = [v for v in variants if any(c in _BAD_VARIANT_CHARS for c in v)]
+            bad = [v for v in variants if not _ok_variant(v)]
             if bad:
                 errors.append(f"{{{n}:…}} has bad characters in variants")
                 continue

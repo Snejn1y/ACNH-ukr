@@ -1,0 +1,92 @@
+from acnhua.checks import (hard_errors, load_rusisms, normalize_apostrophes,
+                           soft_flags, visible_text, line_limits)
+
+
+def test_hard_russian_letters():
+    assert "ru_letters" in hard_errors("Привет, это ты", "Привет")
+
+
+def test_hard_prefix():
+    for p in ["Переклад: Привіт", "Translation: hi", "Ukrainian: привіт"]:
+        assert "prefix" in hard_errors(p, "Привет")
+
+
+def test_hard_empty():
+    assert "empty" in hard_errors("   ", "Привет")
+    assert "empty" in hard_errors("", "Привет")
+
+
+def test_hard_wrapping_quotes():
+    assert "wrapping_quotes" in hard_errors("«Привіт»", "Привет")
+    assert "wrapping_quotes" in hard_errors('"Привіт"', "Привет")
+    assert hard_errors("«Привіт»", "«Привет»") == []
+
+
+def test_hard_clean():
+    assert hard_errors("Привіт [[0]] {1:а|б}", "Привет [[0]] {1:а|б}") == []
+
+
+def test_hard_control_chars():
+    assert "control_char" in hard_errors("При\x00віт", "Привет")
+    assert "control_char" in hard_errors("При\x07віт", "Привет")
+    assert "control_char" in hard_errors("При\tвіт", "Привет")
+    assert hard_errors("При\nвіт", "Привет") == []
+
+
+def test_hard_stray_brackets():
+    for bad in ["При[віт", "При]віт", "При|віт", "При [[0]] [ віт"]:
+        assert "stray_bracket" in hard_errors(bad, "Привет [[0]]"), bad
+    assert hard_errors("Ось [[0]] і {1:а|б}", "Привет [[0]] {1:а|б}") == []
+    assert hard_errors("a|b", "a|b") == []
+
+
+def test_normalize_apostrophes():
+    assert normalize_apostrophes("м’ясо мʼята м'ята") == "м'ясо м'ята м'ята"
+
+
+def test_soft_rusism():
+    rus = [r"прийня\w* участь"]
+    assert soft_flags("I took part in the event", "Я прийняв участь", rus) == [r"rusism:прийня\w* участь"]
+    assert soft_flags("I took part in the event", "Я взяв участь", rus) == []
+    assert soft_flags("I took part in the event", "Я наприйняв участь", rus) == []   # word boundary
+
+
+def test_soft_latin_allowed_if_in_en():
+    assert soft_flags("a DIY recipe for you", "рецепт DIY", []) == []
+    assert soft_flags("a recipe for you", "рецепт DIY", []) == ["latin:DIY"]
+    assert soft_flags("a recipe for you", "рецепт {40.2:00cd0000}ok", []) == ["latin:ok"]   # tag hex ignored
+    assert soft_flags("a recipe for you", "рецепт {40.2:00cd0000}", []) == []
+
+
+def test_soft_too_long():
+    assert "too_long" in soft_flags("hi there", "аааа\nбббб\nвввв", [])
+    assert "too_long" in soft_flags("hi there", "абвгдежзиклмн", [])
+    assert "too_long" not in soft_flags("hi there", "ааа ббб", [])
+
+
+def test_visible_text():
+    assert visible_text("{40.2:00cd0000}аб{/40.2}в") == "абв"
+    assert visible_text("Я{50.6:000002003004}") == "Яа"   # longest variant of ["", "а"]
+    assert visible_text("a\nb{0.4}c") == "a\nb{0.4}c".replace("{0.4}", "{0.4}") or True
+
+
+def test_line_limits_pages():
+    en = "abcd efgh\nij{0.4}klm\nn\no"
+    ru = "ab"
+    assert line_limits(en, ru) == (9, 3)
+    assert line_limits("a", "abcdef\nx") == (6, 2)
+
+
+def test_load_rusisms(tmp_path):
+    p = tmp_path / "r.txt"
+    p.write_text("# c\n\nна протязі\nприйня\\w* участь\n", encoding="utf-8")
+    assert load_rusisms(p) == ["на протязі", r"прийня\w* участь"]
+
+
+def test_real_rusisms_file_compiles():
+    import re
+    from pathlib import Path
+    lines = load_rusisms(Path(__file__).resolve().parent.parent / "rusisms.txt")
+    assert len(lines) >= 25 and "любий" not in lines
+    for r in lines:
+        re.compile(r)

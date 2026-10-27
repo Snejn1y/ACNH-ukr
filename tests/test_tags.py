@@ -1,7 +1,7 @@
 from acnhua.formats.msbt import load_archive, raw_to_markup
-from acnhua.tags import (TAG_ORDER_BROKEN, VARIANT_LABELS, VARIANTS_COPIED, Masked, Tag,
-                         decode_variants, encode_variants, mask, split_markup, tags_reordered,
-                         unmask)
+from acnhua.tags import (EMPTY_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag,
+                         common_prefix, decode_variants, encode_variants, mask, split_markup,
+                         tags_reordered, unmask, variants_same_as_ru, word_stem)
 
 
 def test_decode_player_gender():
@@ -51,7 +51,7 @@ def test_split_markup_roundtrip_all_ru(romfs_message):
                 mk = raw_to_markup(raw)
                 assert "".join(map(str, split_markup(mk))) == mk
                 m = mask(mk)
-                assert unmask(m.text, m, reject_ru_variants=False) == (mk, [])
+                assert unmask(m.text, m) == (mk, [])
 
 
 def test_split_markup():
@@ -63,14 +63,18 @@ def test_split_markup():
 def test_mask_unmask_identity():
     ru = "Я смастерил{50.6:000002003004}\n{50.23:01cd}{125.0:0000}!"
     m = mask(ru)
-    assert m.text == "Я смастерил{0:|а}\n[[1]][[2]]!"
-    assert unmask(m.text, m, reject_ru_variants=False) == (ru, [])
+    assert m.text == "Я {0:смастерил|смастерила}\n[[1]][[2]]!"
+    assert unmask(m.text, m) == (ru, [])
 
 
 def test_unmask_ukrainian_variants():
     m = mask("Я смастерил{50.6:000002003004}!")
-    out, errs = unmask("Я змайструва{0:в|ла}!", m)
-    assert errs == [] and decode_variants(split_markup(out)[1]) == ("", ["в", "ла"])
+    assert m.text == "Я {0:смастерил|смастерила}!"
+    out, errs = unmask("Я {0:змайстрував|змайструвала}!", m)
+    assert errs == []
+    parts = split_markup(out)
+    assert parts[0] == "Я змайструва" and parts[2] == "!"
+    assert decode_variants(parts[1]) == ("", ["в", "ла"])
 
 
 def test_unmask_reordered_placeholders():
@@ -81,7 +85,7 @@ def test_unmask_reordered_placeholders():
 
 def test_unmask_missing_placeholder():      # "[[1]]" відсутній → помилка "[[1]] x0"
     m = mask("Я смастерил{50.6:000002003004}\n{50.23:01cd}{125.0:0000}!")
-    out, errs = unmask("Я змайструва{0:в|ла}\n[[2]]!", m)
+    out, errs = unmask("Я {0:змайстрував|змайструвала}\n[[2]]!", m)
     assert out is None and any("[[1]] x0" in e for e in errs)
 
 
@@ -93,9 +97,9 @@ def test_unmask_duplicate_placeholder():    # "[[1]]" двічі → помил�
 
 def test_unmask_bad_variant_count():        # "{0:в}" для 2-варіантного тегу → помилка, без винятку
     m = mask("Я смастерил{50.6:000002003004}!")
-    out, errs = unmask("Я змайструва{0:в}!", m)
+    out, errs = unmask("Я {0:змайстрував}!", m)
     assert out is None and errs
-    out, errs = unmask("Я змайструва{0:в|ла|ло}!", m)
+    out, errs = unmask("Я {0:змайстрував|змайструвала|змайструвало}!", m)
     assert out is None and errs
 
 
@@ -115,8 +119,9 @@ def test_unmask_wrong_placeholder_kind():
 
 def test_unmask_stray_braces_and_brackets():
     m = mask("Я смастерил{50.6:000002003004}!")
-    for bad in ["Я змайструва{0:в|ла}! {", "Я змайструва{0:в|ла}! }", "Я змайструва{0:в|ла} [[x]]",
-                "Я змайструва{0:в|ла} ]]", "Я змайструва{0:в|{ла}", "Я змайструва{0:в|ла}{50.6}"]:
+    ok = "Я {0:змайстрував|змайструвала}"
+    for bad in [ok + "! {", ok + "! }", ok + " [[x]]", ok + " ]]",
+                "Я {0:змайстрував|{змайструвала}", ok + "{50.6}"]:
         out, errs = unmask(bad, m)
         assert out is None and errs, bad
 
@@ -129,10 +134,11 @@ def test_mask_returns_masked():
 
 def test_unmask_rejects_bad_variant_chars():
     m = mask("Я смастерил{50.6:000002003004}!")
-    for bad in ["Я змайструва{0:в\n|ла}!", "Я змайструва{0:в|ла\x00}!", "Я змайструва{0:в|ла\t}!"]:
+    for bad in ["Я {0:змайстрував\n|змайструвала}!", "Я {0:змайстрував|змайструвала\x00}!",
+                "Я {0:змайстрував|змайструвала\t}!"]:
         out, errs = unmask(bad, m)
         assert out is None and errs, repr(bad)
-    out, errs = unmask("Я змайструва{0:в|ла}!", m)
+    out, errs = unmask("Я {0:змайстрував|змайструвала}!", m)
     assert out is not None and not errs
 
 
@@ -144,26 +150,85 @@ def test_unmask_ascii_digit_index_only():
     assert errs == []
 
 
-# ---------------------------------------------------------------- RU variants copied (final review #1)
+# ---------------------------------------------------------------- full-form variants (task 8b)
 
-def test_unmask_rejects_variants_copied_from_ru():
+def test_word_stem_and_common_prefix():
+    assert word_stem("Ты уже заметил") == "заметил"
+    assert word_stem("Ну, кто-то") == "кто-то"
+    assert word_stem("слово-") == "" and word_stem("Ну, ") == "" and word_stem("") == ""
+    assert word_stem("слово\n") == ""                 # a line break ends the word
+    assert common_prefix(["змайстрував", "змайструвала"]) == "змайструва"
+    assert common_prefix(["сам", "сам"]) == "сам" and common_prefix(["", "а"]) == ""
+
+
+def test_mask_full_forms():
     m = mask("Я смастерил{50.6:000002003004}!")
-    out, errs = unmask("Я змайстрував{0:|а}!", m)        # RU endings glued to a UA base
-    assert out is None
-    assert errs == ["{0:…} variants copied from RU — write Ukrainian endings"]
-    m3 = mask("{50.9:000000000200300404003e043204} x")  # {0:|а|ов}
-    assert m3.text == "{0:|а|ов} x"
-    out, errs = unmask("{0:|а|ов} x", m3)
-    assert out is None and VARIANTS_COPIED in errs[0]
-    out, errs = unmask("{0:|и|ів} x", m3)
+    assert m.text == "Я {0:смастерил|смастерила}!" and m.stems == ["смастерил"]
+    assert m.ru_forms(0) == ["смастерил", "смастерила"]
+
+
+def test_variant_stem_empty():
+    t = encode_variants(50, 9, "0000", ["набор", "набора", "наборов"])
+    m = mask(f"5 {t}!")
+    assert m.text == "5 {0:набор|набора|наборов}!" and m.stems == [""]
+    out, errs = unmask("5 {0:набір|набори|наборів}!", m)
+    assert errs == []
+    parts = split_markup(out)
+    assert parts[0] == "5 наб" and decode_variants(parts[1]) == ("0000", ["ір", "ори", "орів"])
+    # a tag right after another tag has no stem
+    m2 = mask(f"x{{10.2}}{t}")
+    assert m2.text == "x[[0]]{1:набор|набора|наборов}"
+
+
+def test_variant_identical_forms():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    out, errs = unmask("Я {0:сам|сам}!", m)
+    assert errs == []
+    parts = split_markup(out)
+    assert parts[0] == "Я сам" and decode_variants(parts[1]) == ("", ["", ""])
+
+
+def test_variant_same_as_ru_passes_with_soft_flag():
+    from acnhua.checks import soft_flags
+    t = encode_variants(50, 22, "", ["", "а", "у", "а"])
+    ru = f"Риз и Сайрус{t}"
+    m = mask(ru)
+    assert m.text == "Риз и {0:Сайрус|Сайруса|Сайрусу|Сайруса}"
+    out, errs = unmask("Різ і {0:Сайрус|Сайруса|Сайрусу|Сайруса}", m)
+    assert errs == [] and out == f"Різ і Сайрус{t}"
+    assert variants_same_as_ru(ru, out)
+    assert "variants_same_as_ru" in soft_flags("Reese and Cyrus", out, [], ru=ru)
+    other, errs = unmask("Різ і {0:Кір|Кіра|Кірові|Кіра}", m)
+    assert errs == [] and not variants_same_as_ru(ru, other)
+    assert "variants_same_as_ru" not in soft_flags("Reese and Cyrus", other, [], ru=ru)
+
+
+def test_variant_copied_ru_word_is_soft_not_hard():
+    ru = "Я смастерил{50.6:000002003004}!"
+    out, errs = unmask("Я {0:смастерил|смастерила}!", mask(ru))
+    assert errs == [] and out == ru and variants_same_as_ru(ru, out)
+
+
+def test_variant_empty_form_is_error_unless_ru_empty():
+    m = mask("Я смастерил{50.6:000002003004}!")
+    out, errs = unmask("Я {0:змайстрував|}!", m)
+    assert out is None and errs == [f"{{0:…}} {EMPTY_FORM}"]
+    m = mask("A {50.6:00000000}B")                        # stem "" + variants "" -> forms empty
+    assert m.text == "A {0:|}B"
+    out, errs = unmask("A {0:|}B", m)
+    assert errs == [] and out == "A {50.6:00000000}B"
+    t = encode_variants(50, 9, "0000", ["", "а", "ов"])  # first RU form empty (no stem)
+    m = mask(f"{t} x")
+    assert m.text == "{0:|а|ов} x"
+    out, errs = unmask("{0:|и|ів} x", m)
     assert errs == [] and out is not None
 
 
-def test_unmask_all_empty_variants_not_a_copy():
-    m = mask("A{50.6:00000000}B")                        # {0:|}
-    assert m.text == "A{0:|}B"
-    out, errs = unmask("A{0:|}B", m)
-    assert errs == [] and out == "A{50.6:00000000}B"
+def test_ru_letters_inside_forms_is_hard_error():
+    from acnhua.checks import hard_errors
+    m = mask("Я смастерил{50.6:000002003004}!")
+    assert "ru_letters" in hard_errors("Я {0:объявил|оголосила}!", m.text)
+    assert hard_errors("Я {0:оголосив|оголосила}!", m.text) == []
 
 
 # ---------------------------------------------------------------- tag order (final review #7)

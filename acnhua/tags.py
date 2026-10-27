@@ -5,7 +5,7 @@ See docs/tags.md for the meaning of each group-50 tag type.
 import re
 import struct
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .formats.msbt import markup_to_raw
 
@@ -30,9 +30,9 @@ VARIANT_LABELS = {
 
 _BAD_VARIANT_CHARS = set("{}[]|")
 
-# unmask error suffix for a {n:…} slot whose variants are RU's unchanged (RU endings glued to a
-# Ukrainian base give non-words like "зробива"); prompt.py maps it to a Ukrainian retry hint
-VARIANTS_COPIED = "variants copied from RU — write Ukrainian endings"
+# unmask error suffix for an empty form where RU's full form is not empty; prompt.py maps it to a
+# Ukrainian retry hint
+EMPTY_FORM = "has an empty form — write the complete word for every form"
 TAG_ORDER_BROKEN = "closes before it opens"
 COLOR_END = "ffff"   # {0.3:ffff} ends a colour run, any other {0.3:XXXX} starts one
 
@@ -56,6 +56,16 @@ class Tag:
 class Masked:
     text: str
     slots: list
+    # per slot: the RU word stem moved into the full forms of a variant tag ("" otherwise)
+    stems: list = field(default_factory=list)
+
+    def ru_forms(self, n: int):
+        """RU full forms (stem + variant) of variant slot n, None for a non-variant slot."""
+        d = decode_variants(self.slots[n])
+        if not d:
+            return None
+        stem = self.stems[n] if n < len(self.stems) else ""
+        return [stem + v for v in d[1]]
 
 
 def split_markup(markup: str) -> list:
@@ -116,17 +126,59 @@ def encode_variants(group: int, type: int, head_hex: str, variants: list) -> Tag
     return Tag(group, type, out.hex(), False)
 
 
+# the word part right before a variant tag: letters/apostrophes, hyphens only inside the word
+# (\Z, not $: "$" would also match before a final "\n")
+_LETTER = "A-Za-z\u0400-\u04ff'"
+_STEM_RE = re.compile(rf"(?:[{_LETTER}]+-)*[{_LETTER}]+\Z")
+
+
+def word_stem(text: str) -> str:
+    """Maximal run of word letters at the very end of `text` ("" if it ends otherwise)."""
+    m = _STEM_RE.search(text)
+    return m.group() if m else ""
+
+
 def mask(ru_markup: str) -> Masked:
-    text, slots = [], []
+    """Tags -> [[n]]; variant tags -> {n:FORM1|FORM2|…} with full word forms: the RU stem right
+    before the tag is moved into every form (stem + variant), so the model writes whole words."""
+    text, slots, stems = [], [], []
+    prev_text = False   # text[-1] is RU text (not a placeholder)
     for part in split_markup(ru_markup):
+        prev_text, was_text = isinstance(part, str), prev_text
         if isinstance(part, str):
             text.append(part)
             continue
         n = len(slots)
         slots.append(part)
         d = decode_variants(part)
-        text.append(f"{{{n}:{'|'.join(d[1])}}}" if d else f"[[{n}]]")
-    return Masked("".join(text), slots)
+        if not d:
+            stems.append("")
+            text.append(f"[[{n}]]")
+            continue
+        stem = word_stem(text[-1]) if was_text else ""
+        if stem:
+            text[-1] = text[-1][:-len(stem)]
+        stems.append(stem)
+        text.append(f"{{{n}:{'|'.join(stem + v for v in d[1])}}}")
+    return Masked("".join(text), slots, stems)
+
+
+def common_prefix(forms: list) -> str:
+    """Longest character-wise common prefix of all forms."""
+    lo, hi = min(forms), max(forms)
+    i = 0
+    while i < len(lo) and lo[i] == hi[i]:
+        i += 1
+    return lo[:i]
+
+
+def split_forms(forms: list, ru_stem: str, ru_variants: list) -> tuple:
+    """(prefix, variants) for the model's full forms: the longest common prefix becomes plain text
+    before the tag. Forms equal to RU's keep RU's own split (byte-identical round trip)."""
+    if forms == [ru_stem + v for v in ru_variants]:
+        return ru_stem, list(ru_variants)
+    p = common_prefix(forms)
+    return p, [f[len(p):] for f in forms]
 
 
 _PH_RE = re.compile(r"\[\[([0-9]+)\]\]|\{([0-9]+):([^{}]*)\}")
@@ -155,6 +207,28 @@ def _order_violations(tags) -> list:
     return bad
 
 
+def variant_forms(markup: str) -> list:
+    """Full forms (word stem before the tag + each variant) of every variant tag in `markup`."""
+    out, prev = [], ""
+    for part in split_markup(markup):
+        if isinstance(part, str):
+            prev = part
+            continue
+        d = decode_variants(part)
+        if d:
+            stem = word_stem(prev)
+            out.append(tuple(stem + v for v in d[1]))
+        prev = ""
+    return out
+
+
+def variants_same_as_ru(ru_markup: str, uk_markup: str) -> bool:
+    """Some variant tag of the translation has exactly RU's full forms (soft: RU word copied, or a
+    name/word that is legitimately the same in both languages)."""
+    ru = {f for f in variant_forms(ru_markup) if any(f)}
+    return any(f in ru for f in variant_forms(uk_markup))
+
+
 def non_variant_tags(markup: str) -> list:
     return [p for p in split_markup(markup) if isinstance(p, Tag) and not decode_variants(p)]
 
@@ -164,11 +238,11 @@ def tags_reordered(ru_markup: str, uk_markup: str) -> bool:
     return non_variant_tags(uk_markup) != non_variant_tags(ru_markup)
 
 
-def unmask(model_text: str, masked: Masked, reject_ru_variants: bool = True):
+def unmask(model_text: str, masked: Masked):
     """(markup, []) on success, (None, hard_errors) otherwise. Never raises on bad model text.
 
-    reject_ru_variants: a {n:…} slot whose variants equal RU's (and are not all empty) is an
-    error — RU endings are almost never valid Ukrainian. Off only for the RU round-trip test.
+    A variant slot is written as full forms {n:FORM1|FORM2|…}; their longest common prefix
+    becomes plain text right before the encoded tag and the remainders become the variants.
     """
     errors = []
     decoded = [decode_variants(t) for t in masked.slots]
@@ -188,27 +262,28 @@ def unmask(model_text: str, masked: Masked, reject_ru_variants: bool = True):
         d = decoded[n]
         if plain_n is not None:
             if d:
-                errors.append(f"[[{n}]] must be written as {{{n}:{'|'.join(d[1])}}}")
+                errors.append(f"[[{n}]] must be written as {{{n}:{'|'.join(masked.ru_forms(n))}}}")
                 continue
             out.append(str(masked.slots[n]))
         else:
             if not d:
                 errors.append(f"{{{n}:…}} must be written as [[{n}]]")
                 continue
-            variants = body.split("|")
-            if len(variants) != len(d[1]):
-                errors.append(f"{{{n}:…}} has {len(variants)} variants, expected {len(d[1])}")
+            forms = body.split("|")
+            if len(forms) != len(d[1]):
+                errors.append(f"{{{n}:…}} has {len(forms)} variants, expected {len(d[1])}")
                 continue
-            bad = [v for v in variants if not _ok_variant(v)]
-            if bad:
+            if not all(_ok_variant(f) for f in forms):
                 errors.append(f"{{{n}:…}} has bad characters in variants")
                 continue
-            if reject_ru_variants and variants == d[1] and any(variants):
-                errors.append(f"{{{n}:…}} {VARIANTS_COPIED}")
+            if any(not f and r for f, r in zip(forms, masked.ru_forms(n))):
+                errors.append(f"{{{n}:…}} {EMPTY_FORM}")
                 continue
+            stem = masked.stems[n] if n < len(masked.stems) else ""
+            prefix, variants = split_forms(forms, stem, d[1])
             t = masked.slots[n]
             try:
-                out.append(str(encode_variants(t.group, t.type, d[0], variants)))
+                out.append(prefix + str(encode_variants(t.group, t.type, d[0], variants)))
             except (struct.error, UnicodeEncodeError) as e:
                 errors.append(f"{{{n}:…}} cannot be encoded: {e}")
     out.append(model_text[pos:])

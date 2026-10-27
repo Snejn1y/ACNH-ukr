@@ -5,7 +5,7 @@ marker, while the meaning and tone come from EN. All illustrations are synthetic
 """
 from .checks import ELLIPSIS, prompt_en, stand_in, visible_text
 from .corpus import Entry
-from .tags import TAG_ORDER_BROKEN, VARIANT_LABELS, VARIANTS_COPIED, Masked, Tag, decode_variants
+from .tags import EMPTY_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag, decode_variants
 
 _WHO = {
     5: "стать персонажа, підставленого в текст",
@@ -35,17 +35,12 @@ _TASK_MARKUP = """
 - У EN підставні значення показано як <число>, <ім'я>, <предмет> тощо: це лише підказка змісту. У результат їх НЕ пиши — замість них став відповідний маркер із RU (див. список маркерів нижче)."""
 
 _TASK_VARIANTS = """
-Варіантні маркери {n:а|б|…}: гра підставляє один із варіантів залежно від роду, числа чи відмінка.
-- Напиши українські закінчення в тій самій кількості варіантів, що в RU, розділяючи їх «|». Порожній варіант дозволений: {n:|а} означає «нічого» для першого й «а» для другого.
-- Усередині варіантів не можна писати { } [ ] | чи інші маркери.
-- Текст перед маркером + варіант = повне слово. Перевір КОЖЕН варіант: основа перед маркером + цей варіант мусить дати правильне українське слово.
-- Російські закінчення з RU майже ніколи не підходять українському слову. Не переписуй варіанти з RU без змін — це помилка. Зазвичай межа між основою й варіантами в українському слові інша: зміни основу перед маркером і перенеси в варіанти ту частину, що змінюється.
-- Якщо українські закінчення збіглися б із RU, зсунь межу (включи у варіанти більше літер слова), щоб варіанти відрізнялися від RU.
+Варіантні маркери {n:форма1|форма2|…}: гра підставляє одну з форм залежно від роду, числа чи відмінка.
+- Кожна форма — це ціле слово (повна словоформа) для свого випадку; порядок форм указано в списку маркерів нижче.
+- Напиши повне українське слово для КОЖНОЇ форми, у тій самій кількості й тому ж порядку, що в RU, розділяючи форми «|». Не пиши частину слова перед маркером — усе слово всередині {n:…}.
+- Форми не лишай порожніми (порожньою може бути лише та форма, що порожня в RU). Усередині не можна писати { } [ ] | чи інші маркери.
 - Не обирай одну форму сам і не пиши «/» між формами: кожен {n:…} із RU має бути у відповіді, гра сама підставить потрібну форму.
-Вигадані ілюстрації механізму: «придума{0:в|ла}» дає «придумав» / «придумала»; «яблук{1:о|а|}» дає «яблуко» / «яблука» / «яблук».
-Вигаданий приклад зсуву межі: RU «Я прочитал{0:|а}» → НЕ «Я прочитав{0:|а}» (дає неіснуюче «прочитава»), а «Я прочита{0:в|ла}» (дає «прочитав» / «прочитала»).
-Вигаданий приклад для числа: RU «{0:гриб|гриба|грибов}» → «{0:гриб|гриби|грибів}».
-Вигаданий приклад: RU «[[0]]Я видел{1:|а} синего кита[[2]]!» → «[[0]]Я бачи{1:в|ла} синього кита[[2]]!»"""
+Вигадані приклади: RU «Я {0:сделал|сделала} это!» → «Я {0:зробив|зробила} це!»; RU «5 {1:гриб|гриба|грибов}» → «5 {1:гриб|гриби|грибів}»; RU «[[0]]Я {1:видел|видела} синего кита[[2]]!» → «[[0]]Я {1:бачив|бачила} синього кита[[2]]!»"""
 
 _TASK_PLAIN = """
 Завдання: переклади англійську репліку (EN) українською. EN — єдине джерело змісту й тону; російський рядок (RU) — лише контекст, не копіюй його й не калькуй.
@@ -60,10 +55,24 @@ _ERROR_HINTS = {
     "bad_char": "bad_char (недопустимі символи: емодзі, ієрогліфи тощо — пиши лише українські "
                 "літери й звичайну пунктуацію)",
 }
-_VARIANTS_COPIED_HINT = ("варіанти скопійовано з RU без змін; напиши українські закінчення: "
-                         "зміни основу перед маркером так, щоб основа + кожен варіант давали "
-                         "правильне українське слово, і варіанти відрізнялися від RU")
+_EMPTY_FORM_HINT = "порожня форма; у кожній формі {n:…} напиши повне українське слово"
+_VARIANT_COUNT_HINT = "кількість форм у {n:…} має бути така сама, як у RU; кожна форма — повне слово"
 _TAG_ORDER_HINT = "маркер кінця стоїть перед маркером початку; збережи порядок початок/кінець як у RU"
+
+
+def _hint_text(error: str):
+    if error.endswith(EMPTY_FORM):
+        return _EMPTY_FORM_HINT
+    if TAG_ORDER_BROKEN in error:
+        return _TAG_ORDER_HINT
+    if "variants, expected" in error:
+        return _VARIANT_COUNT_HINT
+    return None
+
+
+def has_hint(error: str) -> bool:
+    """The error gets an explanation in the retry prompt (translate._summary keeps it first)."""
+    return error.partition(":")[0] in _ERROR_HINTS or _hint_text(error) is not None
 
 
 def _hint(error: str) -> str:
@@ -71,11 +80,8 @@ def _hint(error: str) -> str:
     code, _, detail = error.partition(":")
     if code in _ERROR_HINTS:
         return _ERROR_HINTS[code] + (f" [{detail}]" if detail else "")
-    if error.endswith(VARIANTS_COPIED):
-        return f"{error} ({_VARIANTS_COPIED_HINT})"
-    if TAG_ORDER_BROKEN in error:
-        return f"{error} ({_TAG_ORDER_HINT})"
-    return error
+    h = _hint_text(error)
+    return f"{error} ({h})" if h else error
 
 # description of non-variant tags in the marker legend
 _GROUP_DESC = {
@@ -107,13 +113,13 @@ def _desc(tag: Tag) -> str:
     return _GROUP_DESC.get(g, "службовий маркер")
 
 
-def _n_variants(k: int) -> str:
-    """Ukrainian plural: 1 варіант, 2-4 варіанти, 5+ (and 11-14) варіантів."""
+def _n_forms(k: int) -> str:
+    """Ukrainian plural: 1 форма, 2-4 форми, 5+ (and 11-14) форм."""
     if k % 10 == 1 and k % 100 != 11:
-        return f"{k} варіант"
+        return f"{k} форма"
     if 2 <= k % 10 <= 4 and not 12 <= k % 100 <= 14:
-        return f"{k} варіанти"
-    return f"{k} варіантів"
+        return f"{k} форми"
+    return f"{k} форм"
 
 
 def _legend(masked: Masked) -> list:
@@ -122,10 +128,10 @@ def _legend(masked: Masked) -> list:
         d = decode_variants(tag)
         if d and tag.type in VARIANT_LABELS:
             who = _WHO.get(tag.type, "")
-            lines.append(f"- {{{n}:…}} — {_n_variants(len(d[1]))}, порядок {VARIANT_LABELS[tag.type]}"
+            lines.append(f"- {{{n}:…}} — {_n_forms(len(d[1]))}, порядок {VARIANT_LABELS[tag.type]}"
                          + (f" ({who})" if who else ""))
         elif d:
-            lines.append(f"- {{{n}:…}} — {_n_variants(len(d[1]))}")
+            lines.append(f"- {{{n}:…}} — {_n_forms(len(d[1]))}")
         else:
             lines.append(f"- [[{n}]] — {_desc(tag)}")
     return lines

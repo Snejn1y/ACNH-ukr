@@ -21,12 +21,12 @@ def test_build_messages_contains_parts():
     assert user.index(m.text) < user.index("Hello, <ім'я>!")   # template first, then EN
     assert "У відповіді мають бути всі маркери: [[0]], {1:…}, [[2]]" in user
     assert "island = острів" in user
-    assert "{1:…} — 2 варіанти, порядок чол|жін (стать гравця)" in system
+    assert "{1:…} — 2 форми, порядок чол|жін (стать гравця)" in system
     assert "[[0]] — підставляється значення (у EN показано як <ім'я>)" in system
     assert "[[2]] — підставляється значення (у EN показано як <предмет>)" in system
     assert "перепиши російський шаблон" in system
     assert "не взаємозамінні" in system
-    assert "{n:|а}" in system                 # empty variants are legal
+    assert "{n:форма1|форма2|…}" in system    # variants are shown as full word forms
     assert "{ } [ ] |" in system              # forbidden inside variants
     assert "ы, э, ъ, ё" in system and "не калькуй" in system
     assert "Попередня спроба" not in user
@@ -49,14 +49,14 @@ def test_variant_rules_only_with_variant_tags():
 
 
 def test_variant_count_plural():
-    from acnhua.prompt import _n_variants
-    assert [_n_variants(k) for k in (1, 2, 3, 4, 5, 11, 12, 21, 22, 25)] == [
-        "1 варіант", "2 варіанти", "3 варіанти", "4 варіанти", "5 варіантів", "11 варіантів",
-        "12 варіантів", "21 варіант", "22 варіанти", "25 варіантів"]
+    from acnhua.prompt import _n_forms
+    assert [_n_forms(k) for k in (1, 2, 3, 4, 5, 11, 12, 21, 22, 25)] == [
+        "1 форма", "2 форми", "3 форми", "4 форми", "5 форм", "11 форм",
+        "12 форм", "21 форма", "22 форми", "25 форм"]
     from acnhua.tags import encode_variants
     t4 = encode_variants(50, 24, "0e0000cd", ["ый", "ую", "ое", "ые"])
     system, _ = build_messages(Entry("A", "f", "l", "Hi", f"котор{t4}"), mask(f"котор{t4}"), {}, None, False)
-    assert "{0:…} — 4 варіанти, порядок ч|ж|с|мн" in system
+    assert "{0:…} — 4 форми, порядок ч|ж|с|мн" in system
 
 
 def test_legend_color_pair_and_ellipsis():
@@ -96,19 +96,32 @@ def test_retry_hint_readable():
     assert "ru_copy (текст лишився російським" in user and "[[0]] x0" in user
 
 
-def test_variant_guidance_against_ru_endings():
-    e = _entry()
-    system, _ = build_messages(e, mask(e.ru), {}, None, False)
-    assert "Не переписуй варіанти з RU без змін" in system
-    assert "межа між основою й варіантами" in system
-    assert "основа перед маркером + цей варіант" in system
+def test_variant_guidance_full_forms():
+    e = Entry("A", "f", "l", "I made it!", "Я смастерил{50.6:000002003004}!")
+    m = mask(e.ru)
+    system, user = build_messages(e, m, {}, None, False)
+    assert "Я {0:смастерил|смастерила}!" in user          # full RU forms in the template
+    assert "повне українське слово для КОЖНОЇ форми" in system
+    assert "{0:зробив|зробила}" in system                 # synthetic illustration
+    # no ending-based guidance any more
+    for old in ("закінчення", "межа між основою", "основа перед маркером", "{n:|а}"):
+        assert old not in system, old
 
 
 def test_retry_hints_new_errors():
     e = _entry()
-    err = "{1:…} variants copied from RU — write Ukrainian endings; bad_char:U+1F600; " \
-          "[[2]] closes before it opens — keep the RU order of start/end markers"
+    err = ("{1:…} has an empty form — write the complete word for every form; bad_char:U+1F600; "
+           "[[2]] closes before it opens — keep the RU order of start/end markers; "
+           "{1:…} has 3 variants, expected 2")
     _, user = build_messages(e, mask(e.ru), {}, err, False)
-    assert "варіанти скопійовано з RU без змін" in user
+    assert "порожня форма" in user
     assert "bad_char (недопустимі символи" in user and "[U+1F600]" in user
     assert "збережи порядок початок/кінець як у RU" in user
+    assert "кількість форм у {n:…}" in user
+
+
+def test_has_hint():
+    from acnhua.prompt import has_hint
+    assert has_hint("ru_letters") and has_hint("bad_char:U+1F600")
+    assert has_hint("{0:…} has an empty form — write the complete word for every form")
+    assert not has_hint("[[3]] x0")

@@ -380,3 +380,43 @@ def test_plain_mode_rejects_marker_syntax(tmp_path):
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "failed" and len(llm.calls) == 5
     assert r.flags == ["last_error:stray_bracket"]
+
+
+# ---------------------------------------------------------------- task 8b: full-form variants
+
+def test_variant_line_full_forms_end_to_end(tmp_path):
+    from acnhua.tags import decode_variants, split_markup
+    e = _entry(en="Ready?", ru=f"Ты готов{GENDER}?")
+    llm = fake_llm_returning("Ти {0:готовий|готова}?")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert "Ты {0:готов|готова}?" in llm.calls[0]["user"]
+    assert r.status == "done" and r.attempts == 1
+    parts = split_markup(r.uk)
+    assert parts[0] == "Ти готов" and parts[2] == "?"
+    assert decode_variants(parts[1]) == ("", ["ий", "а"])
+    assert "variants_same_as_ru" not in r.flags
+
+
+def test_variant_copied_ru_forms_is_soft(tmp_path):
+    e = _entry(en="Ready?", ru=f"Ты готов{GENDER}?")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Ти {0:готов|готова}?"))
+    assert r.status == "done" and "variants_same_as_ru" in r.flags
+    assert r.uk == f"Ти готов{GENDER}?"
+
+
+def test_summary_keeps_hinted_errors():
+    from acnhua.translate import _summary
+    errs = [f"[[{i}]] x0" for i in range(60)] + ["ru_letters", "bad_char:U+1F600"]
+    s = _summary(errs)
+    assert len(s) <= 300
+    assert s.startswith("ru_letters; bad_char:U+1F600; [[0]] x0")
+    assert s.endswith("...")
+    assert _summary(["a", "b"]) == "a; b"
+
+
+def test_typographic_quotes_normalized(tmp_path):
+    e = _entry(en=f"Say \"hi\", {NAME}!", ru=f"Скажи «привет», {NAME}!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("Скажи „привіт“, [[0]]! Це ‘м’ята’."))
+    assert r.status == "done"
+    assert r.uk == f"Скажи «привіт», {NAME}! Це 'м'ята'."

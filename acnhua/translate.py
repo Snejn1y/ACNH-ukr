@@ -4,13 +4,13 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import (hard_errors, line_limits, load_charset, load_rusisms, normalize_apostrophes,
+from .checks import (hard_errors, line_limits, load_charset, load_rusisms, normalize_quotes,
                      soft_flags, visible_text)
 from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
-from .prompt import build_messages
+from .prompt import build_messages, has_hint
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
 
@@ -130,9 +130,19 @@ def _plan(cfg, ru: str) -> list:
     return plan
 
 
-def _summary(errors: list) -> str:
-    s = "; ".join(errors)
-    return s if len(s) <= 300 else s[:297] + "..."
+def _summary(errors: list, limit: int = 300) -> str:
+    """Errors joined by "; " within `limit` chars. Errors with a retry hint come first and whole
+    errors are dropped from the end (never cut mid-way), so truncation never loses a hint."""
+    ordered = sorted(errors, key=lambda e: not has_hint(e))   # stable: hinted first
+    out, size = [], 0
+    for e in ordered:
+        add = len(e) + (2 if out else 0)
+        if size + add > limit - 5 and out:
+            out.append("...")
+            break
+        out.append(e if len(e) <= limit else e[:limit - 3] + "...")
+        size += add
+    return "; ".join(out)
 
 
 def _valid_markup(markup: str) -> bool:
@@ -145,7 +155,7 @@ def _valid_markup(markup: str) -> bool:
 
 def _attempt(entry, masked, text: str, plain: bool, charset=None):
     """(uk_markup | None, errors) for one raw model answer."""
-    text = normalize_apostrophes(text)
+    text = normalize_quotes(text)
     if plain:
         ru_vis = visible_text(entry.ru)
         errs = hard_errors(text, ru_vis, charset)

@@ -6,7 +6,7 @@ Source: scan of all 120 498 EUru messages (all 11 archives). Markup as produced 
 `acnhua.tags.HEAD_LEN`); it is not brute-forced, because a 50.9 head `0000`
 would also parse as an empty first variant.
 
-## Variant tags (masked as `{n:v1|v2|…}`; the model rewrites the variants)
+## Variant tags (masked as full word forms `{n:FORM1|FORM2|…}`; the model rewrites the forms)
 
 | Tag | Count | Head | Variants | `VARIANT_LABELS` | Meaning / evidence |
 |---|---|---|---|---|---|
@@ -34,5 +34,13 @@ and be masked as plain `[[n]]` (none occur in the current corpus).
 | 50.2 / 50.4 / 50.29 | 9 / 3 / 1 | — | Rare, before substitutions / symbols. |
 | 50.18 / 50.21 / 50.28 / 50.31 | 11 / 6 / 1 / 1 | `00cd` | After number tags `{90.x}`. |
 
-Ukrainian note: the model writes Ukrainian endings into the same slots and may move
-the split point (`придумал{\|а}` → `придума{в\|ла}`); the variant count must equal RU.
+Ukrainian note (masking, `acnhua.tags.mask`/`unmask`): the model never sees bare endings.
+`mask` moves the RU word stem right before a variant tag (the maximal run of letters,
+apostrophes and inner hyphens; empty after a space, a line break or another tag) into
+every variant, so `Я смастерил{50.6:…}!` is shown as `Я {0:смастерил|смастерила}!`.
+The model writes complete Ukrainian words (`Я {0:змайстрував|змайструвала}!`); `unmask`
+puts their longest common prefix (`змайструва`) as plain text before the tag and encodes
+the remainders (`в|ла`) with the RU head. Forms identical to RU keep RU's own split, so
+masking round-trips every RU line byte-for-byte; such a translation gets the soft flag
+`variants_same_as_ru` (RU word copied, or a name like `Сайрус` that is the same in both).
+The form count must equal RU; a form may be empty only where the RU full form is empty.

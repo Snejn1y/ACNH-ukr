@@ -175,11 +175,46 @@ def test_corpus_charset_and_cache(tmp_path):
     cs = load_charset(db_path)
     assert set("HeloПривет") <= cs and "і" in cs and "z" not in cs
     assert set(map(chr, json.loads(charset_path(db_path).read_text()))) == cs
-    charset_path(db_path).write_text("[122]")           # cache is used as is
-    assert load_charset(db_path) == frozenset("z")
 
 
 def test_soft_tags_reordered():
     ru = "Раз{10.2} два{20.1:0300} три"
     assert "tags_reordered" in soft_flags("a b c", "Один{20.1:0300} два{10.2} три", [], ru=ru)
     assert "tags_reordered" not in soft_flags("a b c", "Один{10.2} два{20.1:0300} три", [], ru=ru)
+
+
+def test_normalize_quotes():
+    from acnhua.checks import normalize_quotes
+    assert normalize_quotes("Він сказав „так“.") == "Він сказав «так»."
+    assert normalize_quotes("“Привіт”, — мовив") == "«Привіт», — мовив"
+    assert normalize_quotes("x “a” y") == "x «a» y"
+    assert normalize_quotes("[[0]]“a”[[1]]") == "[[0]]«a»[[1]]"     # ambiguous: alternate
+    assert normalize_quotes("‘м’ята’") == "'м'ята'"
+
+
+def test_charset_cache_corrupt_or_small_is_rebuilt(tmp_path):
+    import json
+    from acnhua.checks import CHARSET_MIN, charset_path, load_charset
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    db_path = tmp_path / "state" / "t.db"
+    db = StateDB(db_path)
+    db.upsert_entries([Entry("A", "f", "l", "Hello", "Привет")])
+    db.close()
+    p = charset_path(db_path)
+    full = load_charset(db_path)
+    for bad in ["", "[1, 2", "{}", "[122]", "[-5]", "null"]:
+        p.write_text(bad, encoding="utf-8")
+        assert load_charset(db_path) == full, bad
+        assert set(map(chr, json.loads(p.read_text(encoding="utf-8")))) == full
+    assert not p.with_name(p.name + ".tmp").exists()               # atomic write cleaned up
+    big = list(range(0x400, 0x400 + CHARSET_MIN))
+    p.write_text(json.dumps(big), encoding="utf-8")                # sane cache is used as is
+    assert load_charset(db_path) == frozenset(map(chr, big))
+
+
+def test_charset_without_db_clear_message(tmp_path):
+    import pytest
+    from acnhua.checks import load_charset
+    with pytest.raises(RuntimeError, match="init"):
+        load_charset(tmp_path / "missing.db")

@@ -1,10 +1,11 @@
 """Quality checks: hard errors on raw model text (pre-unmask), soft flags on final markup."""
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
 
-from .tags import Tag, decode_variants, split_markup, tags_reordered
+from .tags import Tag, decode_variants, split_markup, tags_reordered, variants_same_as_ru
 
 PAGE_BREAK = "{0.4}"
 
@@ -24,7 +25,33 @@ _STAND_IN_90 = {28: "<місяць>", 35: "<місяць>"}
 
 
 def normalize_apostrophes(text: str) -> str:
-    return text.replace("’", "'").replace("ʼ", "'")
+    return text.replace("’", "'").replace("‘", "'").replace("ʼ", "'")
+
+
+_OPEN_AFTER = set(" \t\n\u00a0([«—–")
+_CLOSE_BEFORE = set(" \t\n\u00a0)]».,!?;:…—–")
+
+
+def normalize_quotes(text: str) -> str:
+    """Typographic double quotes ” “ „ -> « » by position: opening at the start or after a
+    space/opening bracket, closing at the end or before a space/punctuation, otherwise the
+    opposite of the last quote; ‘ ’ ʼ -> ASCII '. Game text uses « » and the ASCII apostrophe."""
+    text = normalize_apostrophes(text)
+    out, is_open = [], False
+    for i, c in enumerate(text):
+        if c not in "”“„":
+            out.append(c)
+            continue
+        prev = text[i - 1] if i else ""
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if prev == "" or prev in _OPEN_AFTER:
+            is_open = True
+        elif nxt == "" or nxt in _CLOSE_BEFORE:
+            is_open = False
+        else:
+            is_open = not is_open
+        out.append("«" if is_open else "»")
+    return "".join(out)
 
 
 def _has_control(s: str) -> bool:
@@ -98,23 +125,44 @@ def charset_path(db_path) -> Path:
     return Path(db_path).with_name(CHARSET_FILE)
 
 
+CHARSET_MIN = 100   # a sane cache has at least this many characters (else it is rebuilt)
+
+
 def build_charset(db_path) -> frozenset:
-    """Compute the whitelist from every EN/RU line in the DB (read-only) and cache it next to it."""
+    """Compute the whitelist from every EN/RU line in the DB (read-only) and cache it next to it
+    (written atomically: tmp file + replace)."""
+    if not Path(db_path).is_file():
+        raise RuntimeError(f"cannot build the character whitelist: no database at {db_path} "
+                           f"(run `python -E -m acnhua init` first)")
     con = sqlite3.connect(f"file:{Path(db_path).resolve().as_posix()}?mode=ro", uri=True)
     try:
         cs = corpus_charset(m for row in con.execute("SELECT en, ru FROM lines") for m in row)
+    except sqlite3.Error as e:
+        raise RuntimeError(f"cannot build the character whitelist from {db_path}: {e}") from e
     finally:
         con.close()
-    charset_path(db_path).write_text(json.dumps(sorted(map(ord, cs))), encoding="utf-8")
+    p = charset_path(db_path)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(sorted(map(ord, cs))), encoding="utf-8")
+    os.replace(tmp, p)
     return cs
 
 
+def _read_charset(p: Path):
+    """Cached whitelist, or None if missing, unreadable, corrupt or implausibly small."""
+    try:
+        codes = json.loads(p.read_text(encoding="utf-8"))
+        cs = frozenset(map(chr, codes)) if isinstance(codes, list) else None
+    except (OSError, ValueError, TypeError, OverflowError):
+        return None
+    return cs if cs is not None and len(cs) >= CHARSET_MIN else None
+
+
 def load_charset(db_path) -> frozenset:
-    """Cached whitelist (state/charset.json, rebuilt by `init`), computed on first use."""
-    p = charset_path(db_path)
-    if p.is_file():
-        return frozenset(map(chr, json.loads(p.read_text(encoding="utf-8"))))
-    return build_charset(db_path)
+    """Cached whitelist (state/charset.json, rebuilt by `init`); computed from the DB on first use
+    or when the cache is corrupt, partial or empty."""
+    cs = _read_charset(charset_path(db_path))
+    return cs if cs is not None else build_charset(db_path)
 
 
 def bad_chars(text: str, charset) -> list:
@@ -235,6 +283,8 @@ def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "") -> list:
             flags.append(f"latin:{w}")
     if ru and tags_reordered(ru, uk_markup):
         flags.append("tags_reordered")
+    if ru and variants_same_as_ru(ru, uk_markup):
+        flags.append("variants_same_as_ru")
     max_len, max_lines = line_limits(en, ru)
     for page in uk_markup.split(PAGE_BREAK):
         lines = visible_text(page).split("\n")

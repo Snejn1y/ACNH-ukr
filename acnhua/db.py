@@ -1,0 +1,117 @@
+"""SQLite translation state (WAL, commit per result)."""
+import json
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+STATUSES = ("pending", "done", "failed", "skipped")
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS lines(
+  id INTEGER PRIMARY KEY,
+  archive TEXT NOT NULL, file TEXT NOT NULL, label TEXT NOT NULL,
+  en TEXT NOT NULL, ru TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  uk TEXT, attempts INTEGER NOT NULL DEFAULT 0, model TEXT,
+  flags TEXT, terms TEXT, updated TEXT,
+  UNIQUE(archive, file, label)
+);
+CREATE INDEX IF NOT EXISTS idx_lines_status ON lines(status, archive);
+"""
+
+
+@dataclass
+class Row:
+    id: int
+    archive: str
+    file: str
+    label: str
+    en: str
+    ru: str
+    status: str
+    attempts: int
+
+
+@dataclass
+class Selector:
+    archives: list
+    file_prefixes: list
+
+    def matches(self, archive: str, file: str) -> bool:
+        return archive in self.archives or any(
+            f"{archive}/{file}".startswith(p) for p in self.file_prefixes)
+
+    def sql(self):
+        """Return (where_clause, params); empty selector matches nothing."""
+        parts, params = [], []
+        if self.archives:
+            parts.append(f"archive IN ({','.join('?' * len(self.archives))})")
+            params += list(self.archives)
+        for p in self.file_prefixes:
+            parts.append("substr(archive || '/' || file, 1, ?) = ?")
+            params += [len(p), p]
+        if not parts:
+            return "0", []
+        return "(" + " OR ".join(parts) + ")", params
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class StateDB:
+    def __init__(self, path):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._con = sqlite3.connect(str(path))
+        self._con.execute("PRAGMA journal_mode=WAL")
+        self._con.execute("PRAGMA synchronous=FULL")
+        self._con.executescript(_SCHEMA)
+        self._con.commit()
+
+    def close(self):
+        self._con.close()
+
+    def upsert_entries(self, entries) -> int:
+        """Insert new entries as pending; existing rows untouched. Returns number inserted."""
+        con = self._con
+        before = con.total_changes
+        con.executemany(
+            "INSERT OR IGNORE INTO lines(archive,file,label,en,ru,status,updated) "
+            "VALUES(?,?,?,?,?,'pending',?)",
+            ((e.archive, e.file, e.label, e.en, e.ru, _now()) for e in entries))
+        con.commit()
+        return con.total_changes - before
+
+    def next_pending(self, selector: Selector, limit: int) -> list:
+        where, params = selector.sql()
+        cur = self._con.execute(
+            f"SELECT id,archive,file,label,en,ru,status,attempts FROM lines "
+            f"WHERE status='pending' AND {where} ORDER BY id LIMIT ?", params + [limit])
+        return [Row(*r) for r in cur.fetchall()]
+
+    def save_result(self, id, status, uk, attempts, model, flags, terms):
+        with self._con:
+            self._con.execute(
+                "UPDATE lines SET status=?, uk=?, attempts=?, model=?, flags=?, terms=?, updated=? "
+                "WHERE id=?",
+                (status, uk, attempts, model, json.dumps(list(flags), ensure_ascii=False),
+                 json.dumps(list(terms), ensure_ascii=False), _now(), id))
+
+    def set_status(self, id, status):
+        with self._con:
+            self._con.execute("UPDATE lines SET status=?, updated=? WHERE id=?", (status, _now(), id))
+
+    def counts(self, selector: Selector) -> dict:
+        where, params = selector.sql()
+        out = {s: 0 for s in STATUSES}
+        for st, n in self._con.execute(
+                f"SELECT status, COUNT(*) FROM lines WHERE {where} GROUP BY status", params):
+            out[st] = n
+        return out
+
+    def done_lines(self, archive: str) -> dict:
+        cur = self._con.execute(
+            "SELECT file,label,uk FROM lines WHERE archive=? AND status='done'", (archive,))
+        return {(f, l): uk for f, l, uk in cur}

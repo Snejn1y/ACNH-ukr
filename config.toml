@@ -1,0 +1,18 @@
+[paths]
+romfs_message = "romfs/Message"
+db = "state/acnhua.db"
+mod_out = "mod/atmosphere/contents/01006F8002326000/romfs/Message"
+glossary = "glossary.txt"
+overrides = "overrides.tsv"
+rusisms = "rusisms.txt"
+
+[ollama]
+url = "http://127.0.0.1:11434/v1"
+timeout = 300
+primary = "lapa-iq4"
+secondary = "lapa"
+temperatures = [0.2, 0.5, 0.7]
+
+[pilot]
+archives = ["LayoutMsg", "Tutorials", "TalkFtr"]
+file_prefixes = ["TalkSNpc/sza/"]

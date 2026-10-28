@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .db import StateDB
 from .formats.msbt import load_archive, markup_to_raw, raw_to_markup, save_archive
+from .formats.rstb import load_rstb, save_rstb
 from .tags import Tag, decode_variants, split_markup
 
 
@@ -55,6 +56,7 @@ def build(cfg) -> dict:
         print(f"warning: override {key[0]}/{key[1]}:{key[2]}: unknown archive, ignored")
     db = StateDB(cfg.paths.db)
     counts = {}
+    sizes = {}
     try:
         for archive, path in paths.items():
             arc = load_archive(path)
@@ -96,8 +98,35 @@ def build(cfg) -> dict:
                 arc[fi].messages[i] = raw
                 replaced[fi] = arc[fi]
                 n += 1
-            save_archive(out_dir / path.name, path, replaced)
+            sizes[path.name[:-3]] = save_archive(out_dir / path.name, path, replaced)
             counts[archive] = n
     finally:
         db.close()
+    write_size_table(src.parent, out_dir.parent, sizes)
     return counts
+
+
+RSTB_PATH = Path("System/Resource/ResourceSizeTable.srsizetable")
+
+
+def write_size_table(romfs_root: Path, mod_root: Path, sizes: dict):
+    """Ships the game's size table with every grown Message archive's entry raised by its growth.
+
+    sizes: {"LayoutMsg_EUru.sarc": (original, new) decompressed bytes}. The game sizes the load
+    buffer from this table, so an archive larger than its entry crashes at boot.
+    """
+    src = romfs_root / RSTB_PATH
+    if not src.is_file():
+        print(f"warning: {src} not found, size table not patched")
+        return
+    table = load_rstb(src)
+    for name, (orig, new) in sizes.items():
+        key = f"Message/{name}"
+        old = table.get(key)
+        if old is None:
+            print(f"warning: {key} not in the size table")
+        elif new > orig:
+            table.set(key, old + new - orig)
+    dst = mod_root / RSTB_PATH
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    save_rstb(dst, table)

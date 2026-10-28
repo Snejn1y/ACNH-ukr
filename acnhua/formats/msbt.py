@@ -147,7 +147,8 @@ def load_archive(path) -> dict:
     return {n[:-5]: Msbt.parse(d) for n, d in read_sarc(raw).files if n.endswith(".msbt")}
 
 
-def save_archive(path, original_path, replaced: dict):
+def save_archive(path, original_path, replaced: dict) -> tuple:
+    """Writes the archive; returns (original, new) decompressed SARC sizes."""
     with open(original_path, "rb") as f:
         raw = zstandard.ZstdDecompressor().decompress(f.read(), max_output_size=1 << 30)
     sarc = read_sarc(raw)
@@ -155,8 +156,10 @@ def save_archive(path, original_path, replaced: dict):
         (n, replaced[n[:-5]].to_bytes() if n.endswith(".msbt") and n[:-5] in replaced else d)
         for n, d in sarc.files
     ]
-    comp = zstandard.ZstdCompressor(level=10).compress(write_sarc(Sarc(files, sarc.hash_key)))
+    new = write_sarc(Sarc(files, sarc.hash_key))
+    comp = zstandard.ZstdCompressor(level=10).compress(new)
     tmp = f"{path}.tmp"
     with open(tmp, "wb") as f:
         f.write(comp)
     os.replace(tmp, path)
+    return len(raw), len(new)

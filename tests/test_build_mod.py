@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import zstandard
 
-from acnhua.build_mod import build, load_overrides
+from acnhua.build_mod import RSTB_PATH, build, load_overrides
 from acnhua.config import Config, Ollama, Paths, Pilot
 from acnhua.corpus import Entry
 from acnhua.db import StateDB
@@ -23,7 +23,11 @@ def cfg(tmp_path, romfs_message):
     rom.mkdir()
     for a in SMALL:
         shutil.copy(romfs_message / f"{a}_EUru.sarc.zs", rom / f"{a}_EUru.sarc.zs")
-    return Config(Paths(rom, tmp_path / "state" / "t.db", tmp_path / "mod", tmp_path / "g.txt",
+    table = romfs_message.parent / RSTB_PATH
+    (tmp_path / RSTB_PATH).parent.mkdir(parents=True)
+    shutil.copy(table, tmp_path / RSTB_PATH)
+    return Config(Paths(rom, tmp_path / "state" / "t.db", tmp_path / "mod" / "Message",
+                        tmp_path / "g.txt",
                         tmp_path / "overrides.tsv", tmp_path / "r.txt"),
                   Ollama("http://x", 5, "a", "b", [0.2]), Pilot([], []))
 
@@ -101,3 +105,17 @@ def test_done_with_broken_tags_falls_back_to_ru(cfg, capsys):
     assert "warning" in out and label in out and "RU kept" in out
     assert _dec(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs") == _dec(
         cfg.paths.romfs_message / "LayoutMsg_EUru.sarc.zs")
+
+
+def test_build_ships_size_table_raised_for_grown_archive(cfg):
+    from acnhua.formats.rstb import load_rstb
+    arc, f, label, ru = _first(cfg)
+    _done(cfg, "LayoutMsg", f, label, "Д" * 3000)
+    build(cfg)
+    grown = len(_dec(cfg.paths.mod_out / "LayoutMsg_EUru.sarc.zs"))
+    orig = len(_dec(cfg.paths.romfs_message / "LayoutMsg_EUru.sarc.zs"))
+    assert grown > orig
+    t = load_rstb(cfg.paths.mod_out.parent / RSTB_PATH)
+    assert t.get("Message/LayoutMsg_EUru.sarc") >= grown
+    assert t.get("Message/Tutorials_EUru.sarc") == load_rstb(
+        cfg.paths.romfs_message.parent / RSTB_PATH).get("Message/Tutorials_EUru.sarc")

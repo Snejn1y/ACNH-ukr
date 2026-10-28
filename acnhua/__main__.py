@@ -64,7 +64,9 @@ def main(argv=None) -> int:
                    help="lines with status done (re-translate them with the current checks)")
     _add_selector(q)
     nm = sub.add_parser("names", help="character-name glossary (names.tsv)")
-    nm.add_argument("action", choices=["init", "apply"])
+    nm.add_argument("action", choices=["init", "apply", "propose"])
+    nm.add_argument("--max-minutes", type=float, default=None,
+                    help="propose: stop after this many minutes")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -113,6 +115,11 @@ def main(argv=None) -> int:
             added, seeded = init_names(cfg.paths.db, NAMES_FILE, cfg.paths.glossary)
             print(f"names: {added} added, {seeded} taken from {cfg.paths.glossary.name} "
                   f"-> {NAMES_FILE}")
+        elif args.action == "propose":
+            from .names_propose import propose_all
+            res = propose_all(cfg, NAMES_FILE, max_minutes=args.max_minutes)
+            print(f"names: {res['puns']} puns proposed, {res['forms']} case-form sets checked, "
+                  f"{res['left']} entries left")
         else:
             done, failed = apply_names(cfg.paths.db, load_names(NAMES_FILE))
             print(f"names: {done} name strings written, {failed} failed")

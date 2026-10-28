@@ -1,0 +1,160 @@
+from pathlib import Path
+
+from acnhua.config import Config, Ollama, Paths, Pilot
+from acnhua.llm import LlmUnavailable
+from acnhua.names import NameEntry, load_names, save_names
+from acnhua.names_markup import fallback_forms
+from acnhua.names_propose import (
+    BASE_SYSTEM, FORMS_SYSTEM, PUN_SYSTEM, propose_all, propose_base, propose_forms, propose_pun)
+from acnhua.tags import encode_variants
+
+M = str(encode_variants(50, 22, "", ["", "а", "у", "а"]))
+
+
+class FakeLlm:
+    def __init__(self, *answers):
+        self.answers = list(answers)
+        self.calls = []
+
+    def __call__(self, url, model, system, user, temperature, timeout):
+        self.calls.append({"model": model, "temperature": temperature,
+                           "system": system, "user": user})
+        a = self.answers[min(len(self.calls) - 1, len(self.answers) - 1)]
+        if isinstance(a, BaseException):
+            raise a
+        return a
+
+
+def _cfg(tmp_path=Path(".")):
+    return Config(
+        Paths(Path("romfs/Message"), tmp_path / "t.db", tmp_path / "mod",
+              tmp_path / "g.txt", tmp_path / "o.tsv", tmp_path / "r.txt"),
+        Ollama("http://127.0.0.1:1/v1", 5, "lapa-iq4", "lapa", [0.2]),
+        Pilot(["A"], []))
+
+
+def _e(label="a", en="Blathers", base="Блезерс", ru="Блезерс", **kw):
+    d = dict(key=f"Npc/STR_SNpcName|{label}", en=en, ru=ru, base=base, pun="", pun_reason="",
+             chosen=base, source="base", forms=[], forms_by="fallback", gender="m",
+             reviewed=False, attention="")
+    d.update(kw)
+    return NameEntry(**d)
+
+
+def test_pun_none_and_name():
+    cfg, e = _cfg(), _e()
+    assert propose_pun(e, cfg, llm=FakeLlm("НЕМАЄ")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("Базікус — від «базікати», як blather")) == \
+        ("Базікус", "від «базікати», як blather")
+    assert propose_pun(e, cfg, llm=FakeLlm("Blatus — x")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm(" — просто")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("")) == ("-", "")
+    llm = FakeLlm("НЕМАЄ")
+    propose_pun(e, cfg, llm=llm)
+    assert llm.calls[0]["model"] == "lapa-iq4" and llm.calls[0]["temperature"] == 0.3
+    assert "Blathers" in llm.calls[0]["user"] and "Блезерс" in llm.calls[0]["user"]
+
+
+def test_propose_base_answers():
+    assert propose_base("Puddles", _cfg(), llm=FakeLlm("Падлз")) == "Падлз"
+    assert propose_base("Puddles", _cfg(), llm=FakeLlm("Puddles")) is None
+    assert propose_base("Puddles", _cfg(), llm=FakeLlm("")) is None
+
+
+def test_propose_base_for_renamed(tmp_path):
+    ru = f"Ренат{M}"
+    e = _e("p", en="Puddles", base="", ru=ru, chosen="", gender="m",
+           attention="ru_renamed: Ренат")
+    path = tmp_path / "names.tsv"
+    save_names(path, [e])
+    res = propose_all(_cfg(tmp_path), path, llm=FakeLlm("Падлз", "НЕМАЄ", "Падлз|Падлза|Падлзу|Падлза"))
+    got = load_names(path)[0]
+    assert got.base == got.chosen == "Падлз" and got.source == "base"
+    assert got.attention == "ru_renamed: Ренат"
+    assert got.forms == [["Падлз", "Падлза", "Падлзу", "Падлза"]] and got.forms_by == "model"
+    assert res["left"] == 0
+    # Latin answer: stays empty, retried next run
+    save_names(path, [e])
+    llm = FakeLlm("Puddles")
+    res = propose_all(_cfg(tmp_path), path, llm=llm)
+    got = load_names(path)[0]
+    assert got.base == "" and got.chosen == "" and len(llm.calls) == 1 and res["left"] == 1
+
+
+def test_renamed_forms_recomputed_with_fallback(tmp_path):
+    ru = f"Ренат{M}"
+    e = _e("p", en="Puddles", base="", ru=ru, chosen="", attention="ru_renamed: Ренат")
+    path = tmp_path / "names.tsv"
+    save_names(path, [e])
+    propose_all(_cfg(tmp_path), path, llm=FakeLlm("Падлз", "НЕМАЄ", "bad"))
+    got = load_names(path)[0]
+    assert got.forms == [fallback_forms("Падлз", "m", [])]
+    assert got.forms_by == "fallback" and got.attention.startswith("forms_fallback:")
+
+
+def test_forms_model_ok():
+    forms, att = propose_forms("Блезерс", "m", [], _cfg(),
+                               llm=FakeLlm("Блезерс|Блезерса|Блезерсу|Блезерса"))
+    assert forms == ["Блезерс", "Блезерса", "Блезерсу", "Блезерса"] and att == ""
+
+
+def test_forms_fallback():
+    forms, att = propose_forms("Блезерс", "m", [], _cfg(), llm=FakeLlm("Блезерс|Блезерса"))
+    assert forms == fallback_forms("Блезерс", "m", [])
+    assert att.startswith("forms_fallback:")
+
+
+def _three(tmp_path):
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e("a", en="Aa"), _e("b", en="Bb"), _e("c", en="Cc")])
+    return path
+
+
+def test_propose_all_resumes(tmp_path):
+    path = _three(tmp_path)
+    res = propose_all(_cfg(tmp_path), path, llm=FakeLlm("НЕМАЄ", KeyboardInterrupt()))
+    es = load_names(path)
+    assert [e.pun for e in es] == ["-", "", ""]
+    assert res["left"] == 2
+    llm = FakeLlm("Базікус — від x")
+    res = propose_all(_cfg(tmp_path), path, llm=llm)
+    assert len(llm.calls) == 2
+    es = load_names(path)
+    assert [e.pun for e in es] == ["-", "Базікус", "Базікус"]
+    assert res == {"puns": 2, "forms": 0, "left": 0}
+    llm = FakeLlm("НЕМАЄ")
+    propose_all(_cfg(tmp_path), path, llm=llm)
+    assert llm.calls == []
+
+
+def test_forms_not_asked_again_after_fallback(tmp_path):
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e("a", ru=f"Блезерс{M}", forms=[["Блезерс", "Блезерса", "Блезерсу", "Блезерса"]],
+                         pun="-")])
+    propose_all(_cfg(tmp_path), path, llm=FakeLlm("junk"))
+    e = load_names(path)[0]
+    assert e.forms_by == "fallback" and e.attention.startswith("forms_fallback:")
+    llm = FakeLlm("junk")
+    propose_all(_cfg(tmp_path), path, llm=llm)
+    assert llm.calls == []
+
+
+def test_propose_all_skips_owner_and_reviewed(tmp_path):
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e("a", source="owner"), _e("b", reviewed=True)])
+    llm = FakeLlm("НЕМАЄ")
+    res = propose_all(_cfg(tmp_path), path, llm=llm)
+    assert llm.calls == [] and res["left"] == 0
+
+
+def test_stops_on_unavailable(tmp_path):
+    path = _three(tmp_path)
+    llm = FakeLlm(LlmUnavailable("down"))
+    res = propose_all(_cfg(tmp_path), path, llm=llm, sleep=lambda s: None)
+    assert res["left"] == 3 and len(llm.calls) == 7
+
+
+def test_prompts_have_no_real_names():
+    for p in (PUN_SYSTEM, FORMS_SYSTEM, BASE_SYSTEM):
+        for n in ("Blathers", "Isabelle", "Tom Nook", "Raymond", "Блезерс", "Ізабелла", "Раймонд"):
+            assert n not in p

@@ -89,7 +89,8 @@ def test_renamed_forms_recomputed_with_fallback(tmp_path):
     propose_all(_cfg(tmp_path), path, llm=FakeLlm("Падлз", "НЕМАЄ", "bad"))
     got = load_names(path)[0]
     assert got.forms == [fallback_forms("Падлз", "m", [])]
-    assert got.forms_by == "fallback" and got.attention.startswith("forms_fallback:")
+    assert got.forms_by == "fallback"
+    assert got.attention.startswith("ru_renamed: Ренат; forms_fallback:")
 
 
 def test_forms_model_ok():
@@ -158,3 +159,22 @@ def test_prompts_have_no_real_names():
     for p in (PUN_SYSTEM, FORMS_SYSTEM, BASE_SYSTEM):
         for n in ("Blathers", "Isabelle", "Tom Nook", "Raymond", "Блезерс", "Ізабелла", "Раймонд"):
             assert n not in p
+
+
+def test_pun_none_with_tail():
+    cfg, e = _cfg(), _e()
+    assert propose_pun(e, cfg, llm=FakeLlm("НЕМАЄ — бо це звичайне ім'я")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("Немає. Це звичайне ім'я")) == ("-", "")
+
+
+def test_renamed_forms_fail_keeps_both_and_not_reasked(tmp_path):
+    e = _e("p", ru=f"Блезерс{M}", forms=[["Блезерс", "Блезерса", "Блезерсу", "Блезерса"]],
+           pun="-", attention="ru_renamed: Рената")
+    path = tmp_path / "names.tsv"
+    save_names(path, [e])
+    propose_all(_cfg(tmp_path), path, llm=FakeLlm("junk"))
+    got = load_names(path)[0]
+    assert "ru_renamed: Рената" in got.attention and "forms_fallback:" in got.attention
+    llm = FakeLlm("junk")
+    propose_all(_cfg(tmp_path), path, llm=llm)
+    assert llm.calls == []

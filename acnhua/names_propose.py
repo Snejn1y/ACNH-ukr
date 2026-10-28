@@ -85,7 +85,7 @@ def propose_pun(entry, cfg, llm=chat) -> tuple:
         return "-", ""
     parts = _DASH.split(answer, maxsplit=1)
     name = parts[0].strip(" «»\"")
-    if not _name_ok(name):
+    if name.strip(" .!,;:«»\"'").upper() == NO_PUN or not _name_ok(name):
         return "-", ""
     return name, parts[1].strip() if len(parts) > 1 else ""
 
@@ -105,7 +105,7 @@ def propose_forms(word: str, gender: str, ru_forms: list, cfg, llm=chat) -> tupl
 
 def _forms_pending(e: NameEntry) -> bool:
     return (bool(e.forms) and e.forms_by == "fallback"
-            and not e.attention.startswith("forms_fallback:"))
+            and "forms_fallback:" not in e.attention)
 
 
 def _needs(e: NameEntry) -> bool:
@@ -149,7 +149,7 @@ def _do_forms(e: NameEntry, cfg, llm) -> None:
     e.forms = groups
     e.forms_by = "fallback" if attention else "model"
     if attention:
-        e.attention = attention
+        e.attention = f"{e.attention}; {attention}" if e.attention else attention
 
 
 def _eta(started: float, done: int, total: int) -> str:

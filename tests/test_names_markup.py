@@ -76,3 +76,12 @@ def test_build_name_markup_two_tables_and_mismatch():
         build_name_markup(ru, "Нукус", [["Нукус"] * 4, ["Нукус"] * 4])   # fewer words than tables
     with pytest.raises(ValueError):
         build_name_markup(f"Блезерс{M}", "Блезерс", [])                   # table count mismatch
+
+def test_base_from_h_alignment_with_digraphs():
+    # ch is Ч in RU (no Х for it): the plain h still becomes Г
+    assert base_from("Chuck Hal", "Чак Хал") == "Чак Гал"
+    assert base_from("Hal Chuck", "Хал Чак") == "Гал Чак"
+    # kh really is Х in RU: only the plain h turns into Г
+    assert base_from("Khan Hal", "Хан Хал") == "Хан Гал"
+    assert base_from("Hal Khan", "Хал Хан") == "Гал Хан"
+    assert base_from("Bach", "Бах") == "Бах"

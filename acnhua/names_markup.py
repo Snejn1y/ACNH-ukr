@@ -160,9 +160,12 @@ def gender_from_ru(ru_markup: str) -> str:
 def base_from(en: str, ru_markup: str) -> str:
     """UK spelling of the RU name, aligned to English: plain h -> Г, w + vowel -> В."""
     chars = list(ru_nominative(ru_markup))
-    # RU Х also renders ch/kh: only a plain English h (the k-th h-like sound) makes it Г
+    # only a plain English h makes RU Х a Г; ch/kh count as an Х sound only if RU has one for them
     sounds = [m.group(0) == "h" for m in re.finditer(r"[csptkg]h|h", en.lower())
               if m.group(0) not in ("sh", "th", "ph", "gh")]
+    n_x = sum(c in "Хх" for c in chars)
+    if n_x != len(sounds):
+        sounds = [True] * sum(sounds)   # the digraphs are Ч etc. in RU: plain h's take the Х's
     ev = iter(sounds)
     for i, c in enumerate(chars):
         if c in "Хх" and next(ev, False):

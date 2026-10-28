@@ -5,7 +5,7 @@ from acnhua.llm import LlmUnavailable
 from acnhua.names import NameEntry, load_names, save_names
 from acnhua.names_markup import fallback_forms
 from acnhua.names_propose import (
-    BASE_SYSTEM, FORMS_SYSTEM, PUN_SYSTEM, propose_all, propose_base, propose_forms, propose_pun)
+    BASE_SYSTEM, FORMS_SYSTEM, PUN_SYSTEM, drop_echo_puns, propose_all, propose_base, propose_forms, propose_pun)
 from acnhua.tags import encode_variants
 
 M = str(encode_variants(50, 22, "", ["", "а", "у", "а"]))
@@ -228,3 +228,20 @@ def test_propose_all_drops_answer_for_entry_changed_meanwhile(tmp_path):
     propose_all(_cfg(tmp_path), path, llm=EditsFile(path, owner_renames_a, "Базікус — x"))
     e = load_names(path)[0]
     assert (e.chosen, e.source, e.pun) == ("Ейей", "owner", "")
+
+
+def test_pun_equal_to_the_transliteration_is_no_pun():
+    cfg, e = _cfg(), _e()
+    assert propose_pun(e, cfg, llm=FakeLlm("Блезерс — від «Блезерс»")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("блезерс")) == ("-", "")
+
+
+def test_drop_echo_puns_clears_only_echoes(tmp_path):
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e("a", pun="Блезерс", pun_reason="від «Блезерс»"),
+                      _e("b", pun="Базікус", pun_reason="x"),
+                      _e("c", pun="-")])
+    assert drop_echo_puns(path) == 1
+    got = {e.key[-1]: (e.pun, e.pun_reason) for e in load_names(path)}
+    assert got == {"a": ("-", ""), "b": ("Базікус", "x"), "c": ("-", "")}
+    assert drop_echo_puns(path) == 0

@@ -105,9 +105,27 @@ def propose_pun(entry, cfg, llm=chat) -> tuple:
         return "-", ""
     parts = _DASH.split(answer, maxsplit=1)
     name = _trim(parts[0])
-    if _no_pun(name) or not _name_ok(name):
+    if _no_pun(name) or not _name_ok(name) or _echo(name, base):
         return "-", ""
     return name, parts[1].strip() if len(parts) > 1 else ""
+
+
+def _echo(pun: str, base: str) -> bool:
+    """The "pun" is just the transliteration again."""
+    return pun.casefold() == base.casefold()
+
+
+def drop_echo_puns(names_path) -> int:
+    """Turn saved puns that only repeat the transliteration into "no pun"; returns how many."""
+    entries = load_names(names_path)
+    n = 0
+    for e in entries:
+        if e.pun not in ("", "-") and _echo(e.pun, e.base or e.chosen):
+            e.pun, e.pun_reason = "-", ""
+            n += 1
+    if n:
+        save_names(names_path, entries)
+    return n
 
 
 def propose_forms(word: str, gender: str, ru_forms: list, cfg, llm=chat) -> tuple:
@@ -212,6 +230,7 @@ def propose_all(cfg, names_path, llm=chat, max_minutes=None, sleep=time.sleep) -
     was changed meanwhile is dropped. Stops cleanly on Ctrl+C, an unreachable Ollama (after
     retries), a missing model and the time limit; a rerun continues with what is left."""
     call = with_retry(llm, sleep)
+    drop_echo_puns(names_path)
     todo = [e.key for e in load_names(names_path) if _needs(e)]
     started = time.monotonic()
     deadline = None if max_minutes is None else started + max_minutes * 60

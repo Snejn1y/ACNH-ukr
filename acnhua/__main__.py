@@ -60,6 +60,12 @@ def _serve_names(cfg, names_path, port, no_browser, check=False) -> int:
         return 1
     if not os.path.exists(names_path):
         raise SystemExit(f"{names_path} not found: run `python -E -m acnhua names init` first")
+    from .names_propose import drop_echo_puns
+    try:
+        if n := drop_echo_puns(names_path):
+            print(f"names: {n} puns that only repeat the name dropped", flush=True)
+    except OSError:   # names.tsv open in Excel: the page still starts
+        pass
     try:
         server = make_server(names_path, cfg, port=port)
     except OSError:

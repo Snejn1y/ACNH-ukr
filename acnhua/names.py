@@ -1,4 +1,5 @@
 """names.tsv: the character-name glossary (EN is truth, RU is raw material) and its name strings."""
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -204,25 +205,29 @@ def init_names(db_path, names_path, glossary_path) -> tuple:
 
 
 def apply_names(db_path, entries) -> tuple:
-    """Write every entry into its name string. Returns (done, failed); no row stays pending."""
+    """Write every entry into its name string. Returns (done, failed); no row stays pending.
+
+    A row whose status, text and failure reason are already what they would become is not
+    written (its `updated` time stays)."""
     done = failed = 0
     db = StateDB(db_path)
     try:
         for e in entries:
-            row = db._con.execute("SELECT id,ru FROM lines WHERE archive=? AND file=? AND label=?",
-                                  (NAMES_ARCHIVE, e.file, e.label)).fetchone()
+            row = db._con.execute(
+                "SELECT id,ru,status,uk,flags FROM lines WHERE archive=? AND file=? AND label=?",
+                (NAMES_ARCHIVE, e.file, e.label)).fetchone()
             if row is None:
                 continue
             try:
                 if not e.chosen.strip():
                     raise ValueError("no name chosen yet")
-                markup = build_name_markup(row[1], e.chosen, e.forms)
+                status, uk, flags = "done", build_name_markup(row[1], e.chosen, e.forms), []
+                done += 1
             except ValueError as ex:
-                db.save_result(row[0], "failed", None, 0, "glossary", [f"name_build:{ex}"], [])
+                status, uk, flags = "failed", None, [f"name_build:{ex}"]
                 failed += 1
-                continue
-            db.save_result(row[0], "done", markup, 0, "glossary", [], [])
-            done += 1
+            if (row[2], row[3], json.loads(row[4] or "[]")) != (status, uk, flags):
+                db.save_result(row[0], status, uk, 0, "glossary", flags, [])
     finally:
         db.close()
     return done, failed

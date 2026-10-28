@@ -164,6 +164,33 @@ def test_apply_bad_entry_marked_failed(tmp_path):
     assert st == "failed" and "name_build:" in flags
 
 
+def test_apply_writes_only_changed_rows(tmp_path, monkeypatch):
+    import acnhua.db
+    db = _db(tmp_path, [(SPC, "owl", "Blathers", f"Блезерс{M}"), (SPC, "tn", "Tom Nook", f"Том{M} Нук{M}")])
+    names = tmp_path / "names.tsv"
+    init_names(db, names, _gl(tmp_path))
+    es = load_names(names)
+    es[1].chosen = "Нукус"                      # fails to build
+    clock = iter(f"2026-10-28T00:00:{i:02d}" for i in range(60))
+    monkeypatch.setattr(acnhua.db, "_now", lambda: next(clock))
+
+    def updated():
+        s = StateDB(db)
+        try:
+            return dict(s._con.execute("select label, updated from lines"))
+        finally:
+            s.close()
+    assert apply_names(db, es) == (1, 1)
+    first = updated()
+    assert apply_names(db, es) == (1, 1)         # nothing changed: no row touched
+    assert updated() == first
+    es[0].chosen = "Базікус"
+    es[0].forms = [["Базікус", "Базікуса", "Базікусу", "Базікуса"]]
+    assert apply_names(db, es) == (1, 1)
+    now = updated()
+    assert now["owl"] != first["owl"] and now["tn"] == first["tn"]
+
+
 def _e(en, chosen, label="x", file=VIL, forms=None, ru=""):
     return NameEntry(f"{file}|{label}", en, ru, chosen, "", "", chosen, "base", forms or [], "fallback",
                      "", False, "")

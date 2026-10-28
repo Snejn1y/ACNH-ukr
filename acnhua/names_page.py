@@ -194,7 +194,7 @@ function card(e) {
     if (name === e.chosen) return;
     pick(name, 'owner');
   });
-  regenBtn.addEventListener('click', () => pick(e.chosen, null));
+  regenBtn.addEventListener('click', () => run(() => regenAndSave(e.chosen, null)));
   rev.addEventListener('change', () => run(() => save({reviewed: rev.checked})));
   gender.addEventListener('change', () => run(() => save({gender: gender.value})));
 

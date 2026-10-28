@@ -6,6 +6,7 @@ to names.tsv at once, atomically. Messages for the owner are Ukrainian.
 import json
 import re
 import threading
+from pathlib import Path
 from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
@@ -29,6 +30,14 @@ class Reject(Exception):
     def __init__(self, message, code=400):
         super().__init__(message)
         self.code = code
+
+
+MAX_BODY = 1 << 20
+
+
+def _apos(v):
+    """Typewriter and Ukrainian-layout apostrophes become the plain ' the checks know."""
+    return v.replace("ʼ", "'").replace("’", "'") if isinstance(v, str) else v
 
 
 def _name_error(name) -> str:
@@ -95,6 +104,15 @@ def _check_forms(e, forms) -> list:
     return out
 
 
+def _fallback_error(e) -> str:
+    """Attention text when the rule-based forms do not pass the same checks as the owner's."""
+    try:
+        _check_forms(e, e.forms)
+    except Reject as r:
+        return f"forms_fallback: {r}"
+    return ""
+
+
 def apply_update(e, body):
     """A changed copy of entry `e`, or Reject."""
     n = replace(e, forms=[list(g) for g in e.forms])
@@ -108,10 +126,10 @@ def apply_update(e, body):
         n.reviewed = body["reviewed"]
     changed = False
     if "chosen" in body:
-        why = _name_error(body["chosen"])
+        why = _name_error(_apos(body["chosen"]))
         if why:
             raise Reject(why)
-        n.chosen = body["chosen"].strip()
+        n.chosen = _apos(body["chosen"]).strip()
         changed = n.chosen != e.chosen
         source = body.get("source") or ("owner" if changed else e.source)
         if source not in _SOURCES:
@@ -120,9 +138,12 @@ def apply_update(e, body):
         if changed and "forms" not in body:
             n.forms = _fallback_groups(n.ru, n.chosen) if n.ru else []
             n.forms_by = "fallback"
-            n.attention = _with_reasons(n.attention, [_missing_word(n)])
+            n.attention = _with_reasons(n.attention, [_missing_word(n), _fallback_error(n)])
     if "forms" in body:
-        n.forms = _check_forms(n, body["forms"])
+        forms = body["forms"]
+        if isinstance(forms, list):
+            forms = [[_apos(f) for f in g] if isinstance(g, list) else g for g in forms]
+        n.forms = _check_forms(n, forms)
         by = body.get("forms_by")
         n.forms_by = by if by in _FORMS_BY else "owner"
         extra = body.get("attention") if n.forms_by != "owner" else ""
@@ -135,10 +156,10 @@ def regenerate(e, body, cfg, llm):
     """Model forms for the name (current, or `body["chosen"]` not saved yet). Not written."""
     n = replace(e, forms=[], attention="")
     if body.get("chosen") is not None:
-        why = _name_error(body["chosen"])
+        why = _name_error(_apos(body["chosen"]))
         if why:
             raise Reject(why)
-        n.chosen = body["chosen"].strip()
+        n.chosen = _apos(body["chosen"]).strip()
     if body.get("gender") in ("m", "f", ""):
         n.gender = body["gender"]
     n.forms = _fallback_groups(n.ru, n.chosen) if n.ru else []
@@ -157,6 +178,9 @@ def regenerate(e, body, cfg, llm):
 
 def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
     lock = threading.Lock()
+    save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
+                   "(Excel). Закрий його і спробуй ще раз.")
+    load_failed = "Не вдалося прочитати names.tsv — можливо, він відкритий в іншій програмі."
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -172,27 +196,59 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(data)
 
+        def _guard(self, post) -> None:
+            """Only this page may talk to the server: not other sites, not DNS rebinding."""
+            ok = {f"127.0.0.1:{self.server.server_address[1]}",
+                  f"localhost:{self.server.server_address[1]}"}
+            if self.headers.get("Host") not in ok:
+                raise Reject("Запит відхилено: невідомий адрес сервера.", 403)
+            origin = self.headers.get("Origin")
+            if origin is not None and origin not in {f"http://{h}" for h in ok}:
+                raise Reject("Запит відхилено: він надійшов з іншого сайту.", 403)
+            if post and (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()                     != "application/json":
+                raise Reject("Запит відхилено: потрібен JSON.", 415)
+
+        def _tmp_cleanup(self):
+            try:
+                Path(str(names_path) + ".tmp").unlink()
+            except OSError:
+                pass
+
         def do_GET(self):
-            path = urlsplit(self.path).path
-            if path == "/":
-                self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
-            elif path == "/api/names":
-                with lock:
-                    self._send(200, [_json(e) for e in load_names(names_path)])
-            else:
-                self._send(404, {"error": "Такої сторінки немає."})
+            try:
+                self._guard(False)
+                path = urlsplit(self.path).path
+                if path == "/":
+                    self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/api/names":
+                    with lock:
+                        out = [_json(e) for e in load_names(names_path)]
+                    self._send(200, out)
+                else:
+                    self._send(404, {"error": "Такої сторінки немає."})
+            except Reject as r:
+                self._send(r.code, {"error": str(r)})
+            except Exception:
+                self._send(500, {"error": load_failed})
 
         def do_POST(self):
-            path = unquote(urlsplit(self.path).path)
-            prefix = "/api/names/"
-            if not path.startswith(prefix):
-                return self._send(404, {"error": "Такої сторінки немає."})
-            key, regen = path[len(prefix):], False
-            if key.endswith("/regen"):
-                key, regen = key[:-len("/regen")], True
+            saving = False
             try:
+                self._guard(True)
+                path = unquote(urlsplit(self.path).path)
+                prefix = "/api/names/"
+                if not path.startswith(prefix):
+                    raise Reject("Такої сторінки немає.", 404)
+                key, regen = path[len(prefix):], False
+                if key.endswith("/regen"):
+                    key, regen = key[:-len("/regen")], True
                 try:
                     size = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    size = -1
+                if not 0 <= size <= MAX_BODY:
+                    raise Reject("Некоректний запит.")
+                try:
                     body = json.loads(self.rfile.read(size).decode("utf-8") or "{}")
                 except (ValueError, UnicodeDecodeError):
                     raise Reject("Некоректний запит.")
@@ -203,15 +259,22 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
                     idx = next((i for i, e in enumerate(entries) if e.key == key), None)
                     if idx is None:
                         raise Reject("Такого імені немає у names.tsv.", 404)
-                    if regen:
-                        out = regenerate(entries[idx], body, cfg, llm)
-                    else:
+                    if not regen:
                         entries[idx] = apply_update(entries[idx], body)
+                        saving = True
                         save_names(names_path, entries)
+                        saving = False
                         out = _json(entries[idx])
+                    else:
+                        entry = entries[idx]
+                if regen:   # the model can be slow: other requests must not wait for it
+                    out = regenerate(entry, body, cfg, llm)
                 self._send(200, out)
             except Reject as r:
                 self._send(r.code, {"error": str(r)})
+            except Exception:
+                self._tmp_cleanup()
+                self._send(500, {"error": save_failed if saving else load_failed})
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True

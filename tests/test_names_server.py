@@ -166,3 +166,103 @@ def test_page_served(srv):
         html = r.read().decode("utf-8")
         assert "text/html" in r.headers["Content-Type"]
     assert "<title>" in html and "/api/names" in html and "Переглянуто" in html
+
+
+def _raw(server, method, p, body=None, headers=None):
+    import http.client
+    c = http.client.HTTPConnection("127.0.0.1", server.server_address[1])
+    h = {"Host": f"127.0.0.1:{server.server_address[1]}"}
+    h.update(headers or {})
+    c.putrequest(method, p, skip_host=True, skip_accept_encoding=True)
+    if body is not None and "Content-Length" not in h:
+        h["Content-Length"] = str(len(body))
+    for k, v in h.items():
+        c.putheader(k, v)
+    c.endheaders(body if body and int(h.get("Content-Length", 0)) == len(body) else None)
+    r = c.getresponse()
+    data = r.read()
+    c.close()
+    return r.status, data, r
+
+
+_P = "/api/names/" + urllib.parse.quote(KEY, safe="")
+
+
+def test_foreign_host_origin_and_content_type_rejected(srv):
+    server, path, _ = srv
+    before = path.read_bytes()
+    js = {"Content-Type": "application/json"}
+    body = json.dumps({"reviewed": True}).encode()
+    assert _raw(server, "GET", "/api/names", headers={"Host": "evil.example:80"})[0] == 403
+    assert _raw(server, "POST", _P, body, {**js, "Host": "evil.example:80"})[0] == 403
+    assert _raw(server, "POST", _P, body, {**js, "Origin": "http://evil.example"})[0] == 403
+    assert _raw(server, "POST", _P, body, {"Content-Type": "text/plain"})[0] in (403, 415)
+    assert _raw(server, "POST", _P, body)[0] in (403, 415)
+    assert path.read_bytes() == before
+    st, _, r = _raw(server, "POST", _P, body,
+                    {**js, "Origin": f"http://localhost:{server.server_address[1]}"})
+    assert st == 200 and r.getheader("Access-Control-Allow-Origin") is None
+    assert _raw(server, "OPTIONS", _P)[2].getheader("Access-Control-Allow-Origin") is None
+
+
+def test_save_failure_is_a_message(srv, monkeypatch):
+    import acnhua.names_server as ns
+    server, path, _ = srv
+    before = path.read_bytes()
+
+    def boom(*a):
+        (path.parent / "names.tsv.tmp").write_bytes(b"x")
+        raise PermissionError("locked")
+    monkeypatch.setattr(ns, "save_names", boom)
+    code, e = _post(server, KEY, {"reviewed": True})
+    assert code == 500 and "Excel" in e["error"]
+    assert path.read_bytes() == before and not (path.parent / "names.tsv.tmp").exists()
+
+
+def test_load_failure_is_a_message(srv, monkeypatch):
+    import acnhua.names_server as ns
+    monkeypatch.setattr(ns, "load_names", lambda p: (_ for _ in ()).throw(PermissionError("x")))
+    code, e = _call(srv[0], "/api/names")
+    assert code == 500 and e["error"]
+
+
+def test_apostrophes_normalised(srv):
+    server, path, _ = srv
+    code, e = _post(server, KEY, {"chosen": "Зіʼв’яз"})
+    assert code == 200 and e["chosen"] == "Зі'в'яз"
+    assert e["forms"][0][0] == "Зі'в'яз" and not e["attention"]
+    code, e = _post(server, KEY, {"forms": [["Зі’в'яз", "Зі'в'яза", "Зі'в'язу", "Зі'в'яза"]]})
+    assert code == 200 and e["forms"][0][0] == "Зі'в'яз"
+
+
+def test_bad_content_length(srv):
+    server = srv[0]
+    js = {"Content-Type": "application/json"}
+    assert _raw(server, "POST", _P, b"", {**js, "Content-Length": "-5"})[0] == 400
+    assert _raw(server, "POST", _P, b"", {**js, "Content-Length": "abc"})[0] == 400
+    assert _raw(server, "POST", _P, b"", {**js, "Content-Length": str(2 << 20)})[0] == 400
+
+
+def test_regen_does_not_hold_the_lock(tmp_path):
+    started, release = threading.Event(), threading.Event()
+
+    class Slow(FakeLlm):
+        def __call__(self, *a):
+            started.set()
+            release.wait(5)
+            return super().__call__(*a)
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e(KEY, "Blathers", "Блезерс" + M, "Блезерс",
+                         forms=[["Блезерс", "Блезерса", "Блезерсу", "Блезерса"]])])
+    server = make_server(path, _cfg(tmp_path), llm=Slow("Блезерс|Блезерса|Блезерсу|Блезерса"))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    t = threading.Thread(target=lambda: _post(server, KEY, {}, "/regen"), daemon=True)
+    try:
+        t.start()
+        assert started.wait(5)
+        assert _call(server, "/api/names")[0] == 200     # answered while the model is busy
+    finally:
+        release.set()
+        t.join(5)
+        server.shutdown()
+        server.server_close()

@@ -43,11 +43,31 @@ def _add_selector(p, required=True):
     g.add_argument("--prefix")
 
 
-def _serve_names(cfg, names_path, port, no_browser) -> None:
-    from .names_server import make_server
+def _open_running_page(url, no_browser) -> None:
+    print(f"names: сторінка глосарію вже відкрита: {url}", flush=True)
+    if not no_browser:
+        import webbrowser
+        webbrowser.open(url)
+
+
+def _serve_names(cfg, names_path, port, no_browser, check=False) -> int:
+    from .names_server import make_server, page_running
+    url = f"http://127.0.0.1:{port}/"
+    if check:   # for the launcher: 0 (and the page opened) when it is already running
+        if page_running(port):
+            _open_running_page(url, no_browser)
+            return 0
+        return 1
     if not os.path.exists(names_path):
         raise SystemExit(f"{names_path} not found: run `python -E -m acnhua names init` first")
-    server = make_server(names_path, cfg, port=port)
+    try:
+        server = make_server(names_path, cfg, port=port)
+    except OSError:
+        if page_running(port):
+            _open_running_page(url, no_browser)
+            return 0
+        print(f"names: порт {port} зайнятий іншою програмою; запусти з іншим --port", flush=True)
+        return 1
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"names: review page at {url} (Ctrl+C stops it)", flush=True)
     if not no_browser:
@@ -59,6 +79,7 @@ def _serve_names(cfg, names_path, port, no_browser) -> None:
         print("names: stopped")
     finally:
         server.server_close()
+    return 0
 
 
 def main(argv=None) -> int:
@@ -86,6 +107,8 @@ def main(argv=None) -> int:
                     help="propose: stop after this many minutes")
     nm.add_argument("--port", type=int, default=8765, help="serve: port on 127.0.0.1")
     nm.add_argument("--no-browser", action="store_true", help="serve: do not open the page")
+    nm.add_argument("--check", action="store_true",
+                    help="serve: only open an already running page; exit 1 when there is none")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -140,7 +163,7 @@ def main(argv=None) -> int:
             print(f"names: {res['puns']} puns proposed, {res['forms']} case-form sets checked, "
                   f"{res['left']} entries left")
         elif args.action == "serve":
-            _serve_names(cfg, NAMES_FILE, args.port, args.no_browser)
+            return _serve_names(cfg, NAMES_FILE, args.port, args.no_browser, args.check)
         else:
             done, failed = apply_names(cfg.paths.db, load_names(NAMES_FILE))
             print(f"names: {done} name strings written, {failed} failed")

@@ -5,7 +5,9 @@ to names.tsv at once, atomically. Messages for the owner are Ukrainian.
 """
 import json
 import re
+import socket
 import threading
+import urllib.request
 from pathlib import Path
 from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -281,6 +283,29 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
                 self._tmp_cleanup()
                 self._send(500, {"error": save_failed if saving else load_failed})
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    server.daemon_threads = True
-    return server
+    return _Server(("127.0.0.1", port), Handler)
+
+
+class _Server(ThreadingHTTPServer):
+    """One page per port: a second `names serve` must fail to bind, not share the port."""
+    allow_reuse_address = False
+    allow_reuse_port = False
+    daemon_threads = True
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):   # Windows: no one else may bind it either
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+PAGE_MARK = "<title>Глосарій імен</title>"
+
+
+def page_running(port, timeout=2.0) -> bool:
+    """True when the name review page answers on 127.0.0.1:`port`."""
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # no proxy
+        with opener.open(f"http://127.0.0.1:{port}/", timeout=timeout) as r:
+            return r.status == 200 and PAGE_MARK in r.read().decode("utf-8", "replace")
+    except (OSError, ValueError):
+        return False

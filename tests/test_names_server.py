@@ -276,3 +276,19 @@ def test_wrong_encoding_is_named(srv):
     assert code == 500 and "кодуван" in e["error"] and "іншій програмі" not in e["error"]
     code, e = _post(server, KEY, {"reviewed": True})
     assert code == 500 and "кодуван" in e["error"]
+
+
+def test_busy_port_is_not_shared(srv):
+    from acnhua.names_server import page_running
+    server, path, _ = srv
+    with pytest.raises(OSError):
+        make_server(path, _cfg(path.parent), port=server.server_address[1])
+    assert page_running(server.server_address[1])
+
+
+def test_page_running_false_on_free_port(tmp_path):
+    from acnhua.names_server import page_running
+    s = make_server(tmp_path / "names.tsv", _cfg(tmp_path), port=0)
+    port = s.server_address[1]
+    s.server_close()
+    assert not page_running(port)

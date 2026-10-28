@@ -192,3 +192,39 @@ def test_base_and_pun_only_ukrainian_short_names():
     assert propose_pun(e, cfg, llm=FakeLlm("Немає гри слів")) == ("-", "")
     assert propose_pun(e, cfg, llm=FakeLlm("Тут є дуже довгий каламбур — x")) == ("-", "")
     assert propose_pun(e, cfg, llm=FakeLlm("Сер Базікус — x")) == ("Сер Базікус", "x")
+
+
+class EditsFile(FakeLlm):
+    """The page changes names.tsv while the model is thinking."""
+
+    def __init__(self, path, edit, *answers):
+        super().__init__(*answers)
+        self.path, self.edit = path, edit
+
+    def __call__(self, *a):
+        es = load_names(self.path)
+        self.edit(es)
+        save_names(self.path, es)
+        return super().__call__(*a)
+
+
+def test_propose_all_keeps_changes_made_meanwhile(tmp_path):
+    path = _three(tmp_path)
+
+    def owner_reviews_c(es):
+        es[2].chosen, es[2].source, es[2].reviewed = "Сісі", "owner", True
+    propose_all(_cfg(tmp_path), path, llm=EditsFile(path, owner_reviews_c, "НЕМАЄ"))
+    es = load_names(path)
+    assert [e.pun for e in es[:2]] == ["-", "-"]
+    assert (es[2].chosen, es[2].source, es[2].reviewed, es[2].pun) == ("Сісі", "owner", True, "")
+
+
+def test_propose_all_drops_answer_for_entry_changed_meanwhile(tmp_path):
+    path = tmp_path / "names.tsv"
+    save_names(path, [_e("a", en="Aa")])
+
+    def owner_renames_a(es):
+        es[0].chosen, es[0].source = "Ейей", "owner"
+    propose_all(_cfg(tmp_path), path, llm=EditsFile(path, owner_renames_a, "Базікус — x"))
+    e = load_names(path)[0]
+    assert (e.chosen, e.source, e.pun) == ("Ейей", "owner", "")

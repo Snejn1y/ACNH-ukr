@@ -93,3 +93,35 @@ def test_bulk_order_loaded(tmp_path):
     assert load_config(cfg).bulk_order == []
     cfg.write_text(cfg.read_text(encoding="utf-8") + "[bulk]\norder = ['C', 'A']\n", encoding="utf-8")
     assert load_config(cfg).bulk_order == ["C", "A"]
+
+
+def _names_page(tmp_path, monkeypatch):
+    import threading
+    import webbrowser
+    from acnhua.names import save_names
+    from acnhua.names_server import make_server
+    from acnhua.config import load_config
+    cfg, _ = _config(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    save_names(tmp_path / "names.tsv", [])
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", lambda url, *a, **k: opened.append(url))
+    server = make_server(tmp_path / "names.tsv", load_config(cfg), port=0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return cfg, server, opened
+
+
+def test_names_serve_on_busy_port_opens_running_page(tmp_path, monkeypatch, capsys):
+    cfg, server, opened = _names_page(tmp_path, monkeypatch)
+    port = server.server_address[1]
+    try:
+        assert main(["--config", str(cfg), "names", "serve", "--port", str(port)]) == 0
+        assert opened == [f"http://127.0.0.1:{port}/"]
+        assert "вже відкрита" in capsys.readouterr().out
+        assert main(["--config", str(cfg), "names", "serve", "--check", "--port", str(port)]) == 0
+        assert len(opened) == 2
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert main(["--config", str(cfg), "names", "serve", "--check", "--port", str(port)]) == 1
+    assert len(opened) == 2

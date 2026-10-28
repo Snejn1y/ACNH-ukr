@@ -179,34 +179,67 @@ def _eta(started: float, done: int, total: int) -> str:
     return f"{int(left // 3600)}h{int(left % 3600 // 60):02d}m"
 
 
+class _ChangedMeanwhile(Exception):
+    """The entry was changed in names.tsv (the review page) while the model worked on it."""
+
+
+def _owner_view(e: NameEntry) -> tuple:
+    return e.chosen, e.source, e.reviewed, [list(g) for g in e.forms]
+
+
+def _merge_save(path, e: NameEntry, seen: tuple) -> tuple:
+    """Write `e` into names.tsv as it is on disk now, touching no other entry.
+
+    Raises _ChangedMeanwhile when the file's copy of the entry is no longer `seen`."""
+    disk = load_names(path)
+    i = next((i for i, d in enumerate(disk) if d.key == e.key), None)
+    if i is None or _owner_view(disk[i]) != seen:
+        raise _ChangedMeanwhile(e.key)
+    disk[i] = e
+    save_names(path, disk)
+    return _owner_view(e)
+
+
+def _current(path, key):
+    return next((d for d in load_names(path) if d.key == key), None)
+
+
 def propose_all(cfg, names_path, llm=chat, max_minutes=None, sleep=time.sleep) -> dict:
     """Ask the model for what each entry still lacks; saves after every answer.
 
-    Stops cleanly on Ctrl+C, an unreachable Ollama (after retries), a missing model and the
-    time limit; a rerun continues with what is left."""
-    entries = load_names(names_path)
+    Every save re-reads names.tsv and writes back only the entry just processed, so a review
+    page (or another run) changing the file meanwhile loses nothing; an answer for an entry that
+    was changed meanwhile is dropped. Stops cleanly on Ctrl+C, an unreachable Ollama (after
+    retries), a missing model and the time limit; a rerun continues with what is left."""
     call = with_retry(llm, sleep)
-    todo = [e for e in entries if _needs(e)]
+    todo = [e.key for e in load_names(names_path) if _needs(e)]
     started = time.monotonic()
     deadline = None if max_minutes is None else started + max_minutes * 60
     puns = forms_n = processed = 0
     try:
-        for e in todo:
+        for key in todo:
             if deadline is not None and time.monotonic() >= deadline:
                 print(f"[names] time limit of {max_minutes} min reached", flush=True)
                 break
+            e = _current(names_path, key)
+            if e is None or not _needs(e):
+                processed += 1
+                continue
+            seen = _owner_view(e)
             try:
                 if not e.chosen.strip():
                     _do_base(e, cfg, call)
-                    save_names(names_path, entries)
+                    seen = _merge_save(names_path, e, seen)
                 if e.chosen.strip() and e.pun == "":
                     e.pun, e.pun_reason = propose_pun(e, cfg, call)
+                    seen = _merge_save(names_path, e, seen)
                     puns += e.pun != "-"
-                    save_names(names_path, entries)
                 if e.chosen.strip() and _forms_pending(e):
                     _do_forms(e, cfg, call)
+                    seen = _merge_save(names_path, e, seen)
                     forms_n += 1
-                    save_names(names_path, entries)
+            except _ChangedMeanwhile:
+                print(f"[names] {key}: changed in names.tsv meanwhile; answer dropped", flush=True)
             except (LlmTimeout, LlmBadResponse) as ex:
                 print(f"[names] {e.key}: {ex}; left for the next run", flush=True)
             except LlmModelMissing as ex:
@@ -222,4 +255,5 @@ def propose_all(cfg, names_path, llm=chat, max_minutes=None, sleep=time.sleep) -
                       f"ETA {_eta(started, processed, len(todo))}", flush=True)
     except KeyboardInterrupt:
         print("[names] interrupted; the entry in progress stays as it was", flush=True)
-    return {"puns": puns, "forms": forms_n, "left": sum(1 for e in entries if _needs(e))}
+    return {"puns": puns, "forms": forms_n,
+            "left": sum(1 for e in load_names(names_path) if _needs(e))}

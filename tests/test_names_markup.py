@@ -61,6 +61,9 @@ def test_forms_error():
     assert forms_error("Блезерс", ["Блезерза", "Блезерса", "Блезерсу", "Блезерса"])  # nom differs
     assert forms_error("Аб", ["Аб", "Ба", "Ва", "Га"])                                 # no common prefix
     assert forms_error("Блезерс", ["Блезерс", "Blezersa", "Блезерсу", "Блезерса"])   # Latin
+    # Russian-only letters are not Ukrainian
+    assert forms_error("Катріна", ["Катріна", "Катріну", "Катріні", "Катрины"])
+    assert forms_error("Зі'в'яз", ["Зі'в'яз", "Зі'в'яза", "Зі'в'язу", "Зі'в'яза"]) is None
 
 def test_build_name_markup_roundtrip():
     from acnhua.build_mod import override_valid

@@ -9,12 +9,14 @@ import time
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .names import NameEntry, load_names, save_names
 from .names_markup import (
-    fallback_forms, forms_error, gender_from_ru, ru_case_forms, ru_to_uk, table_units)
+    fallback_forms, forms_error, gender_from_ru, ru_case_forms, ru_to_uk, table_units, uk_name)
 from .translate import with_retry
 
 TEMPERATURE = 0.3
 PROGRESS_ENTRIES = 20
 NO_PUN = "НЕМАЄ"
+MAX_WORDS = 3     # a proposed name longer than this is a sentence, not a name
+MAX_CHARS = 40
 
 _ROLE = "Ти — професійний локалізатор відеогри Animal Crossing: New Horizons українською мовою."
 
@@ -51,7 +53,6 @@ FORMS_SYSTEM = _ROLE + """
 Слово: Флафінгтон, рід: чоловічий
 Флафінгтон|Флафінгтона|Флафінгтону|Флафінгтона"""
 
-_CYR = re.compile(r"^[Ѐ-ӿ][Ѐ-ӿ' \-ʼ]*$")
 _DASH = re.compile(r"\s+[—–-]\s+|\s*—\s*")
 _GENDER = {"m": "чоловічий", "f": "жіночий"}
 
@@ -66,26 +67,45 @@ def _first_line(answer: str) -> str:
     return lines[0] if lines else ""
 
 
+def _apos(text: str) -> str:
+    return text.replace("ʼ", "'").replace("’", "'")
+
+
 def _name_ok(name: str) -> bool:
-    return bool(_CYR.match(name))
+    return uk_name(name) and len(name) <= MAX_CHARS and len(name.split()) <= MAX_WORDS
+
+
+def _trim(name: str) -> str:
+    """Quotes and trailing punctuation off; a final dot stays only after an initial ("К.")."""
+    name = name.strip("«»\"' ").rstrip(",;:!")
+    if name.endswith(".") and not re.search(r"(^|\s)\w\.$", name):
+        name = name[:-1].rstrip()
+    return name
+
+
+def _no_pun(text: str) -> bool:
+    """НЕМАЄ alone or as the first word of the answer ("Немає гри слів", "Немає. ...")."""
+    words = text.split()
+    return not words or words[0].strip(" .!,;:«»\"'").upper() == NO_PUN
 
 
 def propose_base(en: str, cfg, llm=chat):
-    """Ukrainian transliteration of an English name; None unless the answer is Cyrillic only."""
-    name = _first_line(_ask(llm, cfg, BASE_SYSTEM, f"Англійське ім'я: {en}")).strip("«»\"'. ")
+    """Ukrainian transliteration of an English name; None unless the answer is a short name in
+    Ukrainian letters."""
+    name = _trim(_apos(_first_line(_ask(llm, cfg, BASE_SYSTEM, f"Англійське ім'я: {en}"))))
     return name if _name_ok(name) else None
 
 
 def propose_pun(entry, cfg, llm=chat) -> tuple:
     """("-", "") when the model finds no pun, else (name, reason)."""
     base = entry.base or entry.chosen
-    answer = _first_line(_ask(llm, cfg, PUN_SYSTEM,
-                              f"Англійське ім'я: {entry.en}. Транслітерація: {base}."))
-    if not answer or answer.strip(" .").upper() == NO_PUN:
+    answer = _apos(_first_line(_ask(llm, cfg, PUN_SYSTEM,
+                                    f"Англійське ім'я: {entry.en}. Транслітерація: {base}.")))
+    if _no_pun(answer):
         return "-", ""
     parts = _DASH.split(answer, maxsplit=1)
-    name = parts[0].strip(" «»\"")
-    if name.strip(" .!,;:«»\"'").upper() == NO_PUN or not _name_ok(name):
+    name = _trim(parts[0])
+    if _no_pun(name) or not _name_ok(name):
         return "-", ""
     return name, parts[1].strip() if len(parts) > 1 else ""
 

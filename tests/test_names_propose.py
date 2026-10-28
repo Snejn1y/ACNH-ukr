@@ -178,3 +178,17 @@ def test_renamed_forms_fail_keeps_both_and_not_reasked(tmp_path):
     llm = FakeLlm("junk")
     propose_all(_cfg(tmp_path), path, llm=llm)
     assert llm.calls == []
+
+
+def test_base_and_pun_only_ukrainian_short_names():
+    cfg, e = _cfg(), _e()
+    assert propose_base("Puddles", cfg, llm=FakeLlm("Рыжик")) is None            # Russian ы
+    assert propose_base("Puddles", cfg, llm=FakeLlm("Ѣлка")) is None
+    assert propose_base("Puddles", cfg, llm=FakeLlm(
+        "Це ім'я можна передати як Падлз українською")) is None                  # a sentence
+    assert propose_base("Puddles", cfg, llm=FakeLlm("Падлз-" + "а" * 40)) is None  # too long
+    assert propose_base("K.K.", cfg, llm=FakeLlm("К. К.")) == "К. К."
+    assert propose_pun(e, cfg, llm=FakeLlm("Рыжик — від x")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("Немає гри слів")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("Тут є дуже довгий каламбур — x")) == ("-", "")
+    assert propose_pun(e, cfg, llm=FakeLlm("Сер Базікус — x")) == ("Сер Базікус", "x")

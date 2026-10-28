@@ -97,7 +97,8 @@ def test_list_and_update_saves_file(srv):
 def test_rejects_bad_input(srv):
     server, path, _ = srv
     before = path.read_bytes()
-    for body in ({"chosen": "Bazikus"}, {"chosen": ""}, {"chosen": "  "}, {"chosen": "Ба\tзікус"},
+    for body in ({"chosen": "Bazikus"}, {"chosen": "Рыжик"}, {"chosen": "Ѣлка"},
+                 {"chosen": ""}, {"chosen": "  "}, {"chosen": "Ба\tзікус"},
                  {"chosen": "Ба\nзікус"}, {"chosen": 5}, {"reviewed": "так"},
                  {"forms": [["Блезерс", "Блезерса"]]},
                  {"forms": [["Інший", "Іншого", "Іншому", "Іншого"]]},

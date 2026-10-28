@@ -15,6 +15,22 @@ _RU_VOWELS = "аеёиоуыэюя"
 _UK_VOWELS = "аеєиіїоуюя"
 _PLAIN = {"ы": "и", "э": "е"}
 
+# the Ukrainian alphabet: А-Я/а-я without Ы Э Ъ (Ё lies outside the range), plus І Ї Є Ґ
+UK_LETTERS = "".join(c for c in map(chr, range(ord("А"), ord("я") + 1))
+                     if c not in "ЫыЭэЪъ") + "ІіЇїЄєҐґ"
+_WORD_CHARS = set(UK_LETTERS + "'-")             # one word of a name, a case form
+UK_NAME = re.compile(f"^[{UK_LETTERS}][{UK_LETTERS}'. -]*$")   # a whole name
+
+
+def uk_word(text: str) -> bool:
+    """Only Ukrainian letters, apostrophe and hyphen."""
+    return bool(text) and all(c in _WORD_CHARS for c in text)
+
+
+def uk_name(text: str) -> bool:
+    """A whole name: Ukrainian letters, apostrophe, hyphen, dot and space; starts with a letter."""
+    return bool(UK_NAME.match(text))
+
 
 def _case(src: str, out: str) -> str:
     if len(out) < 2:
@@ -236,7 +252,7 @@ def forms_error(word: str, forms: list):
     if not common_prefix(forms):
         return "the forms have no common beginning"
     for f in forms:
-        if any(not ("Ѐ" <= c <= "ӿ" or c in "'-") for c in f):
+        if not uk_word(f):
             return f"bad characters in form {f!r}"
     return None
 

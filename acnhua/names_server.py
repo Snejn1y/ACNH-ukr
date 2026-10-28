@@ -13,11 +13,10 @@ from urllib.parse import unquote, urlsplit
 
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .names import _fallback_groups, load_names, save_names
-from .names_markup import forms_error, ru_nominative, table_units
+from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
 from .names_propose import _do_forms
 
-_NAME = re.compile("^[Ѐ-ӿ][Ѐ-ӿ'ʼ\\-. ]*$")
 _SOURCES = ("base", "pun", "owner", "glossary")
 _FORMS_BY = ("model", "fallback")
 _OWN_REASONS = ("forms_fallback", "name_words")
@@ -45,7 +44,7 @@ def _name_error(name) -> str:
         return "Назва порожня."
     if re.search(r"[\t\r\n]", name):
         return "У назві не можна ставити табуляцію чи новий рядок."
-    if not _NAME.match(name.strip()):
+    if not uk_name(name.strip()):
         return "Назва має складатися лише з українських літер (можна ' - . і пробіл)."
     return ""
 

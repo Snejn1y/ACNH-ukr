@@ -8,6 +8,8 @@ from .config import load_config
 from .corpus import iter_corpus
 from .db import Selector, StateDB
 
+NAMES_FILE = "names.tsv"
+
 
 def _selector(cfg, args, allow_all=False) -> Selector:
     if getattr(args, "pilot", False):
@@ -61,6 +63,8 @@ def main(argv=None) -> int:
     w.add_argument("--all-done", action="store_true",
                    help="lines with status done (re-translate them with the current checks)")
     _add_selector(q)
+    nm = sub.add_parser("names", help="character-name glossary (names.tsv)")
+    nm.add_argument("action", choices=["init", "apply"])
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -103,6 +107,15 @@ def main(argv=None) -> int:
         finally:
             db.close()
         print(f"requeue: {n} {status} lines set back to pending")
+    elif args.cmd == "names":
+        from .names import apply_names, init_names, load_names
+        if args.action == "init":
+            added, seeded = init_names(cfg.paths.db, NAMES_FILE, cfg.paths.glossary)
+            print(f"names: {added} added, {seeded} taken from {cfg.paths.glossary.name} "
+                  f"-> {NAMES_FILE}")
+        else:
+            done, failed = apply_names(cfg.paths.db, load_names(NAMES_FILE))
+            print(f"names: {done} name strings written, {failed} failed")
     return 0
 
 

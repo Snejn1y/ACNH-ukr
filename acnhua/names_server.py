@@ -208,7 +208,8 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
             origin = self.headers.get("Origin")
             if origin is not None and origin not in {f"http://{h}" for h in ok}:
                 raise Reject("Запит відхилено: він надійшов з іншого сайту.", 403)
-            if post and (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()                     != "application/json":
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if post and ctype != "application/json":
                 raise Reject("Запит відхилено: потрібен JSON.", 415)
 
         def _tmp_cleanup(self):

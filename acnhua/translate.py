@@ -224,7 +224,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             flags.append(AUTO_PLACED)
         if names:
             flags += [f"name_missing:{n}" for n in
-                      missing_special_names(visible_text(entry.en), visible_text(uk), names)]
+                      missing_special_names(visible_text(entry.en), visible_text(uk), names,
+                                            term_keys)]
         return Result("done", uk, attempts, model, flags, term_keys)
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
     return Result("failed", None, attempts, model, flags, term_keys)

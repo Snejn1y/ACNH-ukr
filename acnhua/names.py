@@ -128,7 +128,8 @@ def _fallback_groups(ru: str, chosen: str) -> list:
 def _case_names(e: NameEntry) -> list:
     """Full names in nom, acc, dat, gen; just [chosen] when the forms do not fit."""
     spans = table_units(e.ru, e.chosen) if e.ru else []
-    if not spans or len(spans) != len(e.forms) or None in spans             or any(len(g) != 4 for g in e.forms):
+    if not spans or len(spans) != len(e.forms) or None in spans \
+            or any(len(g) != 4 for g in e.forms):
         return [e.chosen]
     out = []
     for k in range(4):
@@ -252,7 +253,18 @@ def prompt_names(en_visible: str, entries) -> dict:
     return out
 
 
-def missing_special_names(en_visible: str, uk_visible: str, entries) -> list:
+def _spans(term: str, text: str, flags=0) -> list:
+    return [m.span() for m in re.finditer(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text, flags)]
+
+
+def missing_special_names(en_visible: str, uk_visible: str, entries, terms=()) -> list:
+    """Special characters named in EN but in none of their forms in UK.
+
+    A name whose every EN occurrence lies inside a glossary term (`terms`, e.g. K.K. inside
+    "K.K. Slider") is the term's business, not checked here."""
+    inside = [s for t in terms for s in _spans(t, en_visible, re.I)]
     special = [e for e in entries if e.file == SPECIAL_FILE]
     return [e.en for e in _find(en_visible, special)
-            if not any(f in uk_visible for f in _case_names(e) + [e.chosen])]
+            if any(not any(a <= h0 and h1 <= b for a, b in inside)
+                   for h0, h1 in _spans(e.en, en_visible))
+            and not any(f in uk_visible for f in _case_names(e) + [e.chosen])]

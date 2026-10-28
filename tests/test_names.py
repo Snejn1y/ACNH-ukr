@@ -187,6 +187,16 @@ def test_missing_special_names():
     assert missing_special_names("Hi Cyrano", "Привіт", es) == []
 
 
+def test_missing_special_names_skips_names_inside_glossary_terms():
+    es = [_e("K.K.", "К. К.", "kk", SPC)]
+    terms = ["K.K. Slider"]
+    assert missing_special_names("K.K. Slider plays", "Грає Слайдер", es, terms) == []
+    assert missing_special_names("k.k. slider plays", "Грає Слайдер", es, terms) == []
+    assert missing_special_names("K.K. Slider plays", "Грає Слайдер", es) == ["K.K."]
+    # one occurrence outside the term is still checked
+    assert missing_special_names("K.K. is K.K. Slider", "Грає Слайдер", es, terms) == ["K.K."]
+
+
 def test_init_and_apply_table_inside_whitespace_word(tmp_path):
     ru = f"Варт{M}-мл."
     db = _db(tmp_path, [(VIL, "w1", "Wart Jr.", ru)])

@@ -469,6 +469,14 @@ def test_translate_entry_name_missing_flag(tmp_path):
     assert "Blathers = Блезерс" in llm.calls[0]["user"]
 
 
+def test_translate_entry_name_inside_glossary_term_not_missing(tmp_path):
+    e = _entry(en="K.K. Slider plays.", ru="Играет.")
+    r = translate_entry(e, _cfg(tmp_path), {"K.K. Slider": "К. К. Слайдер"}, [],
+                        llm=fake_llm_returning("Грає Слайдер."),
+                        names=[_name(en="K.K.", chosen="К. К.")])
+    assert r.status == "done" and not any(f.startswith("name_missing") for f in r.flags)
+
+
 def test_run_applies_names_first(tmp_path, monkeypatch, capsys):
     from acnhua.names import save_names
     monkeypatch.chdir(tmp_path)

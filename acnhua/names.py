@@ -4,16 +4,14 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .db import StateDB
+from .db import NAME_FILES, NAMES_ARCHIVE, StateDB
 from .glossary import load_glossary
 from .names_markup import (
     base_from, build_name_markup, fallback_forms, gender_from_ru, ru_case_forms,
     ru_follows_en, ru_nominative, ru_to_uk, table_units)
 
 NAMES_FILE = "names.tsv"
-NAME_FILES = ("Npc/STR_NNpcName", "Npc/STR_SNpcName")
 SPECIAL_FILE = "Npc/STR_SNpcName"
-NAMES_ARCHIVE = "String"
 
 _COLUMNS = ("key", "en", "ru", "base", "pun", "pun_reason", "chosen", "source", "forms",
             "forms_by", "gender", "reviewed", "attention")

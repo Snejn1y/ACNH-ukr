@@ -282,10 +282,15 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     """
     glossary = load_glossary(cfg.paths.glossary) if Path(cfg.paths.glossary).is_file() else {}
     rusisms = load_rusisms(cfg.paths.rusisms) if Path(cfg.paths.rusisms).is_file() else []
-    names = load_names(names_path) if names_path and Path(names_path).is_file() else []
-    if names:
-        written, failed = apply_names(cfg.paths.db, names)
-        print(f"[run] names: {written} name strings written, {failed} failed", flush=True)
+    names = []
+    try:
+        if names_path and Path(names_path).is_file():
+            names = load_names(names_path)
+            written, failed = apply_names(cfg.paths.db, names)
+            print(f"[run] names: {written} name strings written, {failed} failed", flush=True)
+    except Exception as e:   # name rows never reach the model; a bad file must not kill the run
+        names = []
+        print(f"[run] names skipped: {type(e).__name__}: {e}", flush=True)
     db = StateDB(cfg.paths.db)
     call = with_retry(llm, sleep)
     started = time.monotonic()

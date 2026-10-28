@@ -14,6 +14,12 @@ COLOR = str(Tag(0, 3, "0500", False))       # {0.3:0500}, plain placeholder
 GENDER = str(Tag(50, 6, "000002003004", False))  # {50.6:…}, variant tag
 
 
+@pytest.fixture(autouse=True)
+def _hermetic_cwd(tmp_path, monkeypatch):
+    """run() resolves names.tsv from the cwd: never read the live repo-root file."""
+    monkeypatch.chdir(tmp_path)
+
+
 class FakeLlm:
     """Same signature as llm.chat; returns scripted answers in order (last one repeats)."""
 
@@ -480,3 +486,44 @@ def test_run_applies_names_first(tmp_path, monkeypatch, capsys):
     db.close()
     assert row == ("done", "glossary", "Блезерс")
     assert "[run] names: 1 name strings written, 0 failed" in capsys.readouterr().out
+
+
+def _seed_names_and_dialogue(cfg):
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("String", "Npc/STR_SNpcName", "x", "Blathers", "Блезерс"),
+                       Entry("String", "Npc/STR_Dialog", "d", "Hello", "Привет")])
+    db.close()
+
+
+def _name_row(cfg):
+    db = StateDB(cfg.paths.db)
+    row = db._con.execute("select status from lines where label='x'").fetchone()
+    db.close()
+    return row[0]
+
+
+def test_run_survives_broken_names(tmp_path, monkeypatch, capsys):
+    import acnhua.translate as tr
+    cfg = _cfg(tmp_path)
+    _seed_names_and_dialogue(cfg)
+    (tmp_path / "names.tsv").write_text("key\n", encoding="utf-8")
+
+    def boom(path):
+        raise ValueError("bad file")
+    monkeypatch.setattr(tr, "load_names", boom)
+    llm = fake_llm_returning("Привіт!")
+    run(cfg, Selector(["String"], []), None, llm=llm, charset=None)
+    assert len(llm.calls) == 1 and "Hello" in llm.calls[0]["user"]
+    assert "[run] names skipped: ValueError: bad file" in capsys.readouterr().out
+    db = StateDB(cfg.paths.db)
+    assert db.runs(5)
+    db.close()
+
+
+def test_run_never_sends_name_rows(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed_names_and_dialogue(cfg)
+    llm = fake_llm_returning("Привіт!")
+    run(cfg, Selector(["String"], []), None, llm=llm, charset=None, names_path=None)
+    assert len(llm.calls) == 1 and "Hello" in llm.calls[0]["user"]
+    assert _name_row(cfg) == "pending"

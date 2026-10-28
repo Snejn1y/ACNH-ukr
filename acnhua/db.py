@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+# name strings are written from names.tsv and never go to the model
+NAMES_ARCHIVE = "String"
+NAME_FILES = ("Npc/STR_NNpcName", "Npc/STR_SNpcName")
 STATUSES = ("pending", "done", "failed", "skipped")
 
 _SCHEMA = """
@@ -91,8 +94,11 @@ class StateDB:
         return con.total_changes - before
 
     def next_pending(self, selector: Selector, limit: int, priority=None) -> list:
-        """Pending rows by id; archives listed in `priority` come first, in that order."""
+        """Pending rows by id (name strings never); archives in `priority` come first, in that order."""
         where, params = selector.sql()
+        q = ",".join("?" * len(NAME_FILES))
+        where += f" AND NOT (archive=? AND file IN ({q}))"
+        params = params + [NAMES_ARCHIVE, *NAME_FILES]
         order, oparams = "id", []
         if priority:
             whens = " ".join("WHEN ? THEN ?" for _ in priority)

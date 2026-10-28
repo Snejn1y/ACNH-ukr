@@ -142,3 +142,15 @@ def test_missing_special_names():
     assert missing_special_names("Hi Blathers", "Привіт, Блезерсу", es) == []
     assert missing_special_names("Hi Blathers", "Привіт", es) == ["Blathers"]
     assert missing_special_names("Hi Cyrano", "Привіт", es) == []
+
+
+def test_init_and_apply_table_inside_whitespace_word(tmp_path):
+    ru = f"Варт{M}-мл."
+    db = _db(tmp_path, [(VIL, "w1", "Wart Jr.", ru)])
+    names = tmp_path / "names.tsv"
+    init_names(db, names, _gl(tmp_path))
+    e = load_names(names)[0]
+    assert e.chosen == "Варт-мл." and e.forms == [["Варт", "Варта", "Варту", "Варта"]]
+    assert apply_names(db, [e]) == (1, 0)
+    st, uk, *_ = _row(db, "w1")
+    assert st == "done" and uk == ru and override_valid(ru, uk)

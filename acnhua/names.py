@@ -7,9 +7,8 @@ from pathlib import Path
 from .db import StateDB
 from .glossary import load_glossary
 from .names_markup import (
-    _is_table, base_from, build_name_markup, fallback_forms, gender_from_ru, ru_case_forms,
-    ru_follows_en, ru_nominative, ru_to_uk)
-from .tags import decode_variants, split_markup
+    base_from, build_name_markup, fallback_forms, gender_from_ru, ru_case_forms,
+    ru_follows_en, ru_nominative, ru_to_uk, table_units)
 
 NAME_FILES = ("Npc/STR_NNpcName", "Npc/STR_SNpcName")
 SPECIAL_FILE = "Npc/STR_SNpcName"
@@ -86,41 +85,26 @@ def save_names(path, entries) -> None:
 
 # --- case tables aligned to the words of a name ---
 
-def _word_positions(ru_markup: str, chosen: str) -> list:
-    """Per RU case table, the index of the chosen word it lands on (counted from the end)."""
-    seen, idx = "", []
-    for part in split_markup(ru_markup):
-        if isinstance(part, str):
-            seen += part
-        elif _is_table(part):
-            idx.append(len(seen.split()) - 1)
-            seen += decode_variants(part)[1][0]
-    n_ru, n = len(ru_nominative(ru_markup).split()), len(chosen.split(" "))
-    return [n - (n_ru - i) if i >= 0 and n - (n_ru - i) >= 0 else None for i in idx]
-
-
 def _fallback_groups(ru: str, chosen: str) -> list:
-    words = chosen.split(" ")
     gender = gender_from_ru(ru)
     out = []
-    for pos, ru_forms in zip(_word_positions(ru, chosen), ru_case_forms(ru)):
-        out.append(fallback_forms(words[pos], gender, [ru_to_uk(f) for f in ru_forms])
-                   if pos is not None else [])
+    for span, ru_forms in zip(table_units(ru, chosen), ru_case_forms(ru)):
+        out.append(fallback_forms(chosen[span[0]:span[1]], gender,
+                                  [ru_to_uk(f) for f in ru_forms]) if span else [])
     return out
 
 
 def _case_names(e: NameEntry) -> list:
     """Full names in nom, acc, dat, gen; just [chosen] when the forms do not fit."""
-    pos = _word_positions(e.ru, e.chosen) if e.ru else []
-    if not pos or len(pos) != len(e.forms) or None in pos or any(len(g) != 4 for g in e.forms):
+    spans = table_units(e.ru, e.chosen) if e.ru else []
+    if not spans or len(spans) != len(e.forms) or None in spans             or any(len(g) != 4 for g in e.forms):
         return [e.chosen]
-    words = e.chosen.split(" ")
     out = []
     for k in range(4):
-        w = list(words)
-        for p, g in zip(pos, e.forms):
-            w[p] = g[k]
-        out.append(" ".join(w))
+        name = e.chosen
+        for (a, b), g in sorted(zip(spans, e.forms), reverse=True):
+            name = name[:a] + g[k] + name[b:]
+        out.append(name)
     return out
 
 

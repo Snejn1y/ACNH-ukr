@@ -85,3 +85,11 @@ def test_base_from_h_alignment_with_digraphs():
     assert base_from("Khan Hal", "Хан Хал") == "Хан Гал"
     assert base_from("Hal Khan", "Хал Хан") == "Гал Хан"
     assert base_from("Bach", "Бах") == "Бах"
+
+
+def test_build_name_markup_table_inside_whitespace_word():
+    from acnhua.build_mod import override_valid
+    ru = f"Варт{M}-мл."
+    uk = build_name_markup(ru, "Варт-мл.", [["Варт", "Варта", "Варту", "Варта"]])
+    assert uk == f"Варт{M}-мл." and override_valid(ru, uk)
+    assert ru_case_forms(ru) == [["Варт", "Варта", "Варту", "Варта"]]

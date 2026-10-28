@@ -134,17 +134,43 @@ def ru_nominative(ru_markup: str) -> str:
     return "".join(out)
 
 
+_RUN = re.compile(r"(?:[^\W\d_]|')+")   # a letter run: letters and apostrophes
+_END_RUN = re.compile(r"(?:[^\W\d_]|')+$")
+
+
 def ru_case_forms(ru_markup: str) -> list:
-    """Per case table, the 4 full RU word forms (stem + variant)."""
+    """Per case table, the 4 full RU forms of the letter run before it (stem + variant)."""
     out, prev = [], ""
     for part in split_markup(ru_markup):
         if isinstance(part, str):
             prev = part
             continue
         if _is_table(part):
-            stem = word_stem(prev)
-            out.append([stem + v for v in decode_variants(part)[1]])
+            m = _END_RUN.search(prev)
+            out.append([(m.group(0) if m else "") + v for v in decode_variants(part)[1]])
         prev = ""
+    return out
+
+
+def table_units(ru_markup: str, name: str) -> list:
+    """Per RU case table, the (start, end) span in `name` of the letter run it declines.
+
+    Runs are counted from the end of the RU nominative and of `name`; None when `name` has no
+    such run (or RU's table does not follow a letter run)."""
+    seen, idx = "", []
+    for part in split_markup(ru_markup):
+        if isinstance(part, str):
+            seen += part
+        elif _is_table(part):
+            m = _END_RUN.search(seen)
+            idx.append(len(_RUN.findall(seen)) - 1 if m else None)
+            seen += decode_variants(part)[1][0]
+    n_ru = len(_RUN.findall(ru_nominative(ru_markup)))
+    runs = [m.span() for m in _RUN.finditer(name)]
+    out = []
+    for i in idx:
+        pos = len(runs) - (n_ru - i) if i is not None else -1
+        out.append(runs[pos] if 0 <= pos < len(runs) else None)
     return out
 
 
@@ -215,28 +241,22 @@ def forms_error(word: str, forms: list):
 
 
 def build_name_markup(ru_markup: str, chosen: str, forms: list) -> str:
-    """UK markup of `chosen`: RU's case tables go on the same words, counted from the end."""
-    seen, tables = "", []   # tables: (word index, RU head)
-    for part in split_markup(ru_markup):
-        if isinstance(part, str):
-            seen += part
-        elif _is_table(part):
-            head, variants = decode_variants(part)
-            tables.append((len(seen.split()) - 1, head))
-            seen += variants[0]
+    """UK markup of `chosen`: RU's case tables go on the same letter runs, counted from the end."""
+    tables = [p for p in split_markup(ru_markup) if _is_table(p)]
     if len(tables) != len(forms):
         raise ValueError(f"RU has {len(tables)} case tables, got {len(forms)} form groups")
-    n_ru = len(ru_nominative(ru_markup).split())
-    words = chosen.split(" ")
-    out = list(words)
-    for (idx, head), group in zip(tables, forms):
-        pos = len(words) - (n_ru - idx)
-        if idx < 0 or pos < 0:
+    out = chosen
+    spans = table_units(ru_markup, chosen)
+    for (table, group, span) in sorted(zip(tables, forms, spans), key=lambda t: t[2] or (0, 0),
+                                       reverse=True):
+        if span is None:
             raise ValueError("fewer words than case tables")
-        why = forms_error(words[pos], group)
+        word = chosen[span[0]:span[1]]
+        why = forms_error(word, group)
         if why:
-            raise ValueError(f"{words[pos]}: {why}")
+            raise ValueError(f"{word}: {why}")
         stem = common_prefix(group)
-        out[pos] = stem + str(encode_variants(GRAMMAR_GROUP, CASE_TABLE, head,
-                                              [f[len(stem):] for f in group]))
-    return " ".join(out)
+        tag = str(encode_variants(GRAMMAR_GROUP, CASE_TABLE, decode_variants(table)[0],
+                                  [f[len(stem):] for f in group]))
+        out = out[:span[0]] + stem + tag + out[span[1]:]
+    return out

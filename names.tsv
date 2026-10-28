@@ -40,7 +40,6 @@ Npc/STR_NNpcName|brd20	Tulin	Тюлин{50.22:0000020030040200430402003004}	Тю
 Npc/STR_NNpcName|bul00	Angus	Ангус{50.22:0000020030040200430402003004}	Ангус			Ангус	base	Ангус|Ангуса|Ангусу|Ангуса	fallback	m	0	
 Npc/STR_NNpcName|bul01	Rodeo	Родео	Родео			Родео	base		fallback		0	
 Npc/STR_NNpcName|bul03	Stu	Стью	Стью			Стью	base		fallback		0	
-Npc/STR_NNpcName|bul05	T-Bone	Ти-Боун{50.22:0000020030040200430402003004}	Ті-Боун			Ті-Боун	base	Ті-Боун|Ті-Боуна|Ті-Боуну|Ті-Боуна	fallback	m	0	
 Npc/STR_NNpcName|bul07	Coach	Коуч{50.22:0000020030040200430402003004}	Коуч			Коуч	base	Коуч|Коуча|Коучу|Коуча	fallback	m	0	
 Npc/STR_NNpcName|bul08	Vic	Вик{50.22:0000020030040200430402003004}	Вік			Вік	base	Вік|Віка|Віку|Віка	fallback	m	0	
 Npc/STR_NNpcName|cat00	Bob	Боб{50.22:0000020030040200430402003004}	Боб			Боб	base	Боб|Боба|Бобу|Боба	fallback	m	0	
@@ -153,7 +152,6 @@ Npc/STR_NNpcName|duk16	Molly	Молли	Моллі			Моллі	base		fallback		
 Npc/STR_NNpcName|duk17	Quillson	Квилсон{50.22:0000020030040200430402003004}	Квілсон			Квілсон	base	Квілсон|Квілсона|Квілсону|Квілсона	fallback	m	0	
 Npc/STR_NNpcName|elp00	Opal	Опал	Опал			Опал	base		fallback		0	
 Npc/STR_NNpcName|elp01	Dizzy	Диззи	Діззі			Діззі	base		fallback		0	
-Npc/STR_NNpcName|elp02	Big Top	Биг-Топ{50.22:0000020030040200430402003004}	Біг-Топ			Біг-Топ	base	Біг-Топ|Біг-Топа|Біг-Топу|Біг-Топа	fallback	m	0	
 Npc/STR_NNpcName|elp03	Eloise	Элоиз{50.22:02003004020043040200350402004b04}	Елоїза			Елоїза	base	Елоїза|Елоїзу|Елоїзі|Елоїзи	fallback	f	0	
 Npc/STR_NNpcName|elp04	Margie	Марджи	Марджи			Марджи	base		fallback		0	
 Npc/STR_NNpcName|elp05	Paolo	Паоло	Паоло			Паоло	base		fallback		0	
@@ -168,7 +166,6 @@ Npc/STR_NNpcName|flg01	Ribbot	Риббот{50.22:0000020030040200430402003004}	�
 Npc/STR_NNpcName|flg02	Frobert	Фроберт{50.22:0000020030040200430402003004}	Фроберт			Фроберт	base	Фроберт|Фроберта|Фроберту|Фроберта	fallback	m	0	
 Npc/STR_NNpcName|flg03	Camofrog	Камофрог{50.22:0000020030040200430402003004}	Камофрог			Камофрог	base	Камофрог|Камофрога|Камофрогу|Камофрога	fallback	m	0	
 Npc/STR_NNpcName|flg04	Drift	Дрифт{50.22:0000020030040200430402003004}	Дріфт			Дріфт	base	Дріфт|Дріфта|Дріфту|Дріфта	fallback	m	0	
-Npc/STR_NNpcName|flg05	Wart Jr.	Варт{50.22:0000020030040200430402003004}-мл.	Варт-мл.			Варт-мл.	base	Варт-мл.|Варта|Варту|Варта	fallback	m	0	
 Npc/STR_NNpcName|flg06	Puddles	Ренат{50.22:02003004020043040200350402004b04}					base		fallback	f	0	ru_renamed: Рената
 Npc/STR_NNpcName|flg07	Jeremiah	Джереми{50.22:02004f0402004e040200350402003804}	Джеремія			Джеремія	base	Джеремія|Джеремію|Джереміі|Джереміі	fallback	f	0	
 Npc/STR_NNpcName|flg09	Tad	Тэд{50.22:0000020030040200430402003004}	Тед			Тед	base	Тед|Теда|Теду|Теда	fallback	m	0	
@@ -419,7 +416,6 @@ Npc/STR_NNpcName|wol12	Audie	Оди	Оді			Оді	base		fallback		0
 Npc/STR_SNpcName|alp	Cyrus	Сайрус{50.22:0000020030040200430402003004}	Сайрус			Сайрус	base	Сайрус|Сайруса|Сайрусу|Сайруса	fallback	m	0	
 Npc/STR_SNpcName|alw	Reese	Риз	Різ			Різ	base		fallback		0	
 Npc/STR_SNpcName|bev	Chip	Чип{50.22:0000020030040200430402003004}	Чип			Чип	base	Чип|Чипа|Чипу|Чипа	fallback	m	0	
-Npc/STR_SNpcName|bey	C.J.	Си-Дже{50.22:0200390402004f0402004e0402004f04}	Сі-Джей			Сі-Джей	base	Сі-Джей|Сі-Джея|Сі-Джею|Сі-Джея	fallback		0	
 Npc/STR_SNpcName|boa	Joan	Джоан	Джоан			Джоан	base		fallback		0	
 Npc/STR_SNpcName|boc	Daisy Mae	Дейзи-Мей	Дейзі-Мей			Дейзі-Мей	base		fallback		0	
 Npc/STR_SNpcName|bpt	Katrina	Катрин{50.22:02003004020043040200350402004b04}	Катріна			Катріна	base	Катріна|Катріну|Катріні|Катріни	fallback	f	0	
@@ -490,3 +486,7 @@ Npc/STR_SNpcName|tuk	Franklin	Франклин{50.22:000002003004020043040200300
 Npc/STR_SNpcName|upa	Shrunk	Шранк{50.22:0000020030040200430402003004}	Шранк			Шранк	base	Шранк|Шранка|Шранку|Шранка	fallback	m	0	
 Npc/STR_SNpcName|wrl	Wendell	Уэнделл{50.22:0000020030040200430402003004}	Венделл			Венделл	base	Венделл|Венделла|Венделлу|Венделла	fallback	m	0	
 Npc/STR_SNpcName|xct	Rover	Ровер{50.22:0000020030040200430402003004}	Ровер			Ровер	base	Ровер|Ровера|Роверу|Ровера	fallback	m	0	
+Npc/STR_NNpcName|flg05	Wart Jr.	Варт{50.22:0000020030040200430402003004}-мл.	Варт-мл.			Варт-мл.	base	Варт|Варта|Варту|Варта	fallback	m	0	
+Npc/STR_NNpcName|bul05	T-Bone	Ти-Боун{50.22:0000020030040200430402003004}	Ті-Боун			Ті-Боун	base	Боун|Боуна|Боуну|Боуна	fallback	m	0	
+Npc/STR_NNpcName|elp02	Big Top	Биг-Топ{50.22:0000020030040200430402003004}	Біг-Топ			Біг-Топ	base	Топ|Топа|Топу|Топа	fallback	m	0	
+Npc/STR_SNpcName|bey	C.J.	Си-Дже{50.22:0200390402004f0402004e0402004f04}	Сі-Джей			Сі-Джей	base	Джей|Джея|Джею|Джея	fallback		0	

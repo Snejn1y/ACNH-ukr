@@ -128,6 +128,29 @@ def _flags(raw):
         return []
 
 
+def _glossary_card() -> str:
+    """Progress of names.tsv (read from the current directory); empty when there is none."""
+    from .names import NAMES_FILE, load_names
+    if not Path(NAMES_FILE).exists():
+        return ""
+    try:
+        names = load_names(NAMES_FILE)
+    except Exception:
+        return ('<div class="card" style="margin-top:16px"><b>Глосарій імен</b> '
+                '<span class="muted">не вдалося прочитати names.tsv</span></div>')
+    stats = (
+        (f"{_num(sum(e.reviewed for e in names))} з {_num(len(names))}", "переглянуто"),
+        (_num(sum(e.pun == "" or not e.base for e in names)), "чекають пропозицій від lapa"),
+        (_num(sum(e.pun not in ("", "-") for e in names)), "з жартівливим варіантом"),
+        (_num(sum(bool(e.attention) for e in names)), "потребують уваги"))
+    out = ['<div class="card" style="margin-top:16px"><b>Глосарій імен</b> '
+           '<span class="muted">переглядати: глосарій.cmd</span><div class="stats">']
+    for value, label in stats:
+        out.append(f'<div class="stat"><b>{escape(value)}</b><span>{escape(label)}</span></div>')
+    out.append("</div></div>")
+    return "".join(out)
+
+
 def render(db_path) -> str:
     con = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True)
     try:
@@ -182,6 +205,7 @@ def _render(con) -> str:
                          ("лишилось", _eta(eta))):
         out.append(f'<div class="stat"><b>{escape(value)}</b><span>{escape(label)}</span></div>')
     out.append("</div></div>")
+    out.append(_glossary_card())
 
     out.append('<h2>Архіви</h2><div class="card wrap"><table><tr><th>Архів</th><th>Що це</th>'
                '<th class="n">Готово</th><th class="n">У черзі</th><th class="n">Не вдалося</th>'

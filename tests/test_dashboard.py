@@ -43,3 +43,40 @@ def test_write_dashboard_atomic(tmp_path):
     assert out == p.parent / "dashboard.html"
     assert out.read_text(encoding="utf-8").startswith("<!doctype html>")
     assert not list(p.parent.glob("*.tmp"))
+
+
+def _names(tmp_path):
+    from acnhua.names import NameEntry, save_names
+    def e(k, **kw):
+        d = dict(key=f"Npc/STR_SNpcName|{k}", en=k, ru=k, base="Б", pun="-", pun_reason="",
+                 chosen="Б", source="base", forms=[], forms_by="fallback", gender="",
+                 reviewed=False, attention="")
+        d.update(kw)
+        return NameEntry(**d)
+    save_names(tmp_path / "names.tsv", [
+        e("a", reviewed=True), e("b", pun=""), e("c", pun="Жарт"),
+        e("d", attention="forms_fallback: x"), e("e", base="")])
+
+
+def test_glossary_card(tmp_path, monkeypatch):
+    _names(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    html = render(_db(tmp_path))
+    assert "Глосарій" in html and "1 з 5" in html
+    for label in ("чекають пропозицій від lapa", "з жартівливим варіантом", "потребують уваги"):
+        assert label in html
+    import re
+    assert re.search(r"<b>2</b><span>чекають", html)       # b (no pun asked) and e (no base)
+    assert re.search(r"<b>1</b><span>з жартівливим", html)
+    assert re.search(r"<b>1</b><span>потребують", html)
+
+
+def test_no_glossary_card_without_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert "Глосарій" not in render(_db(tmp_path))
+
+
+def test_glossary_card_survives_bad_file(tmp_path, monkeypatch):
+    (tmp_path / "names.tsv").write_bytes(b"\xff\xfe\x00bad")
+    monkeypatch.chdir(tmp_path)
+    assert "не вдалося прочитати names.tsv" in render(_db(tmp_path))

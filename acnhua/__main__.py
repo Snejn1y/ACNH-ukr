@@ -1,5 +1,6 @@
 """CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard> (run from the repo root)."""
 import argparse
+import os
 import sys
 
 from .build_mod import build
@@ -42,6 +43,24 @@ def _add_selector(p, required=True):
     g.add_argument("--prefix")
 
 
+def _serve_names(cfg, names_path, port, no_browser) -> None:
+    from .names_server import make_server
+    if not os.path.exists(names_path):
+        raise SystemExit(f"{names_path} not found: run `python -E -m acnhua names init` first")
+    server = make_server(names_path, cfg, port=port)
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"names: review page at {url} (Ctrl+C stops it)", flush=True)
+    if not no_browser:
+        import webbrowser
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("names: stopped")
+    finally:
+        server.server_close()
+
+
 def main(argv=None) -> int:
     safe_console()
     ap = argparse.ArgumentParser(prog="acnhua", description="ACNH EN->UK translation pipeline")
@@ -62,9 +81,11 @@ def main(argv=None) -> int:
                    help="lines with status done (re-translate them with the current checks)")
     _add_selector(q)
     nm = sub.add_parser("names", help="character-name glossary (names.tsv)")
-    nm.add_argument("action", choices=["init", "apply", "propose"])
+    nm.add_argument("action", choices=["init", "apply", "propose", "serve"])
     nm.add_argument("--max-minutes", type=float, default=None,
                     help="propose: stop after this many minutes")
+    nm.add_argument("--port", type=int, default=8765, help="serve: port on 127.0.0.1")
+    nm.add_argument("--no-browser", action="store_true", help="serve: do not open the page")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -118,6 +139,8 @@ def main(argv=None) -> int:
             res = propose_all(cfg, NAMES_FILE, max_minutes=args.max_minutes)
             print(f"names: {res['puns']} puns proposed, {res['forms']} case-form sets checked, "
                   f"{res['left']} entries left")
+        elif args.action == "serve":
+            _serve_names(cfg, NAMES_FILE, args.port, args.no_browser)
         else:
             done, failed = apply_names(cfg.paths.db, load_names(NAMES_FILE))
             print(f"names: {done} name strings written, {failed} failed")

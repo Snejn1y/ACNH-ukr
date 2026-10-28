@@ -5,7 +5,7 @@ from acnhua.llm import LlmUnavailable
 from acnhua.names import NameEntry, load_names, save_names
 from acnhua.names_markup import fallback_forms
 from acnhua.names_propose import (
-    BASE_SYSTEM, FORMS_SYSTEM, PUN_SYSTEM, drop_echo_puns, propose_all, propose_base, propose_forms, propose_pun)
+    BASE_SYSTEM, FORMS_SYSTEM, PUN_SYSTEM, drop_echo_puns, one_line_chat, propose_all, propose_base, propose_forms, propose_pun)
 from acnhua.tags import encode_variants
 
 M = str(encode_variants(50, 22, "", ["", "а", "у", "а"]))
@@ -245,3 +245,13 @@ def test_drop_echo_puns_clears_only_echoes(tmp_path):
     got = {e.key[-1]: (e.pun, e.pun_reason) for e in load_names(path)}
     assert got == {"a": ("-", ""), "b": ("Базікус", "x"), "c": ("-", "")}
     assert drop_echo_puns(path) == 0
+
+
+def test_name_calls_stop_at_the_first_line(monkeypatch):
+    import acnhua.names_propose as np_mod
+    seen = {}
+    monkeypatch.setattr(np_mod, "chat", lambda *a, **kw: seen.update(kw) or "x")
+    assert one_line_chat("u", "m", "s", "q", 0.3, 5) == "x"
+    assert seen == {"stop": ["\n"]}
+    for f in (np_mod.propose_base, np_mod.propose_pun, np_mod.propose_forms, np_mod.propose_all):
+        assert f.__defaults__[0] is one_line_chat or one_line_chat in f.__defaults__

@@ -57,6 +57,12 @@ _DASH = re.compile(r"\s+[—–-]\s+|\s*—\s*")
 _GENDER = {"m": "чоловічий", "f": "жіночий"}
 
 
+def one_line_chat(url, model, system, user, temperature, timeout) -> str:
+    """chat() that stops at the end of the first line: only that line is used, and a model
+    that goes on with more lines would spend minutes per name."""
+    return chat(url, model, system, user, temperature, timeout, stop=["\n"])
+
+
 def _ask(llm, cfg, system, user) -> str:
     o = cfg.ollama
     return llm(o.url, o.primary, system, user, TEMPERATURE, o.timeout)
@@ -89,14 +95,14 @@ def _no_pun(text: str) -> bool:
     return not words or words[0].strip(" .!,;:«»\"'").upper() == NO_PUN
 
 
-def propose_base(en: str, cfg, llm=chat):
+def propose_base(en: str, cfg, llm=one_line_chat):
     """Ukrainian transliteration of an English name; None unless the answer is a short name in
     Ukrainian letters."""
     name = _trim(_apos(_first_line(_ask(llm, cfg, BASE_SYSTEM, f"Англійське ім'я: {en}"))))
     return name if _name_ok(name) else None
 
 
-def propose_pun(entry, cfg, llm=chat) -> tuple:
+def propose_pun(entry, cfg, llm=one_line_chat) -> tuple:
     """("-", "") when the model finds no pun, else (name, reason)."""
     base = entry.base or entry.chosen
     answer = _apos(_first_line(_ask(llm, cfg, PUN_SYSTEM,
@@ -128,7 +134,7 @@ def drop_echo_puns(names_path) -> int:
     return n
 
 
-def propose_forms(word: str, gender: str, ru_forms: list, cfg, llm=chat) -> tuple:
+def propose_forms(word: str, gender: str, ru_forms: list, cfg, llm=one_line_chat) -> tuple:
     """(forms, attention): the model's forms when they pass forms_error, else the fallback."""
     answer = _first_line(_ask(llm, cfg, FORMS_SYSTEM,
                               f"Слово: {word}, рід: {_GENDER.get(gender, 'невідомий')}"))
@@ -222,7 +228,7 @@ def _current(path, key):
     return next((d for d in load_names(path) if d.key == key), None)
 
 
-def propose_all(cfg, names_path, llm=chat, max_minutes=None, sleep=time.sleep) -> dict:
+def propose_all(cfg, names_path, llm=one_line_chat, max_minutes=None, sleep=time.sleep) -> dict:
     """Ask the model for what each entry still lacks; saves after every answer.
 
     Every save re-reads names.tsv and writes back only the entry just processed, so a review

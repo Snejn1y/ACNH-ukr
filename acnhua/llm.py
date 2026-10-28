@@ -59,15 +59,18 @@ def _http_detail(e: urllib.error.HTTPError) -> str:
     return f": {body[:200]}" if body else ""
 
 
-def chat(url: str, model: str, system: str, user: str, temperature: float, timeout: float) -> str:
+def chat(url: str, model: str, system: str, user: str, temperature: float, timeout: float,
+         stop: list | None = None) -> str:
     base = api_base(url)
+    options = {"num_ctx": NUM_CTX, "num_predict": num_predict(user), "temperature": temperature}
+    if stop:
+        options["stop"] = stop
     body = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "stream": False,
         "think": False,
-        "options": {"num_ctx": NUM_CTX, "num_predict": num_predict(user),
-                    "temperature": temperature},
+        "options": options,
     }).encode("utf-8")
     req = urllib.request.Request(f"{base}/api/chat", data=body,
                                  headers={"Content-Type": "application/json"})

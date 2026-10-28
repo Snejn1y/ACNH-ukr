@@ -13,11 +13,11 @@ from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
-from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
+from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable
 from .names import NamesFileError, _fallback_groups, load_names, save_names
 from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
-from .names_propose import _do_forms
+from .names_propose import _do_forms, one_line_chat
 
 _SOURCES = ("base", "pun", "owner", "glossary")
 _FORMS_BY = ("model", "fallback")
@@ -177,7 +177,7 @@ def regenerate(e, body, cfg, llm):
     return out
 
 
-def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
+def make_server(names_path, cfg, llm=one_line_chat, port=0) -> ThreadingHTTPServer:
     lock = threading.Lock()
     save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
                    "(Excel). Закрий його і спробуй ще раз.")

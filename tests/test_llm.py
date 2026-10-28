@@ -63,6 +63,12 @@ def test_chat_native_request_and_answer(monkeypatch):
     assert seen["timeout"] == 7
 
 
+def test_chat_stop_sequences(monkeypatch):
+    seen = _fake_urlopen(monkeypatch, _ok("Ім'я"))
+    chat("http://h:11434", "m", "S", "U", 0.3, 5, stop=["\n"])
+    assert seen["body"]["options"]["stop"] == ["\n"]
+
+
 def _http_error(code, body=b'{"error":"x"}'):
     return urllib.error.HTTPError("http://h/api/chat", code, "err", {}, io.BytesIO(body))
 

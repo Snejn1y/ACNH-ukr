@@ -18,6 +18,12 @@ CREATE TABLE IF NOT EXISTS lines(
   UNIQUE(archive, file, label)
 );
 CREATE INDEX IF NOT EXISTS idx_lines_status ON lines(status, archive);
+CREATE TABLE IF NOT EXISTS runs(
+  id INTEGER PRIMARY KEY,
+  scope TEXT NOT NULL,
+  started TEXT NOT NULL, heartbeat TEXT NOT NULL, ended TEXT,
+  reason TEXT, processed INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -84,11 +90,20 @@ class StateDB:
         con.commit()
         return con.total_changes - before
 
-    def next_pending(self, selector: Selector, limit: int) -> list:
+    def next_pending(self, selector: Selector, limit: int, priority=None) -> list:
+        """Pending rows by id; archives listed in `priority` come first, in that order."""
         where, params = selector.sql()
+        order, oparams = "id", []
+        if priority:
+            whens = " ".join("WHEN ? THEN ?" for _ in priority)
+            order = f"CASE archive {whens} ELSE ? END, id"
+            for i, a in enumerate(priority):
+                oparams += [a, i]
+            oparams.append(len(priority))
         cur = self._con.execute(
             f"SELECT id,archive,file,label,en,ru,status,attempts FROM lines "
-            f"WHERE status='pending' AND {where} ORDER BY id LIMIT ?", params + [limit])
+            f"WHERE status='pending' AND {where} ORDER BY {order} LIMIT ?",
+            params + oparams + [limit])
         return [Row(*r) for r in cur.fetchall()]
 
     def save_result(self, id, status, uk, attempts, model, flags, terms):
@@ -122,6 +137,34 @@ class StateDB:
                 f"SELECT status, COUNT(*) FROM lines WHERE {where} GROUP BY status", params):
             out[st] = n
         return out
+
+    def start_run(self, scope: str) -> int:
+        with self._con:
+            now = _now()
+            cur = self._con.execute("INSERT INTO runs(scope,started,heartbeat) VALUES(?,?,?)",
+                                    (scope, now, now))
+        return cur.lastrowid
+
+    def heartbeat_run(self, id, processed: int):
+        """A run whose heartbeat stops without `ended` was cut off (power loss, closed window)."""
+        with self._con:
+            self._con.execute("UPDATE runs SET heartbeat=?, processed=? WHERE id=?",
+                              (_now(), processed, id))
+
+    def end_run(self, id, reason: str, processed: int):
+        with self._con:
+            now = _now()
+            self._con.execute(
+                "UPDATE runs SET heartbeat=?, ended=?, reason=?, processed=? WHERE id=?",
+                (now, now, reason, processed, id))
+
+    def runs(self, limit: int) -> list:
+        """Newest first, as dicts."""
+        cur = self._con.execute(
+            "SELECT id,scope,started,heartbeat,ended,reason,processed FROM runs "
+            "ORDER BY id DESC LIMIT ?", (limit,))
+        cols = [d[0] for d in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
 
     def done_lines(self, archive: str) -> dict:
         cur = self._con.execute(

@@ -420,3 +420,27 @@ def test_typographic_quotes_normalized(tmp_path):
                         llm=fake_llm_returning("Скажи „привіт“, [[0]]! Це ‘м’ята’."))
     assert r.status == "done"
     assert r.uk == f"Скажи «привіт», {NAME}! Це 'м'ята'."
+
+
+def test_run_logs_run_and_writes_dashboard(tmp_path):
+    cfg = _cfg(tmp_path)
+    _seed(cfg)
+    run(cfg, Selector(["A"], []), None, llm=fake_llm_returning("Привіт!"), charset=None)
+    db = StateDB(cfg.paths.db)
+    r = db.runs(5)[0]
+    db.close()
+    assert r["ended"] and r["reason"] == "no pending lines left" and r["processed"] == 3
+    assert (cfg.paths.db.parent / "dashboard.html").is_file()
+
+
+def test_run_priority_order(tmp_path):
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", "a", "Apple", "Яблоко"), Entry("B", "f", "b", "Pear", "Груша")])
+    db.close()
+    seen = []
+    def llm(url, model, system, user, temperature, timeout):
+        seen.append(user)
+        return "Привіт!"
+    run(cfg, Selector(["A", "B"], []), None, llm=llm, charset=None, priority=["B"])
+    assert len(seen) == 2 and "Pear" in seen[0] and "Apple" in seen[1]

@@ -1,6 +1,6 @@
 """Project configuration loaded from config.toml."""
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -34,6 +34,7 @@ class Config:
     paths: Paths
     ollama: Ollama
     pilot: Pilot
+    bulk_order: list = field(default_factory=list)   # archives `translate --all` does first
 
 
 def load_config(path="config.toml") -> Config:
@@ -46,4 +47,5 @@ def load_config(path="config.toml") -> Config:
         Ollama(o["url"], int(o["timeout"]), o["primary"], o["secondary"],
                [float(t) for t in o["temperatures"]]),
         Pilot(list(d["pilot"]["archives"]), list(d["pilot"]["file_prefixes"])),
+        list(d.get("bulk", {}).get("order", [])),
     )

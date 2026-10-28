@@ -84,3 +84,26 @@ def test_requeue(tmp_path):
     with pytest.raises(ValueError):
         db.requeue(Selector(["LayoutMsg"], []), "pending")
     db.close()
+
+
+def test_next_pending_priority_order(tmp_path):
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("A", "f", "1", "a", "а"), Entry("B", "f", "2", "b", "б"),
+                       Entry("C", "f", "3", "c", "в")])
+    sel = Selector(["A", "B", "C"], [])
+    assert [r.archive for r in db.next_pending(sel, 10, priority=["C", "A"])] == ["C", "A", "B"]
+    assert [r.archive for r in db.next_pending(sel, 10)] == ["A", "B", "C"]
+    db.close()
+
+
+def test_run_log_lifecycle(tmp_path):
+    db = StateDB(tmp_path / "t.db")
+    rid = db.start_run("all")
+    db.heartbeat_run(rid, 5)
+    open_run = db.runs(10)[0]
+    assert open_run["id"] == rid and open_run["ended"] is None and open_run["processed"] == 5
+    db.end_run(rid, "no pending lines left", 7)
+    r = db.runs(10)[0]
+    assert r["ended"] and r["reason"] == "no pending lines left" and r["processed"] == 7
+    assert r["heartbeat"] >= r["started"]
+    db.close()

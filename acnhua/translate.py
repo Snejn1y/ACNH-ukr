@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .checks import (hard_errors, line_limits, load_charset, load_rusisms, normalize_quotes,
                      soft_flags, visible_text)
+from .dashboard import write_dashboard
 from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
@@ -262,10 +263,13 @@ _LOAD = object()
 
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
-        charset=_LOAD) -> dict:
+        charset=_LOAD, priority=None) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
+    priority: archives translated first, in this order (see StateDB.next_pending).
+    The run is logged in the runs table and state/dashboard.html is refreshed at every progress
+    report.
     """
     glossary = load_glossary(cfg.paths.glossary) if Path(cfg.paths.glossary).is_file() else {}
     rusisms = load_rusisms(cfg.paths.rusisms) if Path(cfg.paths.rusisms).is_file() else []
@@ -274,27 +278,33 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     started = time.monotonic()
     deadline = None if max_minutes is None else started + max_minutes * 60
     processed, last_report = 0, started
+    run_id = db.start_run(",".join(selector.archives + selector.file_prefixes))
+    reason = "error"
     try:
         if charset is _LOAD:
             charset = load_charset(cfg.paths.db)
+        _report(db, cfg, run_id, selector, processed, started)
         try:
             stop = False
             while not stop:
-                rows = db.next_pending(selector, BATCH)
+                rows = db.next_pending(selector, BATCH, priority)
                 if not rows:
-                    print("[run] no pending lines left", flush=True)
+                    reason = "no pending lines left"
+                    print(f"[run] {reason}", flush=True)
                     break
                 for row in rows:
                     try:
                         r = translate_entry(row, cfg, glossary, rusisms, llm=call,
                                             charset=charset)
                     except LlmModelMissing as e:
+                        reason = "model missing"
                         print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "
                               f"stays pending). Check `ollama list` / the model names in "
                               f"config.toml.", flush=True)
                         stop = True
                         break
                     except LlmUnavailable as e:
+                        reason = "Ollama unavailable"
                         print(f"[run] Ollama unavailable, stopping (line {row.archive}/"
                               f"{row.file}:{row.label} stays pending): {e}", flush=True)
                         stop = True
@@ -307,15 +317,32 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                     processed += 1
                     now = time.monotonic()
                     if processed % PROGRESS_ROWS == 0 or now - last_report >= PROGRESS_SECONDS:
-                        _progress(db, selector, processed, started)
+                        _report(db, cfg, run_id, selector, processed, started)
                         last_report = now
                     if deadline is not None and now >= deadline:
+                        reason = "time limit"
                         print(f"[run] time limit of {max_minutes} min reached", flush=True)
                         stop = True
                         break
         except KeyboardInterrupt:
+            reason = "interrupted"
             print("[run] interrupted; current line not saved, it stays pending", flush=True)
         _progress(db, selector, processed, started)
         return db.counts(selector)
     finally:
+        db.end_run(run_id, reason, processed)
+        _write_dashboard(cfg)
         db.close()
+
+
+def _report(db, cfg, run_id, selector, processed, started):
+    _progress(db, selector, processed, started)
+    db.heartbeat_run(run_id, processed)
+    _write_dashboard(cfg)
+
+
+def _write_dashboard(cfg):
+    try:
+        write_dashboard(cfg.paths.db)
+    except Exception as e:   # the page is a convenience, never a reason to stop a run
+        print(f"[run] dashboard not updated: {type(e).__name__}: {e}", flush=True)

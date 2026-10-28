@@ -71,3 +71,25 @@ def test_safe_console_backslashreplace():
     out.flush()
     assert raw.getvalue() == "Привіт ".encode("cp1251") + b"\\U0001f600 " + "ґ\n".encode(
         "cp1251").replace(b"\n", b"\r\n" if raw.getvalue().endswith(b"\r\n") else b"\n")
+
+
+def test_dashboard_command(tmp_path, capsys):
+    cfg, db = _config(tmp_path)
+    assert main(["--config", str(cfg), "dashboard"]) == 0
+    page = db.parent / "dashboard.html"
+    assert str(page.resolve()) in capsys.readouterr().out
+    assert "ACNH" in page.read_text(encoding="utf-8")
+
+
+def test_requeue_failed_all(tmp_path, capsys):
+    cfg, db = _config(tmp_path)
+    assert main(["--config", str(cfg), "requeue", "--failed", "--all"]) == 0
+    assert [s for _, s, _ in _statuses(db)] == ["pending", "done", "pending", "pending"]
+
+
+def test_bulk_order_loaded(tmp_path):
+    from acnhua.config import load_config
+    cfg, _ = _config(tmp_path)
+    assert load_config(cfg).bulk_order == []
+    cfg.write_text(cfg.read_text(encoding="utf-8") + "[bulk]\norder = ['C', 'A']\n", encoding="utf-8")
+    assert load_config(cfg).bulk_order == ["C", "A"]

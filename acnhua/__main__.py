@@ -1,4 +1,4 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue> (run from the repo root)."""
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard> (run from the repo root)."""
 import argparse
 import sys
 
@@ -16,14 +16,14 @@ def _selector(cfg, args, allow_all=False) -> Selector:
         return Selector([a for a in args.archives.split(",") if a], [])
     if getattr(args, "prefix", None):
         return Selector([], [args.prefix])
-    if allow_all:
+    if allow_all or getattr(args, "all", False):
         db = StateDB(cfg.paths.db)
         try:
             names = [r[0] for r in db._con.execute("SELECT DISTINCT archive FROM lines")]
         finally:
             db.close()
         return Selector(names, [])
-    raise SystemExit("choose one of --pilot, --archives A,B, --prefix P")
+    raise SystemExit("choose one of --all, --pilot, --archives A,B, --prefix P")
 
 
 def safe_console(*streams):
@@ -36,6 +36,7 @@ def safe_console(*streams):
 
 def _add_selector(p, required=True):
     g = p.add_mutually_exclusive_group(required=required)
+    g.add_argument("--all", action="store_true", help="every archive, [bulk] order first")
     g.add_argument("--pilot", action="store_true")
     g.add_argument("--archives")
     g.add_argument("--prefix")
@@ -51,6 +52,7 @@ def main(argv=None) -> int:
     _add_selector(t)
     t.add_argument("--max-minutes", type=float, default=None)
     sub.add_parser("build", help="write the mod archives")
+    sub.add_parser("dashboard", help="rewrite state/dashboard.html and print its path")
     s = sub.add_parser("status", help="counts per status")
     s.add_argument("--pilot", action="store_true")
     q = sub.add_parser("requeue", help="set failed (or all done) lines back to pending")
@@ -73,13 +75,17 @@ def main(argv=None) -> int:
         print(f"init: output character whitelist of {len(cs)} characters cached")
     elif args.cmd == "translate":
         from .translate import run
-        print(run(cfg, _selector(cfg, args), args.max_minutes))
+        print(run(cfg, _selector(cfg, args), args.max_minutes, priority=cfg.bulk_order))
     elif args.cmd == "build":
         counts = build(cfg)
         for a, n in counts.items():
             print(f"{a}: {n} lines replaced")
         print(f"total: {sum(counts.values())} lines in {len(counts)} archives -> "
               f"{cfg.paths.mod_out}")
+    elif args.cmd == "dashboard":
+        from .dashboard import write_dashboard
+        StateDB(cfg.paths.db).close()   # creates the runs table on an older DB
+        print(write_dashboard(cfg.paths.db).resolve())
     elif args.cmd == "status":
         sel = _selector(cfg, args, allow_all=True)
         db = StateDB(cfg.paths.db)

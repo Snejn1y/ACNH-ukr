@@ -220,7 +220,8 @@ def fallback_forms(word: str, gender: str, ru_forms: list) -> list:
         return [word, s + "у", s + "і", s + "и"]
     if word.endswith("я"):
         s = word[:-1]
-        return [word, s + "ю", s + "і", s + "і"]
+        i = "ї" if s and s[-1].lower() in _UK_VOWELS else "і"   # -ія -> -ії, -ня -> -ні
+        return [word, s + "ю", s + i, s + i]
     if len(ru_forms) != 4:
         return [word] * 4
     return [word] + [ru_to_uk(f) for f in ru_forms[1:]]

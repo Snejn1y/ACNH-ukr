@@ -49,6 +49,9 @@ def test_fallback_forms():
     assert fallback_forms("Блезерс", "m", []) == ["Блезерс", "Блезерса", "Блезерсу", "Блезерса"]
     assert fallback_forms("Катріна", "f", []) == ["Катріна", "Катріну", "Катріні", "Катріни"]
     assert fallback_forms("Соня", "f", []) == ["Соня", "Соню", "Соні", "Соні"]
+    # after a vowel the soft stem takes ї
+    assert fallback_forms("Олівія", "f", []) == ["Олівія", "Олівію", "Олівії", "Олівії"]
+    assert fallback_forms("Фрея", "f", []) == ["Фрея", "Фрею", "Фреї", "Фреї"]
     # no rule fits: transliterated RU forms
     assert fallback_forms("Кузьо", "", ["Кузё", "Кузё", "Кузё", "Кузё"]) == ["Кузьо"] * 4
 

@@ -54,16 +54,48 @@ def _forms_parse(text: str) -> list:
     return [g.strip().split("|") for g in text.split(" ; ")] if text.strip() else []
 
 
+class NamesFileError(ValueError):
+    """names.tsv cannot be decoded: it was saved in an encoding the loader does not know."""
+
+
+def _decode(data: bytes) -> str:
+    """UTF-8 (BOM or not), UTF-16 with a BOM (Excel "Unicode text"), else cp1251 (Excel ANSI).
+
+    The decoded text must start with our header row; anything else is a wrong encoding."""
+    utf16 = data.startswith((b"\xff\xfe", b"\xfe\xff"))
+    for enc in ("utf-16",) if utf16 else ("utf-8-sig", "cp1251"):
+        try:
+            text = data.decode(enc)
+        except UnicodeDecodeError:
+            continue
+        head = text.split("\t", 1)[0].strip().lstrip("﻿")   # Notepad may add a 2nd BOM
+        if not text.strip() or _unquote(head) == _COLUMNS[0]:
+            return text
+    raise NamesFileError("names.tsv: wrong file encoding; save it as UTF-8")
+
+
+def _unquote(v: str) -> str:
+    """Undo Excel's CSV quoting of a field: wrapped in quotes, inner quotes doubled."""
+    if len(v) >= 2 and v[0] == v[-1] == '"':
+        return v[1:-1].replace('""', '"')
+    return v
+
+
+def _quote(v: str) -> str:
+    """The one value _unquote would change: wrap it the way Excel does."""
+    return '"' + v.replace('"', '""') + '"' if len(v) >= 2 and v[0] == v[-1] == '"' else v
+
+
 def load_names(path) -> list:
     path = Path(path)
     if not path.exists():
         return []
-    text = path.read_bytes().decode("utf-8-sig")
+    text = _decode(path.read_bytes())
     out = []
     for i, line in enumerate(text.splitlines()):
         if i == 0 or not line.strip():
             continue
-        c = line.split("\t")
+        c = [_unquote(v) for v in line.split("\t")]
         c += [""] * (len(_COLUMNS) - len(c))
         out.append(NameEntry(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], _forms_parse(c[8]),
                              c[9] or "fallback", c[10], c[11].strip() == "1", c[12]))
@@ -74,11 +106,11 @@ def save_names(path, entries) -> None:
     path = Path(path)
     lines = ["\t".join(_COLUMNS)]
     for e in entries:
-        lines.append("\t".join(_clean(v) for v in (
+        lines.append("\t".join(_quote(_clean(v)) for v in (
             e.key, e.en, e.ru, e.base, e.pun, e.pun_reason, e.chosen, e.source,
             _forms_text(e.forms), e.forms_by, e.gender, "1" if e.reviewed else "0", e.attention)))
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    tmp.write_bytes(("\n".join(lines) + "\n").encode("utf-8-sig"))   # the BOM tells Excel: UTF-8
     os.replace(tmp, path)
 
 

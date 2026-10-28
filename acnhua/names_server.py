@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
-from .names import _fallback_groups, load_names, save_names
+from .names import NamesFileError, _fallback_groups, load_names, save_names
 from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
 from .names_propose import _do_forms
@@ -180,6 +180,8 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
     save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
                    "(Excel). Закрий його і спробуй ще раз.")
     load_failed = "Не вдалося прочитати names.tsv — можливо, він відкритий в іншій програмі."
+    bad_encoding = ("Не вдалося прочитати names.tsv: неправильне кодування файлу. Збережи його "
+                    "як «Текст Юнікод» або UTF-8 і онови сторінку.")
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -227,6 +229,8 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
                     self._send(404, {"error": "Такої сторінки немає."})
             except Reject as r:
                 self._send(r.code, {"error": str(r)})
+            except NamesFileError:
+                self._send(500, {"error": bad_encoding})
             except Exception:
                 self._send(500, {"error": load_failed})
 
@@ -271,6 +275,8 @@ def make_server(names_path, cfg, llm=chat, port=0) -> ThreadingHTTPServer:
                 self._send(200, out)
             except Reject as r:
                 self._send(r.code, {"error": str(r)})
+            except NamesFileError:
+                self._send(500, {"error": bad_encoding})
             except Exception:
                 self._tmp_cleanup()
                 self._send(500, {"error": save_failed if saving else load_failed})

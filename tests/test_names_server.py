@@ -267,3 +267,12 @@ def test_regen_does_not_hold_the_lock(tmp_path):
         t.join(5)
         server.shutdown()
         server.server_close()
+
+
+def test_wrong_encoding_is_named(srv):
+    server, path, _ = srv
+    path.write_bytes(b"key\ten\n\x98\x98\tx\n")
+    code, e = _call(server, "/api/names")
+    assert code == 500 and "кодуван" in e["error"] and "іншій програмі" not in e["error"]
+    code, e = _post(server, KEY, {"reviewed": True})
+    assert code == 500 and "кодуван" in e["error"]

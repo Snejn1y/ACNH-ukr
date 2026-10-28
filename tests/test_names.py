@@ -83,10 +83,53 @@ def test_load_tolerates_bom_crlf(tmp_path):
     names = tmp_path / "names.tsv"
     init_names(db, names, _gl(tmp_path))
     es = load_names(names)
-    text = names.read_bytes().decode("utf-8")
+    text = names.read_bytes().decode("utf-8-sig")
     names.write_bytes(b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8") + b"\r\n\r\n")
     assert load_names(names) == es
     assert load_names(tmp_path / "none.tsv") == []
+
+
+def _quoted_entries():
+    return [NameEntry(f"{SPC}|a", "Blathers", f"Блезерс{M}", "Блезерс", "Сонько", 'як "сон"',
+                      "Блезерс", "base", [["Блезерс", "Блезерса", "Блезерсу", "Блезерса"]],
+                      "fallback", "m", False, ""),
+            NameEntry(f"{SPC}|b", "Cc", "", "Сі", "-", '"сон"', "Сі", "base", [], "model", "",
+                      True, "ru_renamed: x")]
+
+
+def test_save_has_bom_for_excel(tmp_path):
+    names = tmp_path / "names.tsv"
+    save_names(names, _quoted_entries())
+    assert names.read_bytes().startswith(b"\xef\xbb\xbf")
+    assert load_names(names) == _quoted_entries()      # quotes survive our own round trip
+
+
+def test_load_excel_saves(tmp_path):
+    names = tmp_path / "names.tsv"
+    save_names(names, _quoted_entries())
+    lines = names.read_bytes().decode("utf-8-sig").splitlines()
+    # Excel opens our file (reads quoted fields) and saves it: quotes doubled, field wrapped, CRLF
+    def excel_cell(c):
+        if len(c) >= 2 and c[0] == c[-1] == '"':
+            c = c[1:-1].replace('""', '"')
+        return '"' + c.replace('"', '""') + '"' if '"' in c else c
+    excel = ["\t".join(excel_cell(c) for c in line.split("\t")) for line in lines]
+    text = "\r\n".join(excel) + "\r\n"
+    for enc in ("cp1251", "utf-16", "utf-16-be", "utf-8-sig"):
+        data = text.encode(enc)
+        if enc == "utf-16-be":
+            data = b"\xfe\xff" + data
+        names.write_bytes(data)
+        assert load_names(names) == _quoted_entries(), enc
+
+
+def test_load_wrong_encoding_says_so(tmp_path):
+    import pytest
+    from acnhua.names import NamesFileError
+    names = tmp_path / "names.tsv"
+    names.write_bytes(b"key\ten\n\x98\x98\tx\n")
+    with pytest.raises(NamesFileError, match="encoding"):
+        load_names(names)
 
 
 def test_save_atomic_no_tmp_left(tmp_path):

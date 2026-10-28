@@ -133,3 +133,14 @@ def test_retry_hints_glued_and_space():
     _, user = build_messages(e, mask(e.ru), {}, f"{{1:…}} {GLUED_BEFORE}; {{1:…}} {SPACE_IN_FORM}",
                              False)
     assert "нічого не приліплюй перед маркером" in user and "без пробілів" in user
+
+
+def test_prompt_lists_names():
+    e = _entry()
+    m = mask(e.ru)
+    line = "Блезерс (знах. Блезерса, дав. Блезерсу, род. Блезерса)"
+    _, user = build_messages(e, m, {}, None, False, names={"Blathers": line})
+    assert "Імена персонажів (якщо слово — ім'я персонажа, пиши саме так):" in user
+    assert f"Blathers = {line}" in user
+    _, user2 = build_messages(e, m, {}, None, False)
+    assert "Імена персонажів" not in user2

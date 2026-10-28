@@ -8,8 +8,6 @@ from .config import load_config
 from .corpus import iter_corpus
 from .db import Selector, StateDB
 
-NAMES_FILE = "names.tsv"
-
 
 def _selector(cfg, args, allow_all=False) -> Selector:
     if getattr(args, "pilot", False):
@@ -110,7 +108,7 @@ def main(argv=None) -> int:
             db.close()
         print(f"requeue: {n} {status} lines set back to pending")
     elif args.cmd == "names":
-        from .names import apply_names, init_names, load_names
+        from .names import NAMES_FILE, apply_names, init_names, load_names
         if args.action == "init":
             added, seeded = init_names(cfg.paths.db, NAMES_FILE, cfg.paths.glossary)
             print(f"names: {added} added, {seeded} taken from {cfg.paths.glossary.name} "

@@ -444,3 +444,39 @@ def test_run_priority_order(tmp_path):
         return "Привіт!"
     run(cfg, Selector(["A", "B"], []), None, llm=llm, charset=None, priority=["B"])
     assert len(seen) == 2 and "Pear" in seen[0] and "Apple" in seen[1]
+
+
+def _name(en="Blathers", chosen="Блезерс", file="Npc/STR_SNpcName", label="x"):
+    from acnhua.names import NameEntry
+    return NameEntry(f"{file}|{label}", en, "", chosen, "", "", chosen, "base", [], "fallback",
+                     "m", False, "")
+
+
+def test_translate_entry_name_missing_flag(tmp_path):
+    e = _entry(en="Ask Blathers.", ru="Спроси.")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("Спитай сову."),
+                        names=[_name()])
+    assert r.status == "done" and "name_missing:Blathers" in r.flags
+    llm = fake_llm_returning("Спитай Блезерсу.")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm, names=[_name()])
+    assert not any(f.startswith("name_missing") for f in r.flags)
+    assert "Blathers = Блезерс" in llm.calls[0]["user"]
+
+
+def test_run_applies_names_first(tmp_path, monkeypatch, capsys):
+    from acnhua.names import save_names
+    monkeypatch.chdir(tmp_path)
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("String", "Npc/STR_SNpcName", "x", "Blathers", "Блезерс"),
+                       Entry("String", "Npc/STR_Dialog", "d", "Hello", "Привет")])
+    db.close()
+    save_names(tmp_path / "names.tsv", [_name()])
+    llm = fake_llm_returning("Привіт!")
+    run(cfg, Selector(["String"], []), None, llm=llm, charset=None)
+    assert len(llm.calls) == 1 and "Hello" in llm.calls[0]["user"]
+    db = StateDB(cfg.paths.db)
+    row = db._con.execute("select status, model, uk from lines where label='x'").fetchone()
+    db.close()
+    assert row == ("done", "glossary", "Блезерс")
+    assert "[run] names: 1 name strings written, 0 failed" in capsys.readouterr().out

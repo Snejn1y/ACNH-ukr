@@ -11,6 +11,7 @@ from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
+from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
 from .prompt import build_messages, has_hint
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
@@ -180,14 +181,16 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
     return unmask(text, masked)
 
 
-def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None) -> Result:
+def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
     (nothing is decided for the line then); timeouts and bad answers are failed attempts.
-    `charset`: allowed output characters (None = no whitelist check)."""
+    `charset`: allowed output characters (None = no whitelist check).
+    `names`: names.tsv entries; the names found in EN go into the prompt."""
     if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en):
         return Result("skipped", None, 0, None, [], [])
     terms = terms_in(visible_text(entry.en), glossary)
     term_keys = list(terms)
+    name_lines = prompt_names(visible_text(entry.en), names) if names else {}
     masked = mask(entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None
@@ -195,7 +198,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None) -> Re
     attempts = 0
     for model, temperature, plain in _plan(cfg, entry.ru):
         # placeholder errors mean nothing to the tagless plain prompt
-        system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain)
+        system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,
+                                       name_lines)
         try:
             answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
         except LlmTimeout as e:
@@ -218,6 +222,9 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None) -> Re
         flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru)
         if plain:
             flags.append(AUTO_PLACED)
+        if names:
+            flags += [f"name_missing:{n}" for n in
+                      missing_special_names(visible_text(entry.en), visible_text(uk), names)]
         return Result("done", uk, attempts, model, flags, term_keys)
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
     return Result("failed", None, attempts, model, flags, term_keys)
@@ -263,16 +270,22 @@ _LOAD = object()
 
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
-        charset=_LOAD, priority=None) -> dict:
+        charset=_LOAD, priority=None, names_path=NAMES_FILE) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
     priority: archives translated first, in this order (see StateDB.next_pending).
+    names_path: names.tsv; when it exists its name strings are written first (never sent to the
+    model) and the names are listed in the prompts.
     The run is logged in the runs table and state/dashboard.html is refreshed at every progress
     report.
     """
     glossary = load_glossary(cfg.paths.glossary) if Path(cfg.paths.glossary).is_file() else {}
     rusisms = load_rusisms(cfg.paths.rusisms) if Path(cfg.paths.rusisms).is_file() else []
+    names = load_names(names_path) if names_path and Path(names_path).is_file() else []
+    if names:
+        written, failed = apply_names(cfg.paths.db, names)
+        print(f"[run] names: {written} name strings written, {failed} failed", flush=True)
     db = StateDB(cfg.paths.db)
     call = with_retry(llm, sleep)
     started = time.monotonic()
@@ -295,7 +308,7 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                 for row in rows:
                     try:
                         r = translate_entry(row, cfg, glossary, rusisms, llm=call,
-                                            charset=charset)
+                                            charset=charset, names=names)
                     except LlmModelMissing as e:
                         reason = "model missing"
                         print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "

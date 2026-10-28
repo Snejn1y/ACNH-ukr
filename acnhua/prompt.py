@@ -149,7 +149,8 @@ def _marker_list(masked: Masked) -> str:
                      for n, t in enumerate(masked.slots))
 
 
-def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain: bool) -> tuple:
+def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain: bool,
+                   names: dict | None = None) -> tuple:
     en = prompt_en(entry.en)
     if plain or not masked.slots:
         # no markers to carry over: translate EN directly, RU is only context (less calque)
@@ -166,6 +167,9 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
                  + _marker_list(masked)]
     if terms:
         parts.append("Глосарій:\n" + "\n".join(f"{k} = {v}" for k, v in terms.items()))
+    if names:
+        parts.append("Імена персонажів (якщо слово — ім'я персонажа, пиши саме так):\n"
+                     + "\n".join(f"{k} = {v}" for k, v in names.items()))
     if prev_error:
         hint = "; ".join(_hint(e) for e in prev_error.split("; "))
         parts.append(f"Попередня спроба мала помилку: {hint}. Виправ її.")

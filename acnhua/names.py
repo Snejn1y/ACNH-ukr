@@ -10,6 +10,7 @@ from .names_markup import (
     base_from, build_name_markup, fallback_forms, gender_from_ru, ru_case_forms,
     ru_follows_en, ru_nominative, ru_to_uk, table_units)
 
+NAMES_FILE = "names.tsv"
 NAME_FILES = ("Npc/STR_NNpcName", "Npc/STR_SNpcName")
 SPECIAL_FILE = "Npc/STR_SNpcName"
 NAMES_ARCHIVE = "String"

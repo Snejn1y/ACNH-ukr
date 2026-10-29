@@ -664,3 +664,19 @@ def test_run_uses_series_terms_for_name_strings_only(tmp_path):
     by_en = {("frostfern bed" in c["user"]): c["user"] for c in llm.calls}
     assert "frostfern = із морозної папороті" in by_en[True]
     assert "із морозної" not in by_en[False]
+
+
+def test_series_words_are_hints_and_a_glossary_term_overrides_them(tmp_path):
+    from acnhua.prompt import SERIES_HINT
+    series = {"frostfern": "із морозної папороті"}
+    llm = fake_llm_returning("Ліжко")
+    translate_entry(_entry(en="frostfern bed", ru="кровать"), _cfg(tmp_path), {}, [], llm=llm,
+                    series=series)
+    user = llm.calls[0]["user"]
+    assert SERIES_HINT + "\nfrostfern = із морозної папороті" in user
+    assert "Глосарій" not in user                          # not a binding term
+    llm = fake_llm_returning("Ліжко")
+    translate_entry(_entry(en="frostfern bed", ru="кровать"), _cfg(tmp_path),
+                    {"frostfern bed": "морозне ліжко"}, [], llm=llm, series=series)
+    user = llm.calls[0]["user"]
+    assert "frostfern bed = морозне ліжко" in user and "із морозної" not in user

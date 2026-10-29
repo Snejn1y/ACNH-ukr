@@ -152,8 +152,14 @@ def _marker_list(masked: Masked) -> str:
                      for n, t in enumerate(masked.slots))
 
 
+SERIES_HINT = ("Серії предметів — як це слово зазвичай пишемо в назвах. Це підказка, не правило: "
+               "якщо тут слово разом із сусідніми означає щось інше (інший предмет, тварину, "
+               "частину речі), перекладай за змістом англійської назви:")
+
+
 def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain: bool,
-                   names: dict | None = None) -> tuple:
+                   names: dict | None = None, hints: dict | None = None) -> tuple:
+    """`terms`: glossary.txt, binding; `hints`: series words (series.tsv), followed by sense."""
     en = prompt_en(entry.en)
     if plain or not masked.slots:
         # no markers to carry over: translate EN directly, RU is only context (less calque)
@@ -170,6 +176,8 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
                  + _marker_list(masked)]
     if terms:
         parts.append("Глосарій:\n" + "\n".join(f"{k} = {v}" for k, v in terms.items()))
+    if hints:
+        parts.append(SERIES_HINT + "\n" + "\n".join(f"{k} = {v}" for k, v in hints.items()))
     if names:
         parts.append("Імена персонажів (якщо слово — ім'я персонажа, пиши саме так):\n"
                      + "\n".join(f"{k} = {v}" for k, v in names.items()))
@@ -179,9 +187,10 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
     return system, "\n\n".join(parts)
 
 
-def name_messages(entry: Entry, terms: dict, prev_error, names: dict | None = None) -> tuple:
+def name_messages(entry: Entry, terms: dict, prev_error, names: dict | None = None,
+                  hints: dict | None = None) -> tuple:
     """Step 1 for a name with case tables: the plain EN-to-UK prompt, worded for a name."""
-    _, user = build_messages(entry, Masked("", []), terms, prev_error, True, names)
+    _, user = build_messages(entry, Masked("", []), terms, prev_error, True, names, hints)
     return _ROLE + NAME_SYSTEM_TASK + _STYLE, user
 
 

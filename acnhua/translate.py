@@ -187,10 +187,11 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
     return unmask(text, masked)
 
 
-def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature, llm, charset):
+def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature, llm, charset,
+                  hints=None):
     """(uk_markup | None, errors, name_step_failed, flags) for one two-step attempt on a name."""
     o = cfg.ollama
-    system, user = name_messages(entry, terms, prev_error, name_lines)
+    system, user = name_messages(entry, terms, prev_error, name_lines, hints)
     name = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout)).strip()
     errs = hard_errors(name, visible_text(entry.ru), charset)
     if "\n" in name:
@@ -224,7 +225,7 @@ def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature,
     return uk, [], False, flags + [f"{UNKNOWN_WORD}:{w}" for w in unknown_words(forms[0])]
 
 
-def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Result:
+def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=None) -> Result:
     """A name with case tables: EN translated as plain text, then declined (see phrase.py)."""
     o = cfg.ollama
     plan = [(o.primary, t) for t in o.temperatures] + [(o.secondary, SECONDARY_TEMPERATURE)]
@@ -233,7 +234,7 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Res
         attempts += 1
         try:
             uk, errs, name_failed, extra = _name_attempt(entry, cfg, terms, name_lines, prev_error,
-                                                  model, temperature, llm, charset)
+                                                  model, temperature, llm, charset, hints)
         except LlmTimeout as e:
             prev_error, last_error = "timeout", f"timeout ({model}): {e}"
             continue
@@ -251,18 +252,23 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Res
     return Result("failed", None, attempts, model, flags, list(terms))
 
 
-def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None) -> Result:
+def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None,
+                    series=None) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
     (nothing is decided for the line then); timeouts and bad answers are failed attempts.
     `charset`: allowed output characters (None = no whitelist check).
-    `names`: names.tsv entries; the names found in EN go into the prompt."""
+    `names`: names.tsv entries; the names found in EN go into the prompt.
+    `series`: series.tsv words, given to the model as hints (a series word can mean something
+    else next to another word); a glossary term covering the same words wins."""
     if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en):
         return Result("skipped", None, 0, None, [], [])
-    terms = terms_in(visible_text(entry.en), glossary)
+    found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
+    terms = {k: v for k, v in found.items() if k in glossary}
+    hints = {k: v for k, v in found.items() if k not in glossary}
     term_keys = list(terms)
     name_lines = prompt_names(visible_text(entry.en), names) if names else {}
     if is_phrase_row(entry.ru):
-        return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset)
+        return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints)
     masked = mask(entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None
@@ -271,7 +277,7 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     for model, temperature, plain in _plan(cfg, entry.ru):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,
-                                       name_lines)
+                                       name_lines, hints)
         try:
             answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
         except LlmTimeout as e:
@@ -350,7 +356,7 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     priority: archives translated first, in this order (see StateDB.next_pending).
     names_path: names.tsv; when it exists its name strings are written first (never sent to the
     model) and the names are listed in the prompts.
-    series_path: series.tsv; its terms join the glossary for name strings (archive String) only.
+    series_path: series.tsv; its words are hints for name strings (archive String) only.
     The run is logged in the runs table and state/dashboard.html is refreshed at every progress
     report.
     """
@@ -361,7 +367,6 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     except Exception as e:   # a broken series.tsv must not stop the run
         series = {}
         print(f"[run] series skipped: {type(e).__name__}: {e}", flush=True)
-    item_glossary = {**series, **glossary}    # glossary.txt wins over a series rendering
     names = []
     try:
         if names_path and Path(names_path).is_file():
@@ -394,9 +399,10 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                     if not db.is_pending(row.id):   # got its twin's translation meanwhile
                         continue
                     try:
-                        gl = item_glossary if row.archive == SERIES_ARCHIVE else glossary
-                        r = translate_entry(row, cfg, gl, rusisms, llm=call,
-                                            charset=charset, names=names)
+                        r = translate_entry(row, cfg, glossary, rusisms, llm=call,
+                                            charset=charset, names=names,
+                                            series=series if row.archive == SERIES_ARCHIVE
+                                            else None)
                     except LlmModelMissing as e:
                         reason = "model missing"
                         print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "

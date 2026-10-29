@@ -11,11 +11,12 @@ from .db import StateDB
 from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
-from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
 from .morph import dictionary_forms, fix_forms, unknown_words
+from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
 from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_case,
                      parse_forms)
 from .prompt import build_messages, forms_messages, has_hint, name_messages
+from .series import SERIES_ARCHIVE, SERIES_FILE, series_glossary
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
 
@@ -342,18 +343,25 @@ _LOAD = object()
 
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
-        charset=_LOAD, priority=None, names_path=NAMES_FILE) -> dict:
+        charset=_LOAD, priority=None, names_path=NAMES_FILE, series_path=SERIES_FILE) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
     priority: archives translated first, in this order (see StateDB.next_pending).
     names_path: names.tsv; when it exists its name strings are written first (never sent to the
     model) and the names are listed in the prompts.
+    series_path: series.tsv; its terms join the glossary for name strings (archive String) only.
     The run is logged in the runs table and state/dashboard.html is refreshed at every progress
     report.
     """
     glossary = load_glossary(cfg.paths.glossary) if Path(cfg.paths.glossary).is_file() else {}
     rusisms = load_rusisms(cfg.paths.rusisms) if Path(cfg.paths.rusisms).is_file() else []
+    try:
+        series = series_glossary(series_path) if series_path else {}
+    except Exception as e:   # a broken series.tsv must not stop the run
+        series = {}
+        print(f"[run] series skipped: {type(e).__name__}: {e}", flush=True)
+    item_glossary = {**series, **glossary}    # glossary.txt wins over a series rendering
     names = []
     try:
         if names_path and Path(names_path).is_file():
@@ -386,7 +394,8 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                     if not db.is_pending(row.id):   # got its twin's translation meanwhile
                         continue
                     try:
-                        r = translate_entry(row, cfg, glossary, rusisms, llm=call,
+                        gl = item_glossary if row.archive == SERIES_ARCHIVE else glossary
+                        r = translate_entry(row, cfg, gl, rusisms, llm=call,
                                             charset=charset, names=names)
                     except LlmModelMissing as e:
                         reason = "model missing"

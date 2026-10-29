@@ -1,4 +1,5 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard> (run from the repo root)."""
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series>
+(run from the repo root)."""
 import argparse
 import os
 import sys
@@ -115,6 +116,8 @@ def main(argv=None) -> int:
     nm.add_argument("--no-browser", action="store_true", help="serve: do not open the page")
     nm.add_argument("--check", action="store_true",
                     help="serve: only open an already running page; exit 1 when there is none")
+    sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
+    sr.add_argument("action", choices=["init", "propose"])
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -173,6 +176,15 @@ def main(argv=None) -> int:
         else:
             done, failed = apply_names(cfg.paths.db, load_names(NAMES_FILE))
             print(f"names: {done} name strings written, {failed} failed")
+    elif args.cmd == "series":
+        from .names import NAMES_FILE, load_names
+        from .series import SERIES_FILE, init_series, propose_series
+        if args.action == "init":
+            names = {e.en.lower() for e in load_names(NAMES_FILE)}
+            print(f"series: {init_series(cfg.paths.db, SERIES_FILE, names)} added -> "
+                  f"{SERIES_FILE}")
+        else:
+            print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
     return 0
 
 

@@ -18,6 +18,8 @@ from .names import NamesFileError, _fallback_groups, load_names, save_names
 from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
 from .names_propose import _do_forms, one_line_chat
+from .series import SERIES_FILE, _ok as series_ok, load_series, save_series
+from .series_page import PAGE as SERIES_PAGE
 
 _SOURCES = ("base", "pun", "owner", "glossary")
 _FORMS_BY = ("model", "fallback")
@@ -177,7 +179,27 @@ def regenerate(e, body, cfg, llm):
     return out
 
 
-def make_server(names_path, cfg, llm=one_line_chat, port=0) -> ThreadingHTTPServer:
+def series_update(e, body):
+    """A series entry with the owner's change applied; Reject on bad input."""
+    e = replace(e)
+    if "chosen" in body:
+        v = body["chosen"]
+        if not isinstance(v, str):
+            raise Reject("Некоректний запит.")
+        v = " ".join(_apos(v).split())
+        if v and not series_ok(v):
+            raise Reject("Назва має бути українськими літерами, до 40 символів, без «|» і дужок.")
+        e.chosen = v
+    for k in ("use", "reviewed"):
+        if k in body:
+            if not isinstance(body[k], bool):
+                raise Reject("Некоректний запит.")
+            setattr(e, k, body[k])
+    return e
+
+
+def make_server(names_path, cfg, llm=one_line_chat, port=0,
+                series_path=SERIES_FILE) -> ThreadingHTTPServer:
     lock = threading.Lock()
     save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
                    "(Excel). Закрий його і спробуй ще раз.")
@@ -224,6 +246,12 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0) -> ThreadingHTTPServ
                 path = urlsplit(self.path).path
                 if path == "/":
                     self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/series":
+                    self._send(200, SERIES_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/api/series":
+                    with lock:
+                        out = [asdict(e) for e in load_series(series_path)]
+                    self._send(200, out)
                 elif path == "/api/names":
                     with lock:
                         out = [_json(e) for e in load_names(names_path)]
@@ -243,7 +271,8 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0) -> ThreadingHTTPServ
                 self._guard(True)
                 path = unquote(urlsplit(self.path).path)
                 prefix = "/api/names/"
-                if not path.startswith(prefix):
+                series = path.startswith("/api/series/")
+                if not path.startswith(prefix) and not series:
                     raise Reject("Такої сторінки немає.", 404)
                 key, regen = path[len(prefix):], False
                 if key.endswith("/regen"):
@@ -260,6 +289,19 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0) -> ThreadingHTTPServ
                     raise Reject("Некоректний запит.")
                 if not isinstance(body, dict):
                     raise Reject("Некоректний запит.")
+                if series:
+                    term = path[len("/api/series/"):]
+                    with lock:
+                        items = load_series(series_path)
+                        idx = next((i for i, e in enumerate(items) if e.term == term), None)
+                        if idx is None:
+                            raise Reject("Такої серії немає у series.tsv.", 404)
+                        items[idx] = series_update(items[idx], body)
+                        saving = True
+                        save_series(series_path, items)
+                        saving = False
+                    self._send(200, asdict(items[idx]))
+                    return
                 with lock:
                     entries = load_names(names_path)
                     idx = next((i for i, e in enumerate(entries) if e.key == key), None)

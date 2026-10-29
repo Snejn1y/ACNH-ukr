@@ -292,3 +292,46 @@ def test_page_running_false_on_free_port(tmp_path):
     port = s.server_address[1]
     s.server_close()
     assert not page_running(port)
+
+
+@pytest.fixture
+def srv_series(tmp_path):
+    from acnhua.series import SeriesEntry, save_series
+    names = tmp_path / "names.tsv"
+    save_names(names, [])
+    series = tmp_path / "series.tsv"
+    save_series(series, [SeriesEntry("frostfern", 4, "frostfern bed", "кровать", "морозний",
+                                     "морозний", True, False),
+                         SeriesEntry("zap & zing", 3, "", "", "", "", True, False)])
+    server = make_server(names, _cfg(tmp_path), llm=FakeLlm("x"), port=0, series_path=series)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield server, series
+    server.shutdown()
+    server.server_close()
+
+
+def test_series_page_list_and_update(srv_series):
+    from acnhua.series import load_series
+    server, series = srv_series
+    with urllib.request.urlopen(_url(server, "/series")) as r:
+        assert "Глосарій серій" in r.read().decode("utf-8")
+    code, got = _call(server, "/api/series")
+    assert code == 200 and [g["term"] for g in got] == ["frostfern", "zap & zing"]
+    p = "/api/series/" + urllib.parse.quote("zap & zing", safe="")
+    code, e = _call(server, p, {"chosen": "  Зап і Зінг ", "reviewed": True})
+    assert code == 200 and e["chosen"] == "Зап і Зінг" and e["reviewed"] is True
+    code, e = _call(server, "/api/series/frostfern", {"use": False})
+    assert code == 200 and e["use"] is False
+    by = {s.term: s for s in load_series(series)}
+    assert by["zap & zing"].chosen == "Зап і Зінг" and by["frostfern"].use is False
+
+
+def test_series_rejects_bad_input(srv_series):
+    server, series = srv_series
+    before = series.read_bytes()
+    for body in ({"chosen": "морозный"}, {"chosen": "123"}, {"chosen": "a|b"},
+                 {"chosen": "х" * 41}, {"use": "так"}, {"reviewed": 1}):
+        code, _ = _call(server, "/api/series/frostfern", body)
+        assert code == 400, body
+    assert _call(server, "/api/series/nope", {"reviewed": True})[0] == 404
+    assert series.read_bytes() == before

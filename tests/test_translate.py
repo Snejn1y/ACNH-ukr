@@ -646,3 +646,21 @@ def test_run_does_not_copy_failures(tmp_path):
     llm = fake_llm_returning("Белый")                                   # russian: fails
     counts = run(cfg, Selector(["A"], []), None, llm=llm, charset=None)
     assert counts["failed"] == 2
+
+
+def test_run_uses_series_terms_for_name_strings_only(tmp_path):
+    from acnhua.series import SeriesEntry, save_series
+    cfg = _cfg(tmp_path)
+    series = tmp_path / "series.tsv"
+    save_series(series, [SeriesEntry("frostfern", 3, "", "", "", "із морозної папороті", True,
+                                     False)])
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("String", "Item/x", "i", "frostfern bed", "кровать"),
+                       Entry("A", "f", "d", "I love frostfern things", "Люблю такое")])
+    db.close()
+    llm = fake_llm_returning("Ліжко")
+    run(cfg, Selector(["String", "A"], []), None, llm=llm, charset=None, names_path=None,
+        series_path=series)
+    by_en = {("frostfern bed" in c["user"]): c["user"] for c in llm.calls}
+    assert "frostfern = із морозної папороті" in by_en[True]
+    assert "із морозної" not in by_en[False]

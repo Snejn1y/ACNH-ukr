@@ -101,3 +101,9 @@ def test_first_letter_follows_ru():
     assert match_ru_case(forms, "постер Скай", ["Скай"]) == [f[0].lower() + f[1:] for f in forms]
     assert match_ru_case(["Скай-постер"] * 4, "постер Скай", ["Скай"]) == ["Скай-постер"] * 4
     assert match_ru_case(forms, "Постер", []) == forms           # RU capitalised: keep
+
+
+def test_match_ru_case_keeps_abbreviations():
+    from acnhua.phrase import match_ru_case
+    assert match_ru_case(["DIY верстак"], "верстак", []) == ["DIY верстак"]
+    assert match_ru_case(["Мила лампа"], "лампа", []) == ["мила лампа"]

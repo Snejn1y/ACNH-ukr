@@ -30,6 +30,7 @@ PROGRESS_ROWS = 20
 PROGRESS_SECONDS = 60
 AUTO_PLACED = "tags_auto_placed"
 FORMS_FIXED = "forms_fixed"   # case forms of a name corrected by the dictionary (acnhua.morph)
+LATIN_EXTRA = "latin_extra"    # English words left in a name the Russian translated
 UNKNOWN_WORD = "unknown_word"  # a word the dictionary does not know (russism? calque?)
 # waits (s) before re-trying an unreachable Ollama; ~10 min in all, then the run stops
 RETRY_DELAYS = (10, 20, 40, 80, 160, 290)
@@ -202,6 +203,11 @@ def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature,
     lost = latin_missing(visible_text(entry.en), visible_text(entry.ru), name)
     if lost:
         errs.append(f"{LATIN_MISSING}:{', '.join(lost)}")
+    # English left in a name the Russian translated ("DIY workbench" for "верстак для поделок")
+    ru_latin = set(re.findall(r"[A-Za-z]+", visible_text(entry.ru)))
+    extra = [w for w in re.findall(r"[A-Za-z]+", name) if w not in ru_latin]
+    if extra:
+        errs.append(f"{LATIN_EXTRA}:{', '.join(dict.fromkeys(extra))}")
     if errs:
         return None, errs, True, []
     # the dictionary declines the name when it knows the words; else the model, then checked

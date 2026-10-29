@@ -122,8 +122,8 @@ def match_ru_case(forms: list, ru_visible: str, names: list) -> list:
     start with a character's name (`names`: the Ukrainian names of the characters in EN)."""
     ru_first = next((c for c in ru_visible if c.isalpha()), "")
     first = _units(forms[0])[0]
-    if not (ru_first.islower() and first[:1].isupper()):
-        return forms
+    if not (ru_first.islower() and first[:1].isupper()) or not first[1:].islower():
+        return forms                       # "DIY", "LEGO": an abbreviation keeps its capitals
     if any(n and first.startswith(n[:max(3, len(n) - 1)]) for n in names):
         return forms
     return [f[0].lower() + f[1:] for f in forms]

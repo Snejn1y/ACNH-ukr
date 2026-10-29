@@ -5,7 +5,9 @@ Which model reviews is decided by `exam`: the owner's own corrections in series.
 critters.tsv are the answer key (a proposal the owner changed = bad, one kept = good). The
 dictionary check (unknown words) is a free first layer and is scored alongside.
 """
+import json
 import re
+from pathlib import Path
 
 from .critters import CRITTERS_FILE
 from .morph import unknown_words
@@ -45,7 +47,13 @@ def parse_verdict(answer: str):
 
 
 def review(llm, url, model, en: str, uk: str, timeout: float):
-    return parse_verdict(llm(url, model, REVIEW_SYSTEM, review_user(en, uk), 0.0, timeout))
+    """The verdict, or None when the model gave none (an answer that ran on, a timeout)."""
+    from .llm import LlmBadResponse, LlmTimeout
+    try:
+        answer = llm(url, model, REVIEW_SYSTEM, review_user(en, uk), 0.0, timeout)
+    except (LlmBadResponse, LlmTimeout):
+        return None
+    return parse_verdict(answer)
 
 
 # ------------------------------------------------------------------ the exam
@@ -72,17 +80,29 @@ def score(results) -> dict:
             "false_alarm_rate": sum(good) / len(good) if good else 0.0}
 
 
-def run_exam(llm, url, models, timeout, items=None, progress=print) -> dict:
+def run_exam(llm, url, models, timeout, items=None, progress=print, cache_path=None) -> dict:
     """{name: score}: the dictionary alone, each model alone, and each model plus dictionary.
     An answer that is neither ОК nor ПОМИЛКА counts as flagged (a reviewer that cannot answer
-    sends the line to the owner)."""
+    sends the line to the owner). `cache_path`: verdicts already asked are kept there, so a
+    stopped exam goes on where it stopped."""
     items = exam_items() if items is None else items
+    cache = {}
+    if cache_path and Path(cache_path).is_file():
+        cache = json.loads(Path(cache_path).read_text(encoding="utf-8"))
     dictionary = [bool(unknown_words(uk)) for _, uk, _ in items]
     out = {"dictionary": score([(b, d) for (_, _, b), d in zip(items, dictionary)])}
     for model in models:
         flagged, unparsed = [], 0
         for i, (en, uk, _) in enumerate(items, 1):
-            v = review(llm, url, model, en, uk, timeout)
+            key = f"{model}\t{en}\t{uk}"
+            if key in cache:
+                v = cache[key]
+            else:
+                v = review(llm, url, model, en, uk, timeout)
+                if cache_path:
+                    cache[key] = v
+                    Path(cache_path).write_text(json.dumps(cache, ensure_ascii=False),
+                                                encoding="utf-8")
             unparsed += v is None
             flagged.append(v is None or not v[0])
             if i % 50 == 0:
@@ -91,4 +111,6 @@ def run_exam(llm, url, models, timeout, items=None, progress=print) -> dict:
         out[model]["unparsed"] = unparsed
         out[model + " + dictionary"] = score(
             [(b, f or d) for (_, _, b), f, d in zip(items, flagged, dictionary)])
+        progress(f"[exam] {model} done: caught {out[model]['caught']}/{out[model]['bad']}, "
+                 f"false alarms {out[model]['false_alarms']}/{out[model]['good']}")
     return out

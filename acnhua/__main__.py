@@ -199,10 +199,11 @@ def main(argv=None) -> int:
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
     elif args.cmd == "review":
-        from .llm import chat
+        from .names_propose import one_line_chat
         from .review import run_exam
-        res = run_exam(chat, cfg.ollama.url, args.models.split(","), cfg.ollama.timeout,
-                       progress=lambda m: print(m, flush=True))
+        res = run_exam(one_line_chat, cfg.ollama.url, args.models.split(","), cfg.ollama.timeout,
+                       progress=lambda m: print(m, flush=True),
+                       cache_path=Path(cfg.paths.db).parent / "review_exam.json")
         for name, r in res.items():
             print(f"{name:28} caught {r['caught']:3}/{r['bad']} ({r['recall']:.0%})  "
                   f"false alarms {r['false_alarms']:3}/{r['good']} ({r['false_alarm_rate']:.0%})"

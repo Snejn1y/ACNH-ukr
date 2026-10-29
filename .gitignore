@@ -12,3 +12,6 @@ tools/RomfsExtract/obj/
 tools/*.exe
 .superpowers/
 .pytest_cache/
+
+# reference translations (other projects), local only
+ref/

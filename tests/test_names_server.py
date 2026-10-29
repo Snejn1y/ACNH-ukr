@@ -335,3 +335,27 @@ def test_series_rejects_bad_input(srv_series):
         assert code == 400, body
     assert _call(server, "/api/series/nope", {"reviewed": True})[0] == 404
     assert series.read_bytes() == before
+
+
+def test_critters_page_list_and_update(tmp_path):
+    from acnhua.series import SeriesEntry, load_series, save_series
+    names, critters = tmp_path / "names.tsv", tmp_path / "critters.tsv"
+    save_names(names, [])
+    save_series(critters, [SeriesEntry("frost moth", 0, "джерел немає", "морозная моль", "x",
+                                       "морозна міль", True, False)])
+    server = make_server(names, _cfg(tmp_path), llm=FakeLlm("x"), port=0,
+                         series_path=tmp_path / "series.tsv", critters_path=critters)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with urllib.request.urlopen(_url(server, "/critters")) as r:
+            assert "Тварини" in r.read().decode("utf-8")
+        code, got = _call(server, "/api/critters")
+        assert code == 200 and got[0]["term"] == "frost moth"
+        p = "/api/critters/" + urllib.parse.quote("frost moth", safe="")
+        code, e = _call(server, p, {"chosen": "морозний метелик", "reviewed": True})
+        assert code == 200 and load_series(critters)[0].chosen == "морозний метелик"
+        assert _call(server, "/api/critters/nope", {"reviewed": True})[0] == 404
+        assert _call(server, "/api/other/frost", {"reviewed": True})[0] == 404
+    finally:
+        server.shutdown()
+        server.server_close()

@@ -680,3 +680,21 @@ def test_series_words_are_hints_and_a_glossary_term_overrides_them(tmp_path):
                     {"frostfern bed": "морозне ліжко"}, [], llm=llm, series=series)
     user = llm.calls[0]["user"]
     assert "frostfern bed = морозне ліжко" in user and "із морозної" not in user
+
+
+def test_run_critters_bind_names_and_hint_dialogue(tmp_path):
+    from acnhua.prompt import SERIES_HINT
+    from acnhua.series import SeriesEntry, save_series
+    cfg = _cfg(tmp_path)
+    critters = tmp_path / "critters.tsv"
+    save_series(critters, [SeriesEntry("frost moth", 0, "", "", "", "морозна міль", True, True)])
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("String", "Item/x", "i", "frost moth", "моль"),
+                       Entry("A", "f", "d", "A frost moth flew by", "Пролетела моль")])
+    db.close()
+    llm = fake_llm_returning("Міль")
+    run(cfg, Selector(["String", "A"], []), None, llm=llm, charset=None, names_path=None,
+        series_path=None, critters_path=critters)
+    by_en = {("flew" in c["user"]): c["user"] for c in llm.calls}
+    assert "Глосарій:\nfrost moth = морозна міль" in by_en[False]
+    assert SERIES_HINT + "\nfrost moth = морозна міль" in by_en[True]

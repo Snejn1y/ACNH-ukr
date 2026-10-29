@@ -19,7 +19,8 @@ from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
 from .names_propose import _do_forms, one_line_chat
 from .series import SERIES_FILE, _ok as series_ok, load_series, save_series
-from .series_page import PAGE as SERIES_PAGE
+from .series_page import CRITTERS_PAGE, PAGE as SERIES_PAGE
+from .critters import CRITTERS_FILE
 
 _SOURCES = ("base", "pun", "owner", "glossary")
 _FORMS_BY = ("model", "fallback")
@@ -199,8 +200,11 @@ def series_update(e, body):
 
 
 def make_server(names_path, cfg, llm=one_line_chat, port=0,
-                series_path=SERIES_FILE) -> ThreadingHTTPServer:
+                series_path=SERIES_FILE, critters_path=CRITTERS_FILE) -> ThreadingHTTPServer:
     lock = threading.Lock()
+    # word lists with the series.tsv columns: kind -> (file, page, what is missing on POST)
+    lists = {"series": (series_path, SERIES_PAGE, "Такої серії немає у series.tsv."),
+             "critters": (critters_path, CRITTERS_PAGE, "Такої тварини немає у critters.tsv.")}
     save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
                    "(Excel). Закрий його і спробуй ще раз.")
     load_failed = "Не вдалося прочитати names.tsv — можливо, він відкритий в іншій програмі."
@@ -246,11 +250,11 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0,
                 path = urlsplit(self.path).path
                 if path == "/":
                     self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
-                elif path == "/series":
-                    self._send(200, SERIES_PAGE.encode("utf-8"), "text/html; charset=utf-8")
-                elif path == "/api/series":
+                elif path[1:] in lists:
+                    self._send(200, lists[path[1:]][1].encode("utf-8"), "text/html; charset=utf-8")
+                elif path.startswith("/api/") and path[5:] in lists:
                     with lock:
-                        out = [asdict(e) for e in load_series(series_path)]
+                        out = [asdict(e) for e in load_series(lists[path[5:]][0])]
                     self._send(200, out)
                 elif path == "/api/names":
                     with lock:
@@ -271,7 +275,8 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0,
                 self._guard(True)
                 path = unquote(urlsplit(self.path).path)
                 prefix = "/api/names/"
-                series = path.startswith("/api/series/")
+                kind = path.split("/")[2] if path.count("/") >= 3 else ""
+                series = kind in lists and path.startswith(f"/api/{kind}/")
                 if not path.startswith(prefix) and not series:
                     raise Reject("Такої сторінки немає.", 404)
                 key, regen = path[len(prefix):], False
@@ -290,15 +295,16 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0,
                 if not isinstance(body, dict):
                     raise Reject("Некоректний запит.")
                 if series:
-                    term = path[len("/api/series/"):]
+                    term = path[len(f"/api/{kind}/"):]
+                    list_path, _, missing = lists[kind]
                     with lock:
-                        items = load_series(series_path)
+                        items = load_series(list_path)
                         idx = next((i for i, e in enumerate(items) if e.term == term), None)
                         if idx is None:
-                            raise Reject("Такої серії немає у series.tsv.", 404)
+                            raise Reject(missing, 404)
                         items[idx] = series_update(items[idx], body)
                         saving = True
-                        save_series(series_path, items)
+                        save_series(list_path, items)
                         saving = False
                     self._send(200, asdict(items[idx]))
                     return

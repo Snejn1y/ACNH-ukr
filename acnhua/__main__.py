@@ -1,4 +1,4 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series>
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters>
 (run from the repo root)."""
 import argparse
 import os
@@ -118,6 +118,9 @@ def main(argv=None) -> int:
                     help="serve: only open an already running page; exit 1 when there is none")
     sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
     sr.add_argument("action", choices=["init", "propose"])
+    cr = sub.add_parser("critters", help="real names of insects, fish, sea creatures (critters.tsv)")
+    cr.add_argument("action", choices=["init", "propose"],
+                    help="init: look the names up (Wikidata, ref/stardew; needs internet)")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
 
@@ -185,6 +188,12 @@ def main(argv=None) -> int:
                   f"{SERIES_FILE}")
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
+    elif args.cmd == "critters":
+        from .critters import CRITTERS_FILE, init_critters, propose_critters
+        if args.action == "init":
+            print(f"critters: {init_critters(cfg.paths.db, CRITTERS_FILE)} added -> {CRITTERS_FILE}")
+        else:
+            print(f"critters: {propose_critters(cfg, CRITTERS_FILE)} still without a name")
     return 0
 
 

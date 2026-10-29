@@ -16,6 +16,7 @@ from .names import NAMES_FILE, apply_names, load_names, missing_special_names, p
 from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_case,
                      parse_forms)
 from .prompt import build_messages, forms_messages, has_hint, name_messages
+from .critters import CRITTERS_FILE, critters_glossary
 from .series import SERIES_ARCHIVE, SERIES_FILE, series_glossary
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
@@ -349,7 +350,8 @@ _LOAD = object()
 
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
-        charset=_LOAD, priority=None, names_path=NAMES_FILE, series_path=SERIES_FILE) -> dict:
+        charset=_LOAD, priority=None, names_path=NAMES_FILE, series_path=SERIES_FILE,
+        critters_path=CRITTERS_FILE) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
@@ -357,6 +359,8 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     names_path: names.tsv; when it exists its name strings are written first (never sent to the
     model) and the names are listed in the prompts.
     series_path: series.tsv; its words are hints for name strings (archive String) only.
+    critters_path: critters.tsv; its reviewed names are glossary terms in name strings and hints
+    elsewhere ("fly", "bass" in a dialogue are mostly no animals); glossary.txt wins.
     The run is logged in the runs table and state/dashboard.html is refreshed at every progress
     report.
     """
@@ -367,6 +371,12 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     except Exception as e:   # a broken series.tsv must not stop the run
         series = {}
         print(f"[run] series skipped: {type(e).__name__}: {e}", flush=True)
+    try:
+        critters = critters_glossary(critters_path) if critters_path else {}
+    except Exception as e:   # same for a broken critters.tsv
+        critters = {}
+        print(f"[run] critters skipped: {type(e).__name__}: {e}", flush=True)
+    item_glossary = {**critters, **glossary}
     names = []
     try:
         if names_path and Path(names_path).is_file():
@@ -399,10 +409,10 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                     if not db.is_pending(row.id):   # got its twin's translation meanwhile
                         continue
                     try:
-                        r = translate_entry(row, cfg, glossary, rusisms, llm=call,
-                                            charset=charset, names=names,
-                                            series=series if row.archive == SERIES_ARCHIVE
-                                            else None)
+                        names_row = row.archive == SERIES_ARCHIVE
+                        r = translate_entry(row, cfg, item_glossary if names_row else glossary,
+                                            rusisms, llm=call, charset=charset, names=names,
+                                            series=series if names_row else critters)
                     except LlmModelMissing as e:
                         reason = "model missing"
                         print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "

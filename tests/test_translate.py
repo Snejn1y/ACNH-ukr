@@ -698,3 +698,10 @@ def test_run_critters_bind_names_and_hint_dialogue(tmp_path):
     by_en = {("flew" in c["user"]): c["user"] for c in llm.calls}
     assert "Глосарій:\nfrost moth = морозна міль" in by_en[False]
     assert SERIES_HINT + "\nfrost moth = морозна міль" in by_en[True]
+
+
+def test_latin_brand_kept_or_retried(tmp_path):
+    llm = fake_llm_returning("Подарунок від Зібзаба", "Подарунок від Zibzab")
+    r = translate_entry(_entry(en="A gift from Zibzab", ru="Подарок от Zibzab"), _cfg(tmp_path),
+                        {}, [], llm=llm)
+    assert r.status == "done" and "Zibzab" in r.uk and len(llm.calls) == 2

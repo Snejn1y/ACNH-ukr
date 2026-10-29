@@ -4,8 +4,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .checks import (hard_errors, line_limits, load_charset, load_rusisms, normalize_quotes,
-                     soft_flags, visible_text)
+from .checks import (LATIN_MISSING, hard_errors, latin_missing, line_limits, load_charset,
+                     load_rusisms, normalize_quotes, soft_flags, visible_text)
 from .dashboard import write_dashboard
 from .db import StateDB
 from .formats.msbt import markup_to_raw
@@ -197,6 +197,9 @@ def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature,
     errs = hard_errors(name, visible_text(entry.ru), charset)
     if "\n" in name:
         errs.append("multiline_name")
+    lost = latin_missing(visible_text(entry.en), visible_text(entry.ru), name)
+    if lost:
+        errs.append(f"{LATIN_MISSING}:{', '.join(lost)}")
     if errs:
         return None, errs, True, []
     # the dictionary declines the name when it knows the words; else the model, then checked
@@ -293,6 +296,10 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             continue
         attempts += 1
         uk, errs = _attempt(entry, masked, answer, plain, charset)
+        if uk is not None:
+            lost = latin_missing(visible_text(entry.en), visible_text(entry.ru), visible_text(uk))
+            if lost:
+                uk, errs = None, [f"{LATIN_MISSING}:{', '.join(lost)}"]
         if uk is None:
             prev_error = last_error = _summary(errs)
             continue

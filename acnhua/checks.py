@@ -178,6 +178,20 @@ def bad_chars(text: str, charset) -> list:
     return sorted({c for c in rest if c not in charset and c != "\n"})
 
 
+_LATIN_WORD = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9&'’-]*")
+LATIN_MISSING = "latin_missing"
+_LATIN_FREE = {"ok"}       # kept in RU, but "гаразд" is fine Ukrainian
+
+
+def latin_missing(en: str, ru: str, uk: str) -> list:
+    """Latin words that EN and RU both keep (brands, collaborations: "Nook Inc.", "LEGO",
+    "Cinnamoroll") but the Ukrainian lost. Visible texts; case must stay."""
+    en_words = {w.lower() for w in _LATIN_WORD.findall(en)} - _LATIN_FREE
+    uk_words = set(_LATIN_WORD.findall(uk))
+    return list(dict.fromkeys(w for w in _LATIN_WORD.findall(ru)
+                              if w.lower() in en_words and w not in uk_words))
+
+
 def hard_errors(model_text: str, ru_masked_text: str, charset=None) -> list:
     """Hard errors of a raw model answer; `charset` (None = skip) is the allowed-character set."""
     errs = []

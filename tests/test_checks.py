@@ -238,3 +238,12 @@ def test_charset_tmp_removed_on_write_failure(tmp_path, monkeypatch):
         checks.build_charset(db_path)
     assert not list(db_path.parent.glob("*.tmp"))
     assert os.path.exists(db_path)
+
+
+def test_latin_missing():
+    from acnhua.checks import latin_missing
+    en, ru = "A gift from Zibzab Co. and LEGO", "Подарок от Zibzab Co. и LEGO"
+    assert latin_missing(en, ru, "Подарунок від Zibzab Co. і LEGO") == []
+    assert latin_missing(en, ru, "Подарунок від Зібзаб Co. і Лего") == ["Zibzab", "LEGO"]
+    assert latin_missing(en, ru, "Подарунок від Zibzab Co. і Lego") == ["LEGO"]   # case kept
+    assert latin_missing("Mario hat", "кепка Марио", "кепка Маріо") == []    # RU wrote it out

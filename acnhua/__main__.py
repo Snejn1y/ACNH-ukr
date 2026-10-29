@@ -1,4 +1,4 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters|fit>
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters|fit|review>
 (run from the repo root)."""
 import argparse
 import os
@@ -119,6 +119,11 @@ def main(argv=None) -> int:
                     help="serve: only open an already running page; exit 1 when there is none")
     sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
     sr.add_argument("action", choices=["init", "propose"])
+    rv = sub.add_parser("review", help="the reviewer model (EN + UK only)")
+    rv.add_argument("action", choices=["exam"],
+                    help="exam: score reviewer models on the owner's corrections")
+    rv.add_argument("--models", default="mamaylm,gemma4,lapa",
+                    help="comma-separated Ollama models to examine")
     ft = sub.add_parser("fit", help="line widths in the game font (state/fit.json)")
     ft.add_argument("action", choices=["init", "apply", "check"],
                     help="init: measure the font and the windows; apply: re-wrap done lines; "
@@ -193,6 +198,15 @@ def main(argv=None) -> int:
                   f"{SERIES_FILE}")
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
+    elif args.cmd == "review":
+        from .llm import chat
+        from .review import run_exam
+        res = run_exam(chat, cfg.ollama.url, args.models.split(","), cfg.ollama.timeout,
+                       progress=lambda m: print(m, flush=True))
+        for name, r in res.items():
+            print(f"{name:28} caught {r['caught']:3}/{r['bad']} ({r['recall']:.0%})  "
+                  f"false alarms {r['false_alarms']:3}/{r['good']} ({r['false_alarm_rate']:.0%})"
+                  + (f"  unparsed {r['unparsed']}" if "unparsed" in r else ""), flush=True)
     elif args.cmd == "fit":
         from .fit import FIT_FILE, apply_fit, build_fit, load_fit
         if args.action == "init":

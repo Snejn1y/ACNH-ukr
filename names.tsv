@@ -1,492 +1,492 @@
-key	en	ru	base	pun	pun_reason	chosen	source	forms	forms_by	gender	reviewed	attention
-Npc/STR_NNpcName|ant00	Cyrano	Сирано	Сірано			Сірано	base		fallback		0	
-Npc/STR_NNpcName|ant01	Antonio	Антонио	Антоніо			Антоніо	base		fallback		0	
-Npc/STR_NNpcName|ant02	Pango	Панго	Панго			Панго	base		fallback		0	
-Npc/STR_NNpcName|ant03	Anabelle	Анабель	Анабель			Анабель	base		fallback		0	
-Npc/STR_NNpcName|ant05	Zoe	Зои	Зої			Зої	base		fallback		0	
-Npc/STR_NNpcName|ant06	Snooty	Снути	Снуті			Снуті	base		fallback		0	
-Npc/STR_NNpcName|ant08	Annalisa	Аннализ{50.22:02003004020043040200350402004b04}	Анналіза			Анналіза	base	Анналіза|Анналізу|Анналізі|Анналізи	fallback	f	0	
-Npc/STR_NNpcName|ant09	Olaf	Олаф{50.22:0000020030040200430402003004}	Олаф			Олаф	base	Олаф|Олафа|Олафу|Олафа	fallback	m	0	
-Npc/STR_NNpcName|bea00	Teddy	Тедди	Тедді			Тедді	base		fallback		0	
-Npc/STR_NNpcName|bea01	Pinky	Пинки	Пінкі			Пінкі	base		fallback		0	
-Npc/STR_NNpcName|bea02	Curt	Керт{50.22:0000020030040200430402003004}	Керт			Керт	base	Керт|Керта|Керту|Керта	fallback	m	0	
-Npc/STR_NNpcName|bea03	Chow	Чау	Чау			Чау	base		fallback		0	
-Npc/STR_NNpcName|bea05	Nate	Нэйт{50.22:0000020030040200430402003004}	Нейт			Нейт	base	Нейт|Нейта|Нейту|Нейта	fallback	m	0	
-Npc/STR_NNpcName|bea06	Groucho	Граучо	Граучо			Граучо	base		fallback		0	
-Npc/STR_NNpcName|bea07	Tutu	Туту	Туту			Туту	base		fallback		0	
-Npc/STR_NNpcName|bea08	Ursala	Урсал{50.22:02003004020043040200350402004b04}	Урсала			Урсала	base	Урсала|Урсалу|Урсалі|Урсали	fallback	f	0	
-Npc/STR_NNpcName|bea09	Grizzly	Гризли	Грізлі			Грізлі	base		fallback		0	
-Npc/STR_NNpcName|bea10	Paula	Паул{50.22:02003004020043040200350402004b04}	Паула			Паула	base	Паула|Паулу|Паулі|Паули	fallback	f	0	
-Npc/STR_NNpcName|bea11	Ike	Айк{50.22:0000020030040200430402003004}	Айк			Айк	base	Айк|Айка|Айку|Айка	fallback	m	0	
-Npc/STR_NNpcName|bea12	Charlise	Шарлиз	Шарліз			Шарліз	base		fallback		0	
-Npc/STR_NNpcName|bea13	Beardo	Беардо	Беардо			Беардо	base		fallback		0	
-Npc/STR_NNpcName|bea14	Klaus	Клаус{50.22:0000020030040200430402003004}	Клаус			Клаус	base	Клаус|Клауса|Клаусу|Клауса	fallback	m	0	
-Npc/STR_NNpcName|bea15	Megan	Меган	Меган			Меган	base		fallback		0	
-Npc/STR_NNpcName|brd00	Jay	Дже{50.22:0200390402004f0402004e0402004f04}	Джей			Джей	base	Джей|Джея|Джею|Джея	fallback		0	
-Npc/STR_NNpcName|brd01	Robin	Робин	Робін			Робін	base		fallback		0	
-Npc/STR_NNpcName|brd02	Anchovy	Анчоуи	Анчоуї			Анчоуї	base		fallback		0	
-Npc/STR_NNpcName|brd03	Twiggy	Твигги	Твіггі			Твіггі	base		fallback		0	
-Npc/STR_NNpcName|brd04	Jitters	Джиттерс{50.22:0000020030040200430402003004}	Джиттерс			Джиттерс	base	Джиттерс|Джиттерса|Джиттерсу|Джиттерса	fallback	m	0	
-Npc/STR_NNpcName|brd05	Piper	Пайпер	Пайпер			Пайпер	base		fallback		0	
-Npc/STR_NNpcName|brd06	Admiral	Адмирал{50.22:0000020030040200430402003004}	Адмірал			Адмірал	base	Адмірал|Адмірала|Адміралу|Адмірала	fallback	m	0	
-Npc/STR_NNpcName|brd08	Midge	Мидж	Мідж			Мідж	base		fallback		0	
-Npc/STR_NNpcName|brd09	Ace	Эйс{50.22:0000020030040200430402003004}	Ейс			Ейс	base	Ейс|Ейса|Ейсу|Ейса	fallback	m	0	
-Npc/STR_NNpcName|brd11	Jacob	Джейкоб{50.22:0000020030040200430402003004}	Джейкоб			Джейкоб	base	Джейкоб|Джейкоба|Джейкобу|Джейкоба	fallback	m	0	
-Npc/STR_NNpcName|brd15	Lucha	Луч{50.22:02003004020043040200350402003804}	Луча			Луча	base	Луча|Лучу|Лучі|Лучи	fallback	f	0	
-Npc/STR_NNpcName|brd16	Jacques	Жак{50.22:0000020030040200430402003004}	Жак			Жак	base	Жак|Жака|Жаку|Жака	fallback	m	0	
-Npc/STR_NNpcName|brd17	Peck	Пек{50.22:0000020030040200430402003004}	Пек			Пек	base	Пек|Пека|Пеку|Пека	fallback	m	0	
-Npc/STR_NNpcName|brd18	Sparro	Спарро	Спарро			Спарро	base		fallback		0	
-Npc/STR_NNpcName|brd20	Tulin	Тюлин{50.22:0000020030040200430402003004}	Тюлін			Тюлін	base	Тюлін|Тюліна|Тюліну|Тюліна	fallback	m	0	
-Npc/STR_NNpcName|bul00	Angus	Ангус{50.22:0000020030040200430402003004}	Ангус			Ангус	base	Ангус|Ангуса|Ангусу|Ангуса	fallback	m	0	
-Npc/STR_NNpcName|bul01	Rodeo	Родео	Родео			Родео	base		fallback		0	
-Npc/STR_NNpcName|bul03	Stu	Стью	Стью			Стью	base		fallback		0	
-Npc/STR_NNpcName|bul07	Coach	Коуч{50.22:0000020030040200430402003004}	Коуч			Коуч	base	Коуч|Коуча|Коучу|Коуча	fallback	m	0	
-Npc/STR_NNpcName|bul08	Vic	Вик{50.22:0000020030040200430402003004}	Вік			Вік	base	Вік|Віка|Віку|Віка	fallback	m	0	
-Npc/STR_NNpcName|cat00	Bob	Боб{50.22:0000020030040200430402003004}	Боб			Боб	base	Боб|Боба|Бобу|Боба	fallback	m	0	
-Npc/STR_NNpcName|cat01	Mitzi	Митци	Мітці			Мітці	base		fallback		0	
-Npc/STR_NNpcName|cat02	Rosie	Рози	Розі			Розі	base		fallback		0	
-Npc/STR_NNpcName|cat03	Olivia	Оливи{50.22:02004f0402004e040200380402003804}	Олівія			Олівія	base	Олівія|Олівію|Олівії|Олівії	fallback	f	0	
-Npc/STR_NNpcName|cat04	Kiki	Кики	Кікі			Кікі	base		fallback		0	
-Npc/STR_NNpcName|cat05	Tangy	Тэнджи	Тенджи			Тенджи	base		fallback		0	
-Npc/STR_NNpcName|cat06	Punchy	Панчи	Панчи			Панчи	base		fallback		0	
-Npc/STR_NNpcName|cat07	Purrl	Перл	Перл			Перл	base		fallback		0	
-Npc/STR_NNpcName|cat08	Moe	Моэ	Мое			Мое	base		fallback		0	
-Npc/STR_NNpcName|cat09	Kabuki	Кабуки	Кабукі			Кабукі	base		fallback		0	
-Npc/STR_NNpcName|cat10	Kid Cat	Кид{50.22:0000020030040200430402003004} Кэт{50.22:0000020030040200430402003004}	Кід Кет			Кід Кет	base	Кід|Кіда|Кіду|Кіда ; Кет|Кета|Кету|Кета	fallback	m	0	
-Npc/STR_NNpcName|cat11	Monique	Моник	Монік			Монік	base		fallback		0	
-Npc/STR_NNpcName|cat12	Tabby	Тэбби	Теббі			Теббі	base		fallback		0	
-Npc/STR_NNpcName|cat13	Stinky	Стинки	Стінкі			Стінкі	base		fallback		0	
-Npc/STR_NNpcName|cat14	Kitty	Китти	Кітті			Кітті	base		fallback		0	
-Npc/STR_NNpcName|cat15	Tom	Том{50.22:0000020030040200430402003004}	Том			Том	base	Том|Тома|Тому|Тома	fallback	m	0	
-Npc/STR_NNpcName|cat16	Merry	Мерри	Меррі			Меррі	base		fallback		0	
-Npc/STR_NNpcName|cat17	Felicity	Фелисити	Фелісіті			Фелісіті	base		fallback		0	
-Npc/STR_NNpcName|cat18	Lolly	Лолли	Лоллі			Лоллі	base		fallback		0	
-Npc/STR_NNpcName|cat19	Ankha	Анк{50.22:02003004020043040200350402003804}	Анка			Анка	base	Анка|Анку|Анкі|Анки	fallback	f	0	
-Npc/STR_NNpcName|cat20	Rudy	Руди	Руді			Руді	base		fallback		0	
-Npc/STR_NNpcName|cat21	Katt	Кэт	Кет			Кет	base		fallback		0	
-Npc/STR_NNpcName|cat23	Raymond	Реймонд{50.22:0000020030040200430402003004}	Реймонд			Реймонд	base	Реймонд|Реймонда|Реймонду|Реймонда	fallback	m	0	
-Npc/STR_NNpcName|cbr00	Bluebear	Блюбеар	Блюбеар			Блюбеар	base		fallback		0	
-Npc/STR_NNpcName|cbr01	Maple	Мейпл	Мейпл			Мейпл	base		fallback		0	
-Npc/STR_NNpcName|cbr02	Poncho	Пончо	Пончо			Пончо	base		fallback		0	
-Npc/STR_NNpcName|cbr03	Pudge	Падж{50.22:0000020030040200430402003004}	Падж			Падж	base	Падж|Паджа|Паджу|Паджа	fallback	m	0	
-Npc/STR_NNpcName|cbr04	Kody	Коди	Коді			Коді	base		fallback		0	
-Npc/STR_NNpcName|cbr05	Stitches	Стичес{50.22:0000020030040200430402003004}	Стічес			Стічес	base	Стічес|Стічеса|Стічесу|Стічеса	fallback	m	0	
-Npc/STR_NNpcName|cbr06	Vladimir	Владимир{50.22:0000020030040200430402003004}	Владімір			Владімір	base	Владімір|Владіміра|Владіміру|Владіміра	fallback	m	0	
-Npc/STR_NNpcName|cbr07	Murphy	Мерфи	Мерфі			Мерфі	base		fallback		0	
-Npc/STR_NNpcName|cbr09	Olive	Олив	Олів			Олів	base		fallback		0	
-Npc/STR_NNpcName|cbr10	Cheri	Шери	Шері			Шері	base		fallback		0	
-Npc/STR_NNpcName|cbr13	June	Джун	Джун			Джун	base		fallback		0	
-Npc/STR_NNpcName|cbr14	Pekoe	Пеко	Пеко			Пеко	base		fallback		0	
-Npc/STR_NNpcName|cbr15	Chester	Честер{50.22:0000020030040200430402003004}	Честер			Честер	base	Честер|Честера|Честеру|Честера	fallback	m	0	
-Npc/STR_NNpcName|cbr16	Barold	Барольд{50.22:0000020030040200430402003004}	Барольд			Барольд	base	Барольд|Барольда|Барольду|Барольда	fallback	m	0	
-Npc/STR_NNpcName|cbr17	Tammy	Тамми	Таммі			Таммі	base		fallback		0	
-Npc/STR_NNpcName|cbr18	Marty	Марти	Марті			Марті	base		fallback		0	
-Npc/STR_NNpcName|cbr19	Judy	Джуди	Джуді			Джуді	base		fallback		0	
-Npc/STR_NNpcName|chn00	Goose	Гус{50.22:0000020030040200430402003004}	Гус			Гус	base	Гус|Гуса|Гусу|Гуса	fallback	m	0	
-Npc/STR_NNpcName|chn01	Benedict	Бенедикт{50.22:0000020030040200430402003004}	Бенедікт			Бенедікт	base	Бенедікт|Бенедікта|Бенедікту|Бенедікта	fallback	m	0	
-Npc/STR_NNpcName|chn02	Egbert	Эгберт{50.22:0000020030040200430402003004}	Егберт			Егберт	base	Егберт|Егберта|Егберту|Егберта	fallback	m	0	
-Npc/STR_NNpcName|chn05	Ava	Ав{50.22:02003004020043040200350402004b04}	Ава			Ава	base	Ава|Аву|Аві|Ави	fallback	f	0	
-Npc/STR_NNpcName|chn09	Becky	Бекки	Беккі			Беккі	base		fallback		0	
-Npc/STR_NNpcName|chn10	Plucky	Плаки	Плакі			Плакі	base		fallback		0	
-Npc/STR_NNpcName|chn11	Knox	Нокс{50.22:0000020030040200430402003004}	Нокс			Нокс	base	Нокс|Нокса|Ноксу|Нокса	fallback	m	0	
-Npc/STR_NNpcName|chn12	Broffina	Броффин{50.22:02003004020043040200350402004b04}	Броффіна			Броффіна	base	Броффіна|Броффіну|Броффіні|Броффіни	fallback	f	0	
-Npc/STR_NNpcName|chn13	Ken	Кен{50.22:0000020030040200430402003004}	Кен			Кен	base	Кен|Кена|Кену|Кена	fallback	m	0	
-Npc/STR_NNpcName|cow00	Patty	Пэтти	Петті			Петті	base		fallback		0	
-Npc/STR_NNpcName|cow01	Tipper	Типпер	Тіппер			Тіппер	base		fallback		0	
-Npc/STR_NNpcName|cow06	Norma	Норм{50.22:02003004020043040200350402004b04}	Норма			Норма	base	Норма|Норму|Нормі|Норми	fallback	f	0	
-Npc/STR_NNpcName|cow07	Naomi	Наоми	Наомі			Наомі	base		fallback		0	
-Npc/STR_NNpcName|crd00	Alfonso	Альфонсо	Альфонсо			Альфонсо	base		fallback		0	
-Npc/STR_NNpcName|crd01	Alli	Элли	Еллі			Еллі	base		fallback		0	
-Npc/STR_NNpcName|crd02	Boots	Бутс{50.22:0000020030040200430402003004}	Бутс			Бутс	base	Бутс|Бутса|Бутсу|Бутса	fallback	m	0	
-Npc/STR_NNpcName|crd04	Del	Дел{50.22:0000020030040200430402003004}	Дел			Дел	base	Дел|Дела|Делу|Дела	fallback	m	0	
-Npc/STR_NNpcName|crd05	Roswell	Розуэлл{50.22:0000020030040200430402003004}	Розвелл			Розвелл	base	Розвелл|Розвелла|Розвеллу|Розвелла	fallback	m	0	
-Npc/STR_NNpcName|crd06	Sly	Сла{50.22:0200390402004f0402004e0402004f04}	Слай			Слай	base	Слай|Слая|Слаю|Слая	fallback		0	
-Npc/STR_NNpcName|crd07	Gayle	Гейл	Гейл			Гейл	base		fallback		0	
-Npc/STR_NNpcName|crd08	Drago	Драго	Драго			Драго	base		fallback		0	
-Npc/STR_NNpcName|der00	Fauna	Фаун{50.22:02003004020043040200350402004b04}	Фауна			Фауна	base	Фауна|Фауну|Фауні|Фауни	fallback	f	0	
-Npc/STR_NNpcName|der01	Bam	Бам{50.22:0000020030040200430402003004}	Бам			Бам	base	Бам|Бама|Баму|Бама	fallback	m	0	
-Npc/STR_NNpcName|der02	Zell	Зелл{50.22:0000020030040200430402003004}	Зелл			Зелл	base	Зелл|Зелла|Зеллу|Зелла	fallback	m	0	
-Npc/STR_NNpcName|der03	Bruce	Брюс{50.22:0000020030040200430402003004}	Брюс			Брюс	base	Брюс|Брюса|Брюсу|Брюса	fallback	m	0	
-Npc/STR_NNpcName|der04	Deirdre	Дейрдре	Дейрдре			Дейрдре	base		fallback		0	
-Npc/STR_NNpcName|der05	Lopez	Лопес{50.22:0000020030040200430402003004}	Лопес			Лопес	base	Лопес|Лопеса|Лопесу|Лопеса	fallback	m	0	
-Npc/STR_NNpcName|der06	Fuchsia	Фукси{50.22:02004f0402004e040200380402003804}	Фуксія			Фуксія	base	Фуксія|Фуксію|Фуксії|Фуксії	fallback	f	0	
-Npc/STR_NNpcName|der07	Beau	Бью	Бью			Бью	base		fallback		0	
-Npc/STR_NNpcName|der08	Diana	Диан{50.22:02003004020043040200350402004b04}	Діана			Діана	base	Діана|Діану|Діані|Діани	fallback	f	0	
-Npc/STR_NNpcName|der09	Erik	Эрик{50.22:0000020030040200430402003004}	Ерік			Ерік	base	Ерік|Еріка|Еріку|Еріка	fallback	m	0	
-Npc/STR_NNpcName|der10	Chelsea	Челси	Челсі			Челсі	base		fallback		0	
-Npc/STR_NNpcName|der11	Shino	Сино	Сіно			Сіно	base		fallback		0	
-Npc/STR_NNpcName|der12	Mineru	Минеру	Мінеру			Мінеру	base		fallback		0	
-Npc/STR_NNpcName|dog00	Goldie	Голди	Голді			Голді	base		fallback		0	
-Npc/STR_NNpcName|dog01	Butch	Бутч{50.22:0000020030040200430402003004}	Бутч			Бутч	base	Бутч|Бутча|Бутчу|Бутча	fallback	m	0	
-Npc/STR_NNpcName|dog02	Lucky	Лаки	Лакі			Лакі	base		fallback		0	
-Npc/STR_NNpcName|dog03	Biskit	Бискит{50.22:0000020030040200430402003004}	Біскіт			Біскіт	base	Біскіт|Біскіта|Біскіту|Біскіта	fallback	m	0	
-Npc/STR_NNpcName|dog04	Bones	Боунс{50.22:0000020030040200430402003004}	Боунс			Боунс	base	Боунс|Боунса|Боунсу|Боунса	fallback	m	0	
-Npc/STR_NNpcName|dog05	Portia	Порци{50.22:02004f0402004e040200380402003804}	Порція			Порція	base	Порція|Порцію|Порції|Порції	fallback	f	0	
-Npc/STR_NNpcName|dog06	Walker	Уокер{50.22:0000020030040200430402003004}	Вокер			Вокер	base	Вокер|Вокера|Вокеру|Вокера	fallback	m	0	
-Npc/STR_NNpcName|dog07	Daisy	Дейзи	Дейзі			Дейзі	base		fallback		0	
-Npc/STR_NNpcName|dog08	Cookie	Куки	Кукі			Кукі	base		fallback		0	
-Npc/STR_NNpcName|dog09	Maddie	Мэдди	Медді			Медді	base		fallback		0	
-Npc/STR_NNpcName|dog10	Bea	Бе{50.22:02003004020043040200350402003804}	Беа			Беа	base	Беа|Беу|Беі|Беи	fallback	f	0	
-Npc/STR_NNpcName|dog11	Frett	Фретт{50.22:0000020030040200430402003004}	Фретт			Фретт	base	Фретт|Фретта|Фретту|Фретта	fallback	m	0	
-Npc/STR_NNpcName|dog14	Mac	Мак{50.22:0000020030040200430402003004}	Мак			Мак	base	Мак|Мака|Маку|Мака	fallback	m	0	
-Npc/STR_NNpcName|dog15	Marcel	Марсел{50.22:02004c0402004f0402004e0402004f04}	Марсель			Марсель	base	Марсель|Марселя|Марселю|Марселя	fallback		0	
-Npc/STR_NNpcName|dog16	Benjamin	Бернардо					base		fallback		0	ru_renamed: Бернардо
-Npc/STR_NNpcName|dog17	Cherry	Черри	Черрі			Черрі	base		fallback		0	
-Npc/STR_NNpcName|dog18	Shep	Шеп{50.22:0000020030040200430402003004}	Шеп			Шеп	base	Шеп|Шепа|Шепу|Шепа	fallback	m	0	
-Npc/STR_NNpcName|duk00	Bill	Билл{50.22:0000020030040200430402003004}	Білл			Білл	base	Білл|Білла|Біллу|Білла	fallback	m	0	
-Npc/STR_NNpcName|duk01	Joey	Джоуи	Джоуї			Джоуї	base		fallback		0	
-Npc/STR_NNpcName|duk02	Pate	Пэйт	Пейт			Пейт	base		fallback		0	
-Npc/STR_NNpcName|duk03	Maelle	Маэль	Маель			Маель	base		fallback		0	
-Npc/STR_NNpcName|duk04	Deena	Дин{50.22:02003004020043040200350402004b04}	Діна			Діна	base	Діна|Діну|Діні|Діни	fallback	f	0	
-Npc/STR_NNpcName|duk05	Pompom	Помпом	Помпом			Помпом	base		fallback		0	
-Npc/STR_NNpcName|duk06	Mallary	Мэллари	Мелларі			Мелларі	base		fallback		0	
-Npc/STR_NNpcName|duk07	Freckles	Фреклс	Фреклс			Фреклс	base		fallback		0	
-Npc/STR_NNpcName|duk08	Derwin	Дервин{50.22:0000020030040200430402003004}	Дервін			Дервін	base	Дервін|Дервіна|Дервіну|Дервіна	fallback	m	0	
-Npc/STR_NNpcName|duk09	Drake	Дрейк{50.22:0000020030040200430402003004}	Дрейк			Дрейк	base	Дрейк|Дрейка|Дрейку|Дрейка	fallback	m	0	
-Npc/STR_NNpcName|duk10	Scoot	Скут{50.22:0000020030040200430402003004}	Скут			Скут	base	Скут|Скута|Скуту|Скута	fallback	m	0	
-Npc/STR_NNpcName|duk11	Weber	Вебер{50.22:0000020030040200430402003004}	Вебер			Вебер	base	Вебер|Вебера|Веберу|Вебера	fallback	m	0	
-Npc/STR_NNpcName|duk12	Miranda	Миранд{50.22:02003004020043040200350402004b04}	Міранда			Міранда	base	Міранда|Міранду|Міранді|Міранди	fallback	f	0	
-Npc/STR_NNpcName|duk13	Ketchup	Кетчуп	Кетчуп			Кетчуп	base		fallback		0	
-Npc/STR_NNpcName|duk15	Gloria	Глори{50.22:02004f0402004e040200380402003804}	Глорія			Глорія	base	Глорія|Глорію|Глорії|Глорії	fallback	f	0	
-Npc/STR_NNpcName|duk16	Molly	Молли	Моллі			Моллі	base		fallback		0	
-Npc/STR_NNpcName|duk17	Quillson	Квилсон{50.22:0000020030040200430402003004}	Квілсон			Квілсон	base	Квілсон|Квілсона|Квілсону|Квілсона	fallback	m	0	
-Npc/STR_NNpcName|elp00	Opal	Опал	Опал			Опал	base		fallback		0	
-Npc/STR_NNpcName|elp01	Dizzy	Диззи	Діззі			Діззі	base		fallback		0	
-Npc/STR_NNpcName|elp03	Eloise	Элоиз{50.22:02003004020043040200350402004b04}	Елоїза			Елоїза	base	Елоїза|Елоїзу|Елоїзі|Елоїзи	fallback	f	0	
-Npc/STR_NNpcName|elp04	Margie	Марджи	Марджи			Марджи	base		fallback		0	
-Npc/STR_NNpcName|elp05	Paolo	Паоло	Паоло			Паоло	base		fallback		0	
-Npc/STR_NNpcName|elp06	Axel	Аксел{50.22:02004c0402004f0402004e0402004f04}	Аксель			Аксель	base	Аксель|Акселя|Акселю|Акселя	fallback		0	
-Npc/STR_NNpcName|elp07	Ellie	Элл{50.22:02003004020043040200350402004b04}	Елла			Елла	base	Елла|Еллу|Еллі|Елли	fallback	f	0	
-Npc/STR_NNpcName|elp09	Tucker	Такер{50.22:0000020030040200430402003004}	Такер			Такер	base	Такер|Такера|Такеру|Такера	fallback	m	0	
-Npc/STR_NNpcName|elp10	Tia	Ти{50.22:02003004020043040200350402003804}	Тіа			Тіа	base	Тіа|Тіу|Тіі|Тіи	fallback	f	0	
-Npc/STR_NNpcName|elp11	Chai	Чай	Чай			Чай	base		fallback		0	
-Npc/STR_NNpcName|elp12	Cyd	Сид{50.22:0000020030040200430402003004}	Сід			Сід	base	Сід|Сіда|Сіду|Сіда	fallback	m	0	
-Npc/STR_NNpcName|flg00	Lily	Лили	Лілі			Лілі	base		fallback		0	
-Npc/STR_NNpcName|flg01	Ribbot	Риббот{50.22:0000020030040200430402003004}	Ріббот			Ріббот	base	Ріббот|Ріббота|Рібботу|Ріббота	fallback	m	0	
-Npc/STR_NNpcName|flg02	Frobert	Фроберт{50.22:0000020030040200430402003004}	Фроберт			Фроберт	base	Фроберт|Фроберта|Фроберту|Фроберта	fallback	m	0	
-Npc/STR_NNpcName|flg03	Camofrog	Камофрог{50.22:0000020030040200430402003004}	Камофрог			Камофрог	base	Камофрог|Камофрога|Камофрогу|Камофрога	fallback	m	0	
-Npc/STR_NNpcName|flg04	Drift	Дрифт{50.22:0000020030040200430402003004}	Дріфт			Дріфт	base	Дріфт|Дріфта|Дріфту|Дріфта	fallback	m	0	
-Npc/STR_NNpcName|flg06	Puddles	Ренат{50.22:02003004020043040200350402004b04}					base		fallback	f	0	ru_renamed: Рената
-Npc/STR_NNpcName|flg07	Jeremiah	Джереми{50.22:02004f0402004e040200350402003804}	Джеремія			Джеремія	base	Джеремія|Джеремію|Джеремії|Джеремії	fallback	f	0	
-Npc/STR_NNpcName|flg09	Tad	Тэд{50.22:0000020030040200430402003004}	Тед			Тед	base	Тед|Теда|Теду|Теда	fallback	m	0	
-Npc/STR_NNpcName|flg10	Cousteau	Кусто	Кусто			Кусто	base		fallback		0	
-Npc/STR_NNpcName|flg11	Huck	Хак{50.22:0000020030040200430402003004}	Гак			Гак	base	Гак|Гака|Гаку|Гака	fallback	m	0	
-Npc/STR_NNpcName|flg12	Prince	Принс{50.22:0000020030040200430402003004}	Прінс			Прінс	base	Прінс|Прінса|Прінсу|Прінса	fallback	m	0	
-Npc/STR_NNpcName|flg13	Jambette	Джембет	Джембет			Джембет	base		fallback		0	
-Npc/STR_NNpcName|flg15	Raddle	Рэддл{50.22:0000020030040200430402003004}	Реддл			Реддл	base	Реддл|Реддла|Реддлу|Реддла	fallback	m	0	
-Npc/STR_NNpcName|flg16	Gigi	Джиджи	Джиджи			Джиджи	base		fallback		0	
-Npc/STR_NNpcName|flg17	Croque	Крок{50.22:0000020030040200430402003004}	Крок			Крок	base	Крок|Крока|Кроку|Крока	fallback	m	0	
-Npc/STR_NNpcName|flg18	Diva	Див{50.22:02003004020043040200350402004b04}	Діва			Діва	base	Діва|Діву|Діві|Діви	fallback	f	0	
-Npc/STR_NNpcName|flg19	Henry	Генри	Генрі			Генрі	base		fallback		0	
-Npc/STR_NNpcName|goa00	Chevre	Шевр	Шевр			Шевр	base		fallback		0	
-Npc/STR_NNpcName|goa01	Nan	Нань	Нань			Нань	base		fallback		0	
-Npc/STR_NNpcName|goa02	Billy	Билли	Біллі			Біллі	base		fallback		0	
-Npc/STR_NNpcName|goa04	Gruff	Графф{50.22:0000020030040200430402003004}	Графф			Графф	base	Графф|Граффа|Граффу|Граффа	fallback	m	0	
-Npc/STR_NNpcName|goa06	Velma	Велм{50.22:02003004020043040200350402004b04}	Велма			Велма	base	Велма|Велму|Велмі|Велми	fallback	f	0	
-Npc/STR_NNpcName|goa07	Kidd	Кидд{50.22:0000020030040200430402003004}	Кідд			Кідд	base	Кідд|Кідда|Кідду|Кідда	fallback	m	0	
-Npc/STR_NNpcName|goa08	Pashmina	Пашмин{50.22:02003004020043040200350402004b04}	Пашміна			Пашміна	base	Пашміна|Пашміну|Пашміні|Пашміни	fallback	f	0	
-Npc/STR_NNpcName|goa09	Sherb	Шерб{50.22:0000020030040200430402003004}	Шерб			Шерб	base	Шерб|Шерба|Шербу|Шерба	fallback	m	0	
-Npc/STR_NNpcName|gor00	Cesar	Цезар{50.22:02004c0402004f0402004e0402004f04}	Цезарь			Цезарь	base	Цезарь|Цезаря|Цезарю|Цезаря	fallback		0	
-Npc/STR_NNpcName|gor01	Peewee	Пиви	Піві			Піві	base		fallback		0	
-Npc/STR_NNpcName|gor02	Boone	Бун{50.22:0000020030040200430402003004}	Бун			Бун	base	Бун|Буна|Буну|Буна	fallback	m	0	
-Npc/STR_NNpcName|gor04	Louie	Луи	Луї			Луї	base		fallback		0	
-Npc/STR_NNpcName|gor05	Boyd	Бойд{50.22:0000020030040200430402003004}	Бойд			Бойд	base	Бойд|Бойда|Бойду|Бойда	fallback	m	0	
-Npc/STR_NNpcName|gor07	Violet	Конг{50.22:02003004020043040200350402003804}					base		fallback	f	0	ru_renamed: Конга
-Npc/STR_NNpcName|gor08	Al	Эл{50.22:0000020030040200430402003004}	Ел			Ел	base	Ел|Ела|Елу|Ела	fallback	m	0	
-Npc/STR_NNpcName|gor09	Rocket	Рокет	Рокет			Рокет	base		fallback		0	
-Npc/STR_NNpcName|gor10	Hans	Ганс{50.22:0000020030040200430402003004}	Ганс			Ганс	base	Ганс|Ганса|Гансу|Ганса	fallback	m	0	
-Npc/STR_NNpcName|gor11	Rilla	Рилл{50.22:02003004020043040200350402004b04}	Рілла			Рілла	base	Рілла|Ріллу|Ріллі|Рілли	fallback	f	0	
-Npc/STR_NNpcName|ham00	Hamlet	Гамлет{50.22:0000020030040200430402003004}	Гамлет			Гамлет	base	Гамлет|Гамлета|Гамлету|Гамлета	fallback	m	0	
-Npc/STR_NNpcName|ham01	Apple	Эпл	Епл			Епл	base		fallback		0	
-Npc/STR_NNpcName|ham02	Graham	Грэм{50.22:0000020030040200430402003004}	Грем			Грем	base	Грем|Грема|Грему|Грема	fallback	m	0	
-Npc/STR_NNpcName|ham03	Rodney	Родни	Родні			Родні	base		fallback		0	
-Npc/STR_NNpcName|ham04	Soleil	Солей	Солей			Солей	base		fallback		0	
-Npc/STR_NNpcName|ham05	Clay	Клэ{50.22:0200390402004f0402004e0402004f04}	Клей			Клей	base	Клей|Клея|Клею|Клея	fallback		0	
-Npc/STR_NNpcName|ham06	Flurry	Фларри	Фларрі			Фларрі	base		fallback		0	
-Npc/STR_NNpcName|ham07	Hamphrey	Хэмфри	Гемфрі			Гемфрі	base		fallback		0	
-Npc/STR_NNpcName|ham09	Marlo	Марло	Марло			Марло	base		fallback		0	
-Npc/STR_NNpcName|hip00	Rocco	Рокко	Рокко			Рокко	base		fallback		0	
-Npc/STR_NNpcName|hip02	Bubbles	Баблс	Баблс			Баблс	base		fallback		0	
-Npc/STR_NNpcName|hip03	Bertha	Берт{50.22:02003004020043040200350402004b04}	Берта			Берта	base	Берта|Берту|Берті|Берти	fallback	f	0	
-Npc/STR_NNpcName|hip04	Biff	Бифф{50.22:0000020030040200430402003004}	Біфф			Біфф	base	Біфф|Біффа|Біффу|Біффа	fallback	m	0	
-Npc/STR_NNpcName|hip05	Bitty	Битти	Бітті			Бітті	base		fallback		0	
-Npc/STR_NNpcName|hip08	Harry	Гарри	Гаррі			Гаррі	base		fallback		0	
-Npc/STR_NNpcName|hip09	Hippeux	Гиппо	Гіппо			Гіппо	base		fallback		0	
-Npc/STR_NNpcName|hrs00	Buck	Бак{50.22:0000020030040200430402003004}	Бак			Бак	base	Бак|Бака|Баку|Бака	fallback	m	0	
-Npc/STR_NNpcName|hrs01	Victoria	Виктори{50.22:02004f0402004e040200380402003804}	Вікторія			Вікторія	base	Вікторія|Вікторію|Вікторії|Вікторії	fallback	f	0	
-Npc/STR_NNpcName|hrs02	Savannah	Саванн{50.22:02003004020043040200350402004b04}	Саванна			Саванна	base	Саванна|Саванну|Саванні|Саванни	fallback	f	0	
-Npc/STR_NNpcName|hrs03	Elmer	Элмер{50.22:0000020030040200430402003004}	Елмер			Елмер	base	Елмер|Елмера|Елмеру|Елмера	fallback	m	0	
-Npc/STR_NNpcName|hrs04	Roscoe	Роско	Роско			Роско	base		fallback		0	
-Npc/STR_NNpcName|hrs05	Winnie	Винни	Вінні			Вінні	base		fallback		0	
-Npc/STR_NNpcName|hrs06	Ed	Эд{50.22:0000020030040200430402003004}	Ед			Ед	base	Ед|Еда|Еду|Еда	fallback	m	0	
-Npc/STR_NNpcName|hrs07	Cleo	Клео	Клео			Клео	base		fallback		0	
-Npc/STR_NNpcName|hrs08	Peaches	Пичес	Пічес			Пічес	base		fallback		0	
-Npc/STR_NNpcName|hrs09	Annalise	Лиз{50.22:02003004020043040200350402004b04}	Ліза			Ліза	base	Ліза|Лізу|Лізі|Лізи	fallback	f	0	
-Npc/STR_NNpcName|hrs10	Clyde	Клайд{50.22:0000020030040200430402003004}	Клайд			Клайд	base	Клайд|Клайда|Клайду|Клайда	fallback	m	0	
-Npc/STR_NNpcName|hrs11	Colton	Колтон{50.22:0000020030040200430402003004}	Колтон			Колтон	base	Колтон|Колтона|Колтону|Колтона	fallback	m	0	
-Npc/STR_NNpcName|hrs12	Papi	Папи	Папі			Папі	base		fallback		0	
-Npc/STR_NNpcName|hrs13	Julian	Джулиан{50.22:0000020030040200430402003004}	Джуліан			Джуліан	base	Джуліан|Джуліана|Джуліану|Джуліана	fallback	m	0	
-Npc/STR_NNpcName|hrs16	Reneigh	Рени	Рені			Рені	base		fallback		0	
-Npc/STR_NNpcName|kal00	Yuka	Юк{50.22:02003004020043040200350402003804}	Юка			Юка	base	Юка|Юку|Юкі|Юки	fallback	f	0	
-Npc/STR_NNpcName|kal01	Alice	Алис{50.22:02003004020043040200350402004b04}	Аліса			Аліса	base	Аліса|Алісу|Алісі|Аліси	fallback	f	0	
-Npc/STR_NNpcName|kal02	Melba	Мельб{50.22:02003004020043040200350402004b04}	Мельба			Мельба	base	Мельба|Мельбу|Мельбі|Мельби	fallback	f	0	
-Npc/STR_NNpcName|kal03	Sydney	Сидни	Сідні			Сідні	base		fallback		0	
-Npc/STR_NNpcName|kal04	Gonzo	Гонзо	Гонзо			Гонзо	base		fallback		0	
-Npc/STR_NNpcName|kal05	Ozzie	Оззи	Оззі			Оззі	base		fallback		0	
-Npc/STR_NNpcName|kal07	Faith	Фэйт	Фейт			Фейт	base		fallback		0	
-Npc/STR_NNpcName|kal08	Canberra	Канберр{50.22:02003004020043040200350402004b04}	Канберра			Канберра	base	Канберра|Канберру|Канберрі|Канберри	fallback	f	0	
-Npc/STR_NNpcName|kal09	Lyman	Лайман{50.22:0000020030040200430402003004}	Лайман			Лайман	base	Лайман|Лаймана|Лайману|Лаймана	fallback	m	0	
-Npc/STR_NNpcName|kal10	Eugene	Юджин{50.22:0000020030040200430402003004}	Юджин			Юджин	base	Юджин|Юджина|Юджину|Юджина	fallback	m	0	
-Npc/STR_NNpcName|kgr00	Kitt	Китт	Кітт			Кітт	base		fallback		0	
-Npc/STR_NNpcName|kgr01	Mathilda	Матильд{50.22:02003004020043040200350402004b04}	Матільда			Матільда	base	Матільда|Матільду|Матільді|Матільди	fallback	f	0	
-Npc/STR_NNpcName|kgr02	Carrie	Кэрри	Керрі			Керрі	base		fallback		0	
-Npc/STR_NNpcName|kgr05	Astrid	Астрид	Астрід			Астрід	base		fallback		0	
-Npc/STR_NNpcName|kgr06	Sylvia	Сильви{50.22:02004f0402004e040200380402003804}	Сільвія			Сільвія	base	Сільвія|Сільвію|Сільвії|Сільвії	fallback	f	0	
-Npc/STR_NNpcName|kgr08	Walt	Уолт{50.22:0000020030040200430402003004}	Волт			Волт	base	Волт|Волта|Волту|Волта	fallback	m	0	
-Npc/STR_NNpcName|kgr09	Rooney	Руни	Руні			Руні	base		fallback		0	
-Npc/STR_NNpcName|kgr10	Marcie	Марси	Марсі			Марсі	base		fallback		0	
-Npc/STR_NNpcName|lon00	Bud	Бад{50.22:0000020030040200430402003004}	Бад			Бад	base	Бад|Бада|Баду|Бада	fallback	m	0	
-Npc/STR_NNpcName|lon01	Elvis	Элвис{50.22:0000020030040200430402003004}	Елвіс			Елвіс	base	Елвіс|Елвіса|Елвісу|Елвіса	fallback	m	0	
-Npc/STR_NNpcName|lon02	Rex	Рекс{50.22:0000020030040200430402003004}	Рекс			Рекс	base	Рекс|Рекса|Рексу|Рекса	fallback	m	0	
-Npc/STR_NNpcName|lon04	Leopold	Леопольд{50.22:0000020030040200430402003004}	Леопольд			Леопольд	base	Леопольд|Леопольда|Леопольду|Леопольда	fallback	m	0	
-Npc/STR_NNpcName|lon06	Mott	Мотт{50.22:0000020030040200430402003004}	Мотт			Мотт	base	Мотт|Мотта|Мотту|Мотта	fallback	m	0	
-Npc/STR_NNpcName|lon07	Rory	Рори	Рорі			Рорі	base		fallback		0	
-Npc/STR_NNpcName|lon08	Lionel	Лайонел{50.22:0000020030040200430402003004}	Лайонел			Лайонел	base	Лайонел|Лайонела|Лайонелу|Лайонела	fallback	m	0	
-Npc/STR_NNpcName|mnk01	Nana	Нан{50.22:02003004020043040200350402004b04}	Нана			Нана	base	Нана|Нану|Нані|Нани	fallback	f	0	
-Npc/STR_NNpcName|mnk02	Simon	Саймон{50.22:0000020030040200430402003004}	Саймон			Саймон	base	Саймон|Саймона|Саймону|Саймона	fallback	m	0	
-Npc/STR_NNpcName|mnk03	Tammi	Тэмми	Теммі			Теммі	base		fallback		0	
-Npc/STR_NNpcName|mnk04	Monty	Монти	Монті			Монті	base		fallback		0	
-Npc/STR_NNpcName|mnk05	Elise	Элиз{50.22:02003004020043040200350402004b04}	Еліза			Еліза	base	Еліза|Елізу|Елізі|Елізи	fallback	f	0	
-Npc/STR_NNpcName|mnk06	Flip	Флип{50.22:0000020030040200430402003004}	Фліп			Фліп	base	Фліп|Фліпа|Фліпу|Фліпа	fallback	m	0	
-Npc/STR_NNpcName|mnk07	Shari	Шари	Шарі			Шарі	base		fallback		0	
-Npc/STR_NNpcName|mnk08	Deli	Дели	Делі			Делі	base		fallback		0	
-Npc/STR_NNpcName|mnk09	Tiansheng	Тяньшэн{50.22:0000020030040200430402003004}	Тяньшен			Тяньшен	base	Тяньшен|Тяньшена|Тяньшену|Тяньшена	fallback	m	0	
-Npc/STR_NNpcName|mus00	Dora	Дор{50.22:02003004020043040200350402004b04}	Дора			Дора	base	Дора|Дору|Дорі|Дори	fallback	f	0	
-Npc/STR_NNpcName|mus01	Limberg	Лимберг{50.22:0000020030040200430402003004}	Лімберг			Лімберг	base	Лімберг|Лімберга|Лімбергу|Лімберга	fallback	m	0	
-Npc/STR_NNpcName|mus02	Bella	Белл{50.22:02003004020043040200350402004b04}	Белла			Белла	base	Белла|Беллу|Беллі|Белли	fallback	f	0	
-Npc/STR_NNpcName|mus03	Bree	Бри	Брі			Брі	base		fallback		0	
-Npc/STR_NNpcName|mus04	Samson	Самсон{50.22:0000020030040200430402003004}	Самсон			Самсон	base	Самсон|Самсона|Самсону|Самсона	fallback	m	0	
-Npc/STR_NNpcName|mus05	Rod	Род{50.22:0000020030040200430402003004}	Род			Род	base	Род|Рода|Роду|Рода	fallback	m	0	
-Npc/STR_NNpcName|mus08	Candi	Кэнди	Кенді			Кенді	base		fallback		0	
-Npc/STR_NNpcName|mus09	Rizzo	Риццо	Ріццо			Ріццо	base		fallback		0	
-Npc/STR_NNpcName|mus10	Anicotti	Аникотти	Анікотті			Анікотті	base		fallback		0	
-Npc/STR_NNpcName|mus12	Broccolo	Брокколо	Брокколо			Брокколо	base		fallback		0	
-Npc/STR_NNpcName|mus14	Moose	Муз{50.22:0000020030040200430402003004}	Муз			Муз	base	Муз|Муза|Музу|Муза	fallback	m	0	
-Npc/STR_NNpcName|mus15	Bettina	Беттин{50.22:02003004020043040200350402004b04}	Беттіна			Беттіна	base	Беттіна|Беттіну|Беттіні|Беттіни	fallback	f	0	
-Npc/STR_NNpcName|mus16	Greta	Грет{50.22:02003004020043040200350402004b04}	Грета			Грета	base	Грета|Грету|Греті|Грети	fallback	f	0	
-Npc/STR_NNpcName|mus17	Penelope	Адел{50.22:02003004020043040200350402004b04}					base		fallback	f	0	ru_renamed: Адела
-Npc/STR_NNpcName|mus18	Chadder	Чаддер{50.22:0000020030040200430402003004}	Чаддер			Чаддер	base	Чаддер|Чаддера|Чаддеру|Чаддера	fallback	m	0	
-Npc/STR_NNpcName|mus19	Petri	Петри	Петрі			Петрі	base		fallback		0	
-Npc/STR_NNpcName|ocp00	Octavian	Октавиан{50.22:0000020030040200430402003004}	Октавіан			Октавіан	base	Октавіан|Октавіана|Октавіану|Октавіана	fallback	m	0	
-Npc/STR_NNpcName|ocp01	Marina	Марин{50.22:02003004020043040200350402004b04}	Маріна			Маріна	base	Маріна|Маріну|Маріні|Маріни	fallback	f	0	
-Npc/STR_NNpcName|ocp02	Zucker	Цукер{50.22:0000020030040200430402003004}	Цукер			Цукер	base	Цукер|Цукера|Цукеру|Цукера	fallback	m	0	
-Npc/STR_NNpcName|ocp04	Cephalobot	Цефалобот{50.22:0000020030040200430402003004}	Цефалобот			Цефалобот	base	Цефалобот|Цефалобота|Цефалоботу|Цефалобота	fallback	m	0	
-Npc/STR_NNpcName|ost00	Queenie	Квини	Квіні			Квіні	base		fallback		0	
-Npc/STR_NNpcName|ost01	Gladys	Глэдис	Гледіс			Гледіс	base		fallback		0	
-Npc/STR_NNpcName|ost02	Sandy	Сэнди	Сенді			Сенді	base		fallback		0	
-Npc/STR_NNpcName|ost03	Sprocket	Спрокет{50.22:0000020030040200430402003004}	Спрокет			Спрокет	base	Спрокет|Спрокета|Спрокету|Спрокета	fallback	m	0	
-Npc/STR_NNpcName|ost04	Rio	Рио	Ріо			Ріо	base		fallback		0	
-Npc/STR_NNpcName|ost05	Julia	Джули{50.22:02004f0402004e040200380402003804}	Джулія			Джулія	base	Джулія|Джулію|Джулії|Джулії	fallback	f	0	
-Npc/STR_NNpcName|ost06	Cranston	Крэнстон{50.22:0000020030040200430402003004}	Кренстон			Кренстон	base	Кренстон|Кренстона|Кренстону|Кренстона	fallback	m	0	
-Npc/STR_NNpcName|ost07	Phil	Фил{50.22:0000020030040200430402003004}	Філ			Філ	base	Філ|Філа|Філу|Філа	fallback	m	0	
-Npc/STR_NNpcName|ost08	Blanche	Бланш	Бланш			Бланш	base		fallback		0	
-Npc/STR_NNpcName|ost09	Flora	Флор{50.22:02003004020043040200350402004b04}	Флора			Флора	base	Флора|Флору|Флорі|Флори	fallback	f	0	
-Npc/STR_NNpcName|ost10	Phoebe	Фиби	Фібі			Фібі	base		fallback		0	
-Npc/STR_NNpcName|pbr00	Apollo	Аполло	Аполло			Аполло	base		fallback		0	
-Npc/STR_NNpcName|pbr01	Amelia	Амели{50.22:02004f0402004e040200380402003804}	Амелія			Амелія	base	Амелія|Амелію|Амелії|Амелії	fallback	f	0	
-Npc/STR_NNpcName|pbr02	Pierce	Пирс{50.22:0000020030040200430402003004}	Пірс			Пірс	base	Пірс|Пірса|Пірсу|Пірса	fallback	m	0	
-Npc/STR_NNpcName|pbr03	Buzz	Базз{50.22:0000020030040200430402003004}	Базз			Базз	base	Базз|Базза|Баззу|Базза	fallback	m	0	
-Npc/STR_NNpcName|pbr05	Avery	Авери	Авері			Авері	base		fallback		0	
-Npc/STR_NNpcName|pbr06	Frank	Франк{50.22:0000020030040200430402003004}	Франк			Франк	base	Франк|Франка|Франку|Франка	fallback	m	0	
-Npc/STR_NNpcName|pbr07	Sterling	Стерлинг{50.22:0000020030040200430402003004}	Стерлінг			Стерлінг	base	Стерлінг|Стерлінга|Стерлінгу|Стерлінга	fallback	m	0	
-Npc/STR_NNpcName|pbr08	Keaton	Китон{50.22:0000020030040200430402003004}	Кітон			Кітон	base	Кітон|Кітона|Кітону|Кітона	fallback	m	0	
-Npc/STR_NNpcName|pbr09	Celia	Сели{50.22:02004f0402004e040200380402003804}	Селія			Селія	base	Селія|Селію|Селії|Селії	fallback	f	0	
-Npc/STR_NNpcName|pbr10	Quinn	Квинн	Квінн			Квінн	base		fallback		0	
-Npc/STR_NNpcName|pgn00	Aurora	Аврор{50.22:02003004020043040200350402004b04}	Аврора			Аврора	base	Аврора|Аврору|Аврорі|Аврори	fallback	f	0	
-Npc/STR_NNpcName|pgn01	Roald	Роальд{50.22:0000020030040200430402003004}	Роальд			Роальд	base	Роальд|Роальда|Роальду|Роальда	fallback	m	0	
-Npc/STR_NNpcName|pgn02	Cube	Кьюб{50.22:0000020030040200430402003004}	Кьюб			Кьюб	base	Кьюб|Кьюба|Кьюбу|Кьюба	fallback	m	0	
-Npc/STR_NNpcName|pgn03	Hopper	Хоппер{50.22:0000020030040200430402003004}	Гоппер			Гоппер	base	Гоппер|Гоппера|Гопперу|Гоппера	fallback	m	0	
-Npc/STR_NNpcName|pgn04	Friga	Фриг{50.22:02003004020043040200350402003804}	Фріга			Фріга	base	Фріга|Фрігу|Фрігі|Фріги	fallback	f	0	
-Npc/STR_NNpcName|pgn05	Gwen	Гвен	Гвен			Гвен	base		fallback		0	
-Npc/STR_NNpcName|pgn06	Puck	Пак{50.22:0000020030040200430402003004}	Пак			Пак	base	Пак|Пака|Паку|Пака	fallback	m	0	
-Npc/STR_NNpcName|pgn07	Chabwick	Чебвик{50.22:0000020030040200430402003004}	Чебвік			Чебвік	base	Чебвік|Чебвіка|Чебвіку|Чебвіка	fallback	m	0	
-Npc/STR_NNpcName|pgn09	Wade	Уэйд{50.22:0000020030040200430402003004}	Вейд			Вейд	base	Вейд|Вейда|Вейду|Вейда	fallback	m	0	
-Npc/STR_NNpcName|pgn10	Boomer	Бумер{50.22:0000020030040200430402003004}	Бумер			Бумер	base	Бумер|Бумера|Бумеру|Бумера	fallback	m	0	
-Npc/STR_NNpcName|pgn11	Iggly	Игли	Іглі			Іглі	base		fallback		0	
-Npc/STR_NNpcName|pgn12	Tex	Текс{50.22:0000020030040200430402003004}	Текс			Текс	base	Текс|Текса|Тексу|Текса	fallback	m	0	
-Npc/STR_NNpcName|pgn13	Flo	Фло	Фло			Фло	base		fallback		0	
-Npc/STR_NNpcName|pgn14	Sprinkle	Спринкл	Спрінкл			Спрінкл	base		fallback		0	
-Npc/STR_NNpcName|pig00	Curly	Керли	Керлі			Керлі	base		fallback		0	
-Npc/STR_NNpcName|pig01	Truffles	Трафлс	Трафлс			Трафлс	base		fallback		0	
-Npc/STR_NNpcName|pig02	Rasher	Рашер{50.22:0000020030040200430402003004}	Рашер			Рашер	base	Рашер|Рашера|Рашеру|Рашера	fallback	m	0	
-Npc/STR_NNpcName|pig03	Hugh	Хью	Г'ю			Г'ю	base		fallback		0	
-Npc/STR_NNpcName|pig04	Lucy	Люси	Люсі			Люсі	base		fallback		0	
-Npc/STR_NNpcName|pig05	Spork	Крэкл{50.22:0000020030040200430402003004}					base		fallback	m	0	ru_renamed: Крэкл
-Npc/STR_NNpcName|pig08	Cobb	Кобб{50.22:0000020030040200430402003004}	Кобб			Кобб	base	Кобб|Кобба|Коббу|Кобба	fallback	m	0	
-Npc/STR_NNpcName|pig09	Boris	Борис{50.22:0000020030040200430402003004}	Боріс			Боріс	base	Боріс|Боріса|Борісу|Боріса	fallback	m	0	
-Npc/STR_NNpcName|pig10	Maggie	Мэгги	Меггі			Меггі	base		fallback		0	
-Npc/STR_NNpcName|pig11	Peggy	Пегги	Пеггі			Пеггі	base		fallback		0	
-Npc/STR_NNpcName|pig13	Gala	Гал{50.22:02003004020043040200350402004b04}	Гала			Гала	base	Гала|Галу|Галі|Гали	fallback	f	0	
-Npc/STR_NNpcName|pig14	Chops	Чопс{50.22:0000020030040200430402003004}	Чопс			Чопс	base	Чопс|Чопса|Чопсу|Чопса	fallback	m	0	
-Npc/STR_NNpcName|pig15	Kevin	Кевин{50.22:0000020030040200430402003004}	Кевін			Кевін	base	Кевін|Кевіна|Кевіну|Кевіна	fallback	m	0	
-Npc/STR_NNpcName|pig16	Pancetti	Панчетти	Панчетті			Панчетті	base		fallback		0	
-Npc/STR_NNpcName|pig17	Agnes	Агнес	Агнес			Агнес	base		fallback		0	
-Npc/STR_NNpcName|rbt00	Bunnie	Банни	Банні			Банні	base		fallback		0	
-Npc/STR_NNpcName|rbt01	Dotty	Дотти	Дотті			Дотті	base		fallback		0	
-Npc/STR_NNpcName|rbt02	Coco	Коко	Коко			Коко	base		fallback		0	
-Npc/STR_NNpcName|rbt03	Snake	Снейк{50.22:0000020030040200430402003004}	Снейк			Снейк	base	Снейк|Снейка|Снейку|Снейка	fallback	m	0	
-Npc/STR_NNpcName|rbt04	Gaston	Гастон{50.22:0000020030040200430402003004}	Гастон			Гастон	base	Гастон|Гастона|Гастону|Гастона	fallback	m	0	
-Npc/STR_NNpcName|rbt05	Gabi	Габи	Габі			Габі	base		fallback		0	
-Npc/STR_NNpcName|rbt06	Pippy	Пиппи	Піппі			Піппі	base		fallback		0	
-Npc/STR_NNpcName|rbt07	Tiffany	Тиффани	Тіффані			Тіффані	base		fallback		0	
-Npc/STR_NNpcName|rbt08	Genji	Гэндзи					base		fallback		0	ru_renamed: Гэндзи
-Npc/STR_NNpcName|rbt09	Ruby	Руби	Рубі			Рубі	base		fallback		0	
-Npc/STR_NNpcName|rbt10	Doc	Док{50.22:0000020030040200430402003004}	Док			Док	base	Док|Дока|Доку|Дока	fallback	m	0	
-Npc/STR_NNpcName|rbt11	Claude	Клод{50.22:0000020030040200430402003004}	Клод			Клод	base	Клод|Клода|Клоду|Клода	fallback	m	0	
-Npc/STR_NNpcName|rbt12	Francine	Франсин	Франсін			Франсін	base		fallback		0	
-Npc/STR_NNpcName|rbt13	Chrissy	Крисси	Кріссі			Кріссі	base		fallback		0	
-Npc/STR_NNpcName|rbt14	Hopkins	Хопкинс{50.22:0000020030040200430402003004}	Гопкінс			Гопкінс	base	Гопкінс|Гопкінса|Гопкінсу|Гопкінса	fallback	m	0	
-Npc/STR_NNpcName|rbt15	O'Hare	О'Хэар{50.22:0000020030040200430402003004}	О'Геар			О'Геар	base	О'Геар|О'Геара|О'Геару|О'Геара	fallback	m	0	
-Npc/STR_NNpcName|rbt16	Carmen	Кармен	Кармен			Кармен	base		fallback		0	
-Npc/STR_NNpcName|rbt17	Bonbon	Бонбон	Бонбон			Бонбон	base		fallback		0	
-Npc/STR_NNpcName|rbt18	Cole	Коул{50.22:0000020030040200430402003004}	Коул			Коул	base	Коул|Коула|Коулу|Коула	fallback	m	0	
-Npc/STR_NNpcName|rbt19	Mira	Мир{50.22:02003004020043040200350402004b04}	Міра			Міра	base	Міра|Міру|Мірі|Міри	fallback	f	0	
-Npc/STR_NNpcName|rbt20	Toby	Тоби	Тобі			Тобі	base		fallback		0	
-Npc/STR_NNpcName|rbt21	Sasha	Геррит{50.22:0000020030040200430402003004}					base		fallback	m	0	ru_renamed: Геррит
-Npc/STR_NNpcName|rhn00	Tank	Танк{50.22:0000020030040200430402003004}	Танк			Танк	base	Танк|Танка|Танку|Танка	fallback	m	0	
-Npc/STR_NNpcName|rhn01	Rhonda	Ронд{50.22:02003004020043040200350402004b04}	Ронда			Ронда	base	Ронда|Ронду|Ронді|Ронди	fallback	f	0	
-Npc/STR_NNpcName|rhn02	Spike	Спайк{50.22:0000020030040200430402003004}	Спайк			Спайк	base	Спайк|Спайка|Спайку|Спайка	fallback	m	0	
-Npc/STR_NNpcName|rhn04	Hornsby	Хорнсби	Горнсбі			Горнсбі	base		fallback		0	
-Npc/STR_NNpcName|rhn05	Azalea	Азали{50.22:02004f0402004e040200380402003804}	Азалія			Азалія	base	Азалія|Азалію|Азалії|Азалії	fallback	f	0	
-Npc/STR_NNpcName|rhn07	Merengue	Меренг	Меренг			Меренг	base		fallback		0	
-Npc/STR_NNpcName|rhn08	Renée	Рене	Рене			Рене	base		fallback		0	
-Npc/STR_NNpcName|shp00	Vesta	Вест{50.22:02003004020043040200350402004b04}	Веста			Веста	base	Веста|Весту|Весті|Вести	fallback	f	0	
-Npc/STR_NNpcName|shp01	Baabara	Бабар{50.22:02003004020043040200350402004b04}	Бабара			Бабара	base	Бабара|Бабару|Бабарі|Бабари	fallback	f	0	
-Npc/STR_NNpcName|shp02	Eunice	Юнис	Юніс			Юніс	base		fallback		0	
-Npc/STR_NNpcName|shp03	Stella	Стелл{50.22:02003004020043040200350402004b04}	Стелла			Стелла	base	Стелла|Стеллу|Стеллі|Стелли	fallback	f	0	
-Npc/STR_NNpcName|shp04	Cashmere	Кашмир	Кашмір			Кашмір	base		fallback		0	
-Npc/STR_NNpcName|shp07	Willow	Уиллоу	Віллоу			Віллоу	base		fallback		0	
-Npc/STR_NNpcName|shp08	Curlos	Керлос{50.22:0000020030040200430402003004}	Керлос			Керлос	base	Керлос|Керлоса|Керлосу|Керлоса	fallback	m	0	
-Npc/STR_NNpcName|shp09	Wendy	Венди	Венді			Венді	base		fallback		0	
-Npc/STR_NNpcName|shp10	Timbra	Тимбр{50.22:02003004020043040200350402004b04}	Тімбра			Тімбра	base	Тімбра|Тімбру|Тімбрі|Тімбри	fallback	f	0	
-Npc/STR_NNpcName|shp11	Frita	Фрит{50.22:02003004020043040200350402004b04}	Фріта			Фріта	base	Фріта|Фріту|Фріті|Фріти	fallback	f	0	
-Npc/STR_NNpcName|shp12	Muffy	Маффи	Маффі			Маффі	base		fallback		0	
-Npc/STR_NNpcName|shp13	Pietro	Пьетро	Пьетро			Пьетро	base		fallback		0	
-Npc/STR_NNpcName|shp14	Étoile	Этуаль	Етуаль			Етуаль	base		fallback		0	
-Npc/STR_NNpcName|shp15	Dom	Дом{50.22:0000020030040200430402003004}	Дом			Дом	base	Дом|Дома|Дому|Дома	fallback	m	0	
-Npc/STR_NNpcName|squ00	Peanut	Пинат	Пінат			Пінат	base		fallback		0	
-Npc/STR_NNpcName|squ01	Blaire	Блер	Блер			Блер	base		fallback		0	
-Npc/STR_NNpcName|squ02	Filbert	Филберт{50.22:0000020030040200430402003004}	Філберт			Філберт	base	Філберт|Філберта|Філберту|Філберта	fallback	m	0	
-Npc/STR_NNpcName|squ03	Pecan	Пекан	Пекан			Пекан	base		fallback		0	
-Npc/STR_NNpcName|squ04	Nibbles	Ниблз	Ніблз			Ніблз	base		fallback		0	
-Npc/STR_NNpcName|squ05	Agent S	Агент{50.22:0000020030040200430402003004} С	Агент С			Агент С	base	Агент|Агента|Агенту|Агента	fallback	m	0	
-Npc/STR_NNpcName|squ06	Caroline	Каролин{50.22:02003004020043040200350402004b04}	Кароліна			Кароліна	base	Кароліна|Кароліну|Кароліні|Кароліни	fallback	f	0	
-Npc/STR_NNpcName|squ07	Sally	Салли	Саллі			Саллі	base		fallback		0	
-Npc/STR_NNpcName|squ08	Static	Статик{50.22:0000020030040200430402003004}	Статік			Статік	base	Статік|Статіка|Статіку|Статіка	fallback	m	0	
-Npc/STR_NNpcName|squ09	Mint	Минт	Мінт			Мінт	base		fallback		0	
-Npc/STR_NNpcName|squ10	Ricky	Рики	Рікі			Рікі	base		fallback		0	
-Npc/STR_NNpcName|squ11	Cally	Кэлли	Келлі			Келлі	base		fallback		0	
-Npc/STR_NNpcName|squ13	Tasha	Таш{50.22:02003004020043040200350402003804}	Таша			Таша	base	Таша|Ташу|Таші|Таши	fallback	f	0	
-Npc/STR_NNpcName|squ14	Sylvana	Сильван{50.22:02003004020043040200350402004b04}	Сільвана			Сільвана	base	Сільвана|Сільвану|Сільвані|Сільвани	fallback	f	0	
-Npc/STR_NNpcName|squ15	Poppy	Поппи	Поппі			Поппі	base		fallback		0	
-Npc/STR_NNpcName|squ16	Sheldon	Шелдон{50.22:0000020030040200430402003004}	Шелдон			Шелдон	base	Шелдон|Шелдона|Шелдону|Шелдона	fallback	m	0	
-Npc/STR_NNpcName|squ17	Marshal	Маршал{50.22:0000020030040200430402003004}	Маршал			Маршал	base	Маршал|Маршала|Маршалу|Маршала	fallback	m	0	
-Npc/STR_NNpcName|squ18	Hazel	Хейзел	Гейзел			Гейзел	base		fallback		0	
-Npc/STR_NNpcName|squ19	Cece	Сесе	Сесе			Сесе	base		fallback		0	
-Npc/STR_NNpcName|squ20	Viché	Виче	Віче			Віче	base		fallback		0	
-Npc/STR_NNpcName|squ21	Ione	Ионе	Іоне			Іоне	base		fallback		0	
-Npc/STR_NNpcName|tig00	Rolf	Рольф{50.22:0000020030040200430402003004}	Рольф			Рольф	base	Рольф|Рольфа|Рольфу|Рольфа	fallback	m	0	
-Npc/STR_NNpcName|tig01	Rowan	Роуэн{50.22:0000020030040200430402003004}	Ровен			Ровен	base	Ровен|Ровена|Ровену|Ровена	fallback	m	0	
-Npc/STR_NNpcName|tig02	Tybalt	Тибальт{50.22:0000020030040200430402003004}	Тібальт			Тібальт	base	Тібальт|Тібальта|Тібальту|Тібальта	fallback	m	0	
-Npc/STR_NNpcName|tig03	Bangle	Бэнгл	Бенгл			Бенгл	base		fallback		0	
-Npc/STR_NNpcName|tig04	Leonardo	Леонардо	Леонардо			Леонардо	base		fallback		0	
-Npc/STR_NNpcName|tig05	Claudia	Клауди{50.22:02004f0402004e040200380402003804}	Клаудія			Клаудія	base	Клаудія|Клаудію|Клаудії|Клаудії	fallback	f	0	
-Npc/STR_NNpcName|tig06	Bianca	Бьянк{50.22:02003004020043040200350402003804}	Бьянка			Бьянка	base	Бьянка|Бьянку|Бьянкі|Бьянки	fallback	f	0	
-Npc/STR_NNpcName|wol00	Chief	Чиф{50.22:0000020030040200430402003004}	Чиф			Чиф	base	Чиф|Чифа|Чифу|Чифа	fallback	m	0	
-Npc/STR_NNpcName|wol01	Lobo	Лобо	Лобо			Лобо	base		fallback		0	
-Npc/STR_NNpcName|wol02	Wolfgang	Вольфи	Вольфі			Вольфі	base		fallback		0	
-Npc/STR_NNpcName|wol03	Whitney	Уитни	Вітні			Вітні	base		fallback		0	
-Npc/STR_NNpcName|wol04	Dobie	Доби	Добі			Добі	base		fallback		0	
-Npc/STR_NNpcName|wol05	Freya	Фре{50.22:02004f0402004e040200350402003804}	Фрея			Фрея	base	Фрея|Фрею|Фреї|Фреї	fallback	f	0	
-Npc/STR_NNpcName|wol06	Fang	Фанг{50.22:0000020030040200430402003004}	Фанг			Фанг	base	Фанг|Фанга|Фангу|Фанга	fallback	m	0	
-Npc/STR_NNpcName|wol08	Vivian	Вивьен	Вівьен			Вівьен	base		fallback		0	
-Npc/STR_NNpcName|wol09	Skye	Скай	Скай			Скай	base		fallback		0	
-Npc/STR_NNpcName|wol10	Kyle	Кайл{50.22:0000020030040200430402003004}	Кайл			Кайл	base	Кайл|Кайла|Кайлу|Кайла	fallback	m	0	
-Npc/STR_NNpcName|wol12	Audie	Оди	Оді			Оді	base		fallback		0	
-Npc/STR_SNpcName|alp	Cyrus	Сайрус{50.22:0000020030040200430402003004}	Сайрус			Сайрус	base	Сайрус|Сайруса|Сайрусу|Сайруса	fallback	m	0	
-Npc/STR_SNpcName|alw	Reese	Риз	Різ			Різ	base		fallback		0	
-Npc/STR_SNpcName|bev	Chip	Чип{50.22:0000020030040200430402003004}	Чип			Чип	base	Чип|Чипа|Чипу|Чипа	fallback	m	0	
-Npc/STR_SNpcName|boa	Joan	Джоан	Джоан			Джоан	base		fallback		0	
-Npc/STR_SNpcName|boc	Daisy Mae	Дейзи-Мей	Дейзі-Мей			Дейзі-Мей	base		fallback		0	
-Npc/STR_SNpcName|bpt	Katrina	Катрин{50.22:02003004020043040200350402004b04}	Катріна			Катріна	base	Катріна|Катріну|Катріні|Катріни	fallback	f	0	
-Npc/STR_SNpcName|chm	Nat	Нат{50.22:0000020030040200430402003004}	Нат			Нат	base	Нат|Ната|Нату|Ната	fallback	m	0	
-Npc/STR_SNpcName|chy	Flick	Флик{50.22:0000020030040200430402003004}	Флік			Флік	base	Флік|Фліка|Фліку|Фліка	fallback	m	0	
-Npc/STR_SNpcName|cml	Saharah	Сахар{50.22:02003004020043040200350402004b04}	Сагара			Сагара	base	Сагара|Сагару|Сагарі|Сагари	fallback	f	0	
-Npc/STR_SNpcName|cmlB	Saharah	Сахар{50.22:02003004020043040200350402004b04}	Сагара			Сагара	base	Сагара|Сагару|Сагарі|Сагари	fallback	f	0	
-Npc/STR_SNpcName|dga	Copper	Коппер{50.22:0000020030040200430402003004}	Коппер			Коппер	base	Коппер|Коппера|Копперу|Коппера	fallback	m	0	
-Npc/STR_SNpcName|dgb	Booker	Букер{50.22:0000020030040200430402003004}	Букер			Букер	base	Букер|Букера|Букеру|Букера	fallback	m	0	
-Npc/STR_SNpcName|doc	Wilbur	Уилбур{50.22:0000020030040200430402003004}	Вілбур			Вілбур	base	Вілбур|Вілбура|Вілбуру|Вілбура	fallback	m	0	
-Npc/STR_SNpcName|dod	Orville	Орвилл{50.22:0000020030040200430402003004}	Орвілл			Орвілл	base	Орвілл|Орвілла|Орвіллу|Орвілла	fallback	m	0	
-Npc/STR_SNpcName|fox	Redd	Рэдд{50.22:0000020030040200430402003004}	Редд			Редд	base	Редд|Редда|Редду|Редда	fallback	m	0	
-Npc/STR_SNpcName|fsl	Phineas	Финеас{50.22:0000020030040200430402003004}	Фінеас			Фінеас	base	Фінеас|Фінеаса|Фінеасу|Фінеаса	fallback	m	0	
-Npc/STR_SNpcName|grf	Gracie	Грейси	Грейсі			Грейсі	base		fallback		0	
-Npc/STR_SNpcName|gstA	Wisp	Уисп{50.22:0000020030040200430402003004}	Вісп			Вісп	base	Вісп|Віспа|Віспу|Віспа	fallback	m	0	
-Npc/STR_SNpcName|gstB	Wisp	Уисп{50.22:0000020030040200430402003004}	Вісп			Вісп	base	Вісп|Віспа|Віспу|Віспа	fallback	m	0	
-Npc/STR_SNpcName|gul	Gulliver	Гулливер{50.22:0000020030040200430402003004}	Гуллівер			Гуллівер	base	Гуллівер|Гуллівера|Гулліверу|Гуллівера	fallback	m	0	
-Npc/STR_SNpcName|gulB	Gullivarrr	Гулливарр{50.22:0000020030040200430402003004}	Гулліварр			Гулліварр	base	Гулліварр|Гулліварра|Гулліварру|Гулліварра	fallback	m	0	
-Npc/STR_SNpcName|hgc	Label	Лэйбл	Лейбл			Лейбл	base		fallback		0	
-Npc/STR_SNpcName|hgh	Mabel	Мэйбл	Мейбл			Мейбл	base		fallback		0	
-Npc/STR_SNpcName|hgs	Sable	Сэйбл	Сейбл			Сейбл	base		fallback		0	
-Npc/STR_SNpcName|kpg	Grams	Грэмс	Гремс			Гремс	base		fallback		0	
-Npc/STR_SNpcName|kpgB	Grams	Грэмс	Гремс			Гремс	base		fallback		0	
-Npc/STR_SNpcName|kpm	Leilani	Лейлани	Лейлані			Лейлані	base		fallback		0	
-Npc/STR_SNpcName|kpmB	Leilani	Лейлани	Лейлані			Лейлані	base		fallback		0	
-Npc/STR_SNpcName|kpp	Kapp'n	Кэпн{50.22:0000020030040200430402003004}	Кепн			Кепн	base	Кепн|Кепна|Кепну|Кепна	fallback	m	0	
-Npc/STR_SNpcName|kppB	Kapp'n	Кэпн{50.22:0000020030040200430402003004}	Кепн			Кепн	base	Кепн|Кепна|Кепну|Кепна	fallback	m	0	
-Npc/STR_SNpcName|kps	Leila	Лейл{50.22:02003004020043040200350402004b04}	Лейла			Лейла	base	Лейла|Лейлу|Лейлі|Лейли	fallback	f	0	
-Npc/STR_SNpcName|kpsB	Leila	Лейл{50.22:02003004020043040200350402004b04}	Лейла			Лейла	base	Лейла|Лейлу|Лейлі|Лейли	fallback	f	0	
-Npc/STR_SNpcName|lom	Katie	Кейти	Кейті			Кейті	base		fallback		0	
-Npc/STR_SNpcName|man	Wardell	Ворделл{50.22:0000020030040200430402003004}	Ворделл			Ворделл	base	Ворделл|Ворделла|Ворделлу|Ворделла	fallback	m	0	
-Npc/STR_SNpcName|mka	Blanca	Бланк{50.22:02003004020043040200350402003804}	Бланка			Бланка	base	Бланка|Бланку|Бланкі|Бланки	fallback	f	0	
-Npc/STR_SNpcName|mnc	Niko	Нико	Ніко			Ніко	base		fallback		0	
-Npc/STR_SNpcName|mnk	Porter	Портер{50.22:0000020030040200430402003004}	Портер			Портер	base	Портер|Портера|Портеру|Портера	fallback	m	0	
-Npc/STR_SNpcName|mob	Don	Дон{50.22:0000020030040200430402003004}	Дон			Дон	base	Дон|Дона|Дону|Дона	fallback	m	0	
-Npc/STR_SNpcName|mol	Resetti	Ресетти	Ресетті			Ресетті	base		fallback		0	
-Npc/STR_SNpcName|otg	Lottie	Лотти	Лотті			Лотті	base		fallback		0	
-Npc/STR_SNpcName|otgB	Lottie	Лотти	Лотті			Лотті	base		fallback		0	
-Npc/STR_SNpcName|ott	Lyle	Лайл{50.22:0000020030040200430402003004}	Лайл			Лайл	base	Лайл|Лайла|Лайлу|Лайла	fallback	m	0	
-Npc/STR_SNpcName|owl	Blathers	Блезерс{50.22:0000020030040200430402003004}	Блезерс			Блезерс	glossary	Блезерс|Блезерса|Блезерсу|Блезерса	fallback	m	0	
-Npc/STR_SNpcName|ows	Celeste	Селест{50.22:02003004020043040200350402004b04}	Селеста			Селеста	base	Селеста|Селесту|Селесті|Селести	fallback	f	0	
-Npc/STR_SNpcName|pck	Pavé	Паве	Паве			Паве	base		fallback		0	
-Npc/STR_SNpcName|pge	Brewster	Брюстер{50.22:0000020030040200430402003004}	Брюстер			Брюстер	base	Брюстер|Брюстера|Брюстеру|Брюстера	fallback	m	0	
-Npc/STR_SNpcName|pgeB	Brewster	Брюстер{50.22:0000020030040200430402003004}	Брюстер			Брюстер	base	Брюстер|Брюстера|Брюстеру|Брюстера	fallback	m	0	
-Npc/STR_SNpcName|pkn	Jack	Джек{50.22:0000020030040200430402003004}	Джек			Джек	base	Джек|Джека|Джеку|Джека	fallback	m	0	
-Npc/STR_SNpcName|plk	Pelly	Пелли	Пеллі			Пеллі	base		fallback		0	
-Npc/STR_SNpcName|plm	Phyllis	Филлис	Філліс			Філліс	base		fallback		0	
-Npc/STR_SNpcName|plo	Pete	Пит{50.22:0000020030040200430402003004}	Піт			Піт	base	Піт|Піта|Піту|Піта	fallback	m	0	
-Npc/STR_SNpcName|poo	Harriet	Харриет	Гарріет			Гарріет	base		fallback		0	
-Npc/STR_SNpcName|pooB	Harriet	Харриет	Гарріет			Гарріет	base		fallback		0	
-Npc/STR_SNpcName|pyn	Zipper	Зиппер{50.22:0000020030040200430402003004}	Зіппер			Зіппер	base	Зіппер|Зіппера|Зіпперу|Зіппера	fallback	m	0	
-Npc/STR_SNpcName|rcm	Timmy	Тимми	Тіммі			Тіммі	glossary		fallback		0	
-Npc/STR_SNpcName|rco	Tom Nook	Том{50.22:0000020030040200430402003004} Нук{50.22:0000020030040200430402003004}	Том Нук			Том Нук	glossary	Том|Тома|Тому|Тома ; Нук|Нука|Нуку|Нука	fallback	m	0	
-Npc/STR_SNpcName|rct	Tommy	Томми	Томмі			Томмі	glossary		fallback		0	
-Npc/STR_SNpcName|rei	Jingle	Джингл{50.22:0000020030040200430402003004}	Джингл			Джингл	base	Джингл|Джингла|Джинглу|Джингла	fallback	m	0	
-Npc/STR_SNpcName|seo	Pascal	Паскал{50.22:02004c0402004f0402004e0402004f04}	Паскаль			Паскаль	base	Паскаль|Паскаля|Паскалю|Паскаля	fallback		0	
-Npc/STR_SNpcName|skk	Kicks	Кикс{50.22:0000020030040200430402003004}	Кікс			Кікс	base	Кікс|Кікса|Кіксу|Кікса	fallback	m	0	
-Npc/STR_SNpcName|slo	Leif	Лейф{50.22:0000020030040200430402003004}	Лейф			Лейф	base	Лейф|Лейфа|Лейфу|Лейфа	fallback	m	0	
-Npc/STR_SNpcName|spn	Harvey	Харви	Гарві			Гарві	base		fallback		0	
-Npc/STR_SNpcName|sza	Isabelle	Изабель	Ізабель			Ізабель	glossary		fallback		0	
-Npc/STR_SNpcName|szo	Digby	Дигби	Дігбі			Дігбі	base		fallback		0	
-Npc/STR_SNpcName|tap	Luna	Лун{50.22:02003004020043040200350402004b04}	Луна			Луна	base	Луна|Луну|Луні|Луни	fallback	f	0	
-Npc/STR_SNpcName|tkkA	K.K.	К. К.	К. К.			К. К.	base		fallback		0	
-Npc/STR_SNpcName|tkkB	DJ KK	DJ KK	DJ KK			DJ KK	base		fallback		0	
-Npc/STR_SNpcName|ttlA	Tortimer	Тортимер{50.22:0000020030040200430402003004}	Тортімер			Тортімер	base	Тортімер|Тортімера|Тортімеру|Тортімера	fallback	m	0	
-Npc/STR_SNpcName|ttlB	Cornimer	Корнимер{50.22:0000020030040200430402003004}	Корнімер			Корнімер	base	Корнімер|Корнімера|Корнімеру|Корнімера	fallback	m	0	
-Npc/STR_SNpcName|tuk	Franklin	Франклин{50.22:0000020030040200430402003004}	Франклін			Франклін	base	Франклін|Франкліна|Франкліну|Франкліна	fallback	m	0	
-Npc/STR_SNpcName|upa	Shrunk	Шранк{50.22:0000020030040200430402003004}	Шранк			Шранк	base	Шранк|Шранка|Шранку|Шранка	fallback	m	0	
-Npc/STR_SNpcName|wrl	Wendell	Уэнделл{50.22:0000020030040200430402003004}	Венделл			Венделл	base	Венделл|Венделла|Венделлу|Венделла	fallback	m	0	
-Npc/STR_SNpcName|xct	Rover	Ровер{50.22:0000020030040200430402003004}	Ровер			Ровер	base	Ровер|Ровера|Роверу|Ровера	fallback	m	0	
-Npc/STR_NNpcName|flg05	Wart Jr.	Варт{50.22:0000020030040200430402003004}-мл.	Варт-мл.			Варт-мл.	base	Варт|Варта|Варту|Варта	fallback	m	0	
-Npc/STR_NNpcName|bul05	T-Bone	Ти-Боун{50.22:0000020030040200430402003004}	Ті-Боун			Ті-Боун	base	Боун|Боуна|Боуну|Боуна	fallback	m	0	
-Npc/STR_NNpcName|elp02	Big Top	Биг-Топ{50.22:0000020030040200430402003004}	Біг-Топ			Біг-Топ	base	Топ|Топа|Топу|Топа	fallback	m	0	
-Npc/STR_SNpcName|bey	C.J.	Си-Дже{50.22:0200390402004f0402004e0402004f04}	Сі-Джей			Сі-Джей	base	Джей|Джея|Джею|Джея	fallback		0	
+﻿key	en	ru	base	pun	pun_reason	chosen	source	forms	forms_by	gender	reviewed	attention
+Npc/STR_NNpcName|ant00	Cyrano	Сирано	Сірано	-		Сірано	base		model	m	1	
+Npc/STR_NNpcName|ant01	Antonio	Антонио	Антоніо	-		Антоніо	base		model	m	1	
+Npc/STR_NNpcName|ant02	Pango	Панго	Панго	-		Панго	base		model	f	1	
+Npc/STR_NNpcName|ant03	Anabelle	Анабель	Анабель	-		Анабель	base		model	f	1	
+Npc/STR_NNpcName|ant05	Zoe	Зои	Зої	-		Зої	base		model	f	1	
+Npc/STR_NNpcName|ant06	Snooty	Снути	Снуті	-		Снуті	base		model	f	1	
+Npc/STR_NNpcName|ant08	Annalisa	Аннализ{50.22:02003004020043040200350402004b04}	Анналіза	-		Анналіза	base	Анналіза|Анналізу|Анналізі|Анналізи	model	f	1	
+Npc/STR_NNpcName|ant09	Olaf	Олаф{50.22:0000020030040200430402003004}	Олаф	-		Олаф	base	Олаф|Олафа|Олафу|Олафа	model	m	1	
+Npc/STR_NNpcName|bea00	Teddy	Тедди	Тедді	-		Тедді	base		model	m	1	
+Npc/STR_NNpcName|bea01	Pinky	Пинки	Пінкі	-		Пінкі	base		model	f	1	
+Npc/STR_NNpcName|bea02	Curt	Керт{50.22:0000020030040200430402003004}	Керт	-		Курт	owner	Курт|Курта|Куртові|Курта	model	m	1	
+Npc/STR_NNpcName|bea03	Chow	Чау	Чау	-		Чау	base		model	m	1	
+Npc/STR_NNpcName|bea05	Nate	Нэйт{50.22:0000020030040200430402003004}	Нейт	-		Нейт	base	Нейт|Нейта|Нейту|Нейта	model	m	1	
+Npc/STR_NNpcName|bea06	Groucho	Граучо	Граучо	-		Граучо	base		model	m	1	
+Npc/STR_NNpcName|bea07	Tutu	Туту	Туту	-		Туту	base		model	f	1	
+Npc/STR_NNpcName|bea08	Ursala	Урсал{50.22:02003004020043040200350402004b04}	Урсала	-		Урсала	base	Урсала|Урсалу|Урсалі|Урсали	model	f	1	
+Npc/STR_NNpcName|bea09	Grizzly	Гризли	Грізлі	-		Грізлі	base		model	m	1	
+Npc/STR_NNpcName|bea10	Paula	Паул{50.22:02003004020043040200350402004b04}	Паула	-		Паула	base	Паула|Паулу|Паулі|Паули	model	f	1	
+Npc/STR_NNpcName|bea11	Ike	Айк{50.22:0000020030040200430402003004}	Айк	-		Айк	base	Айк|Айка|Айкові|Айка	model	m	1	
+Npc/STR_NNpcName|bea12	Charlise	Шарлиз	Шарліз	-		Шарліз	base		model	f	1	
+Npc/STR_NNpcName|bea13	Beardo	Беардо	Беардо	Борода	від «борода», як beard	Борода	pun		model	m	1	
+Npc/STR_NNpcName|bea14	Klaus	Клаус{50.22:0000020030040200430402003004}	Клаус	-		Клаус	base	Клаус|Клауса|Клаусу|Клауса	model	m	1	
+Npc/STR_NNpcName|bea15	Megan	Меган	Меган	-		Меган	base		model	f	1	
+Npc/STR_NNpcName|brd00	Jay	Дже{50.22:0200390402004f0402004e0402004f04}	Джей	-		Джей	base	Джей|Джея|Джею|Джея	model	m	1	
+Npc/STR_NNpcName|brd01	Robin	Робин	Робін	-		Робін	base		model	f	1	
+Npc/STR_NNpcName|brd02	Anchovy	Анчоуи	Анчоуї	Анча	від «анчоус», як anchovy	Анчо	owner		model	m	1	
+Npc/STR_NNpcName|brd03	Twiggy	Твигги	Твіггі	-		Твіггі	base		model	f	1	
+Npc/STR_NNpcName|brd04	Jitters	Джиттерс{50.22:0000020030040200430402003004}	Джиттерс	-		Джиттерс	base	Джиттерс|Джиттерса|Джиттерсу|Джиттерса	model	m	1	
+Npc/STR_NNpcName|brd05	Piper	Пайпер	Пайпер	-		Пайпер	base		model	f	1	
+Npc/STR_NNpcName|brd06	Admiral	Адмирал{50.22:0000020030040200430402003004}	Адмірал	-		Адмірал	base	Адмірал|Адмірала|Адміралу|Адмірала	model	m	1	
+Npc/STR_NNpcName|brd08	Midge	Мидж	Мідж	-		Мідж	base		model	f	1	
+Npc/STR_NNpcName|brd09	Ace	Эйс{50.22:0000020030040200430402003004}	Ейс	-		Ейс	base	Ейс|Ейса|Ейсу|Ейса	model	m	1	
+Npc/STR_NNpcName|brd11	Jacob	Джейкоб{50.22:0000020030040200430402003004}	Джейкоб	-		Джейкоб	base	Джейкоб|Джейкоба|Джейкобу|Джейкоба	model	m	1	
+Npc/STR_NNpcName|brd15	Lucha	Луч{50.22:02003004020043040200350402003804}	Луча	-		Луча	base	Луча|Лучу|Лучі|Лучі	model	m	1	
+Npc/STR_NNpcName|brd16	Jacques	Жак{50.22:0000020030040200430402003004}	Жак	-		Жак	base	Жак|Жака|Жакові|Жака	model	m	1	
+Npc/STR_NNpcName|brd17	Peck	Пек{50.22:0000020030040200430402003004}	Пек	-		Пек	base	Пек|Пека|Пекові|Пека	model	m	1	
+Npc/STR_NNpcName|brd18	Sparro	Спарро	Спарро	-		Спарро	base		model	m	1	
+Npc/STR_NNpcName|brd20	Tulin	Тюлин{50.22:0000020030040200430402003004}	Тюлін	-		Тюлін	base	Тюлін|Тюліна|Тюліну|Тюліна	model	m	1	
+Npc/STR_NNpcName|bul00	Angus	Ангус{50.22:0000020030040200430402003004}	Ангус	-		Ангус	base	Ангус|Ангуса|Ангусу|Ангуса	model	m	1	
+Npc/STR_NNpcName|bul01	Rodeo	Родео	Родео	-		Родео	base		model	m	1	
+Npc/STR_NNpcName|bul03	Stu	Стью	Стью	-		Стью	base		model	m	1	
+Npc/STR_NNpcName|bul07	Coach	Коуч{50.22:0000020030040200430402003004}	Коуч	-		Коуч	base	Коуч|Коуча|Коучу|Коуча	model	m	1	
+Npc/STR_NNpcName|bul08	Vic	Вик{50.22:0000020030040200430402003004}	Вік	-		Вік	base	Вік|Вік|Віку|Віка	model	m	1	
+Npc/STR_NNpcName|cat00	Bob	Боб{50.22:0000020030040200430402003004}	Боб	-		Боб	base	Боб|Боба|Бобу|Боба	model	m	1	
+Npc/STR_NNpcName|cat01	Mitzi	Митци	Мітці	-		Мітці	base		model	f	1	
+Npc/STR_NNpcName|cat02	Rosie	Рози	Розі	-		Розі	base		model	f	1	
+Npc/STR_NNpcName|cat03	Olivia	Оливи{50.22:02004f0402004e040200380402003804}	Олівія	-		Олівія	base	Олівія|Олівію|Олівії|Олівії	model	f	1	
+Npc/STR_NNpcName|cat04	Kiki	Кики	Кікі	-		Кікі	base		model	f	1	
+Npc/STR_NNpcName|cat05	Tangy	Тэнджи	Тенджи	-		Тенджи	base		model	f	1	
+Npc/STR_NNpcName|cat06	Punchy	Панчи	Панчи	Панч	від «панч», як punch	Панчи	base		model	m	1	
+Npc/STR_NNpcName|cat07	Purrl	Перл	Перл	-		Перл	base		model	f	1	
+Npc/STR_NNpcName|cat08	Moe	Моэ	Мое	-		Мое	base		model	m	1	
+Npc/STR_NNpcName|cat09	Kabuki	Кабуки	Кабукі	-		Кабукі	base		model	m	1	
+Npc/STR_NNpcName|cat10	Kid Cat	Кид{50.22:0000020030040200430402003004} Кэт{50.22:0000020030040200430402003004}	Кід Кет	-		Кід Кет	base	Кід|Кіда|Кіду|Кіда ; Кет|Кета|Кету|Кета	model	m	1	
+Npc/STR_NNpcName|cat11	Monique	Моник	Монік	-		Монік	base		model	f	1	
+Npc/STR_NNpcName|cat12	Tabby	Тэбби	Теббі	-		Теббі	base		model	f	1	
+Npc/STR_NNpcName|cat13	Stinky	Стинки	Стінкі	-		Стінкі	base		model	m	1	
+Npc/STR_NNpcName|cat14	Kitty	Китти	Кітті	-		Кітті	base		model	f	1	
+Npc/STR_NNpcName|cat15	Tom	Том{50.22:0000020030040200430402003004}	Том	-		Том	base	Том|Тома|Тому|Тома	model	m	1	
+Npc/STR_NNpcName|cat16	Merry	Мерри	Меррі	-		Меррі	base		model	f	1	
+Npc/STR_NNpcName|cat17	Felicity	Фелисити	Фелісіті	-		Фелісіті	base		model	f	1	
+Npc/STR_NNpcName|cat18	Lolly	Лолли	Лоллі	-		Лоллі	base		model	f	1	
+Npc/STR_NNpcName|cat19	Ankha	Анк{50.22:02003004020043040200350402003804}	Анка	-		Анка	base	Анка|Анку|Анці|Анкі	model	f	1	
+Npc/STR_NNpcName|cat20	Rudy	Руди	Руді	-		Руді	base		model	m	1	
+Npc/STR_NNpcName|cat21	Katt	Кэт	Кет	-		Кет	base		model	f	1	
+Npc/STR_NNpcName|cat23	Raymond	Реймонд{50.22:0000020030040200430402003004}	Реймонд	-		Реймонд	base	Реймонд|Реймонда|Реймонду|Реймонда	model	m	1	
+Npc/STR_NNpcName|cbr00	Bluebear	Блюбеар	Блюбеар	-		Блюбеар	base		model	f	1	
+Npc/STR_NNpcName|cbr01	Maple	Мейпл	Мейпл	Клен	від «клен», як maple	Мейпл	base		model	f	1	
+Npc/STR_NNpcName|cbr02	Poncho	Пончо	Пончо	-		Пончо	base		model	m	1	
+Npc/STR_NNpcName|cbr03	Pudge	Падж{50.22:0000020030040200430402003004}	Падж	-		Пудж	owner	Пудж|Пуджа|Пуджу|Пуджа	model	m	1	
+Npc/STR_NNpcName|cbr04	Kody	Коди	Коді	-		Коді	base		model	m	1	
+Npc/STR_NNpcName|cbr05	Stitches	Стичес{50.22:0000020030040200430402003004}	Стічес	Шви	від «шви», як stitches	Стічес	base	Стічес|Стічеса|Стічесу|Стічеса	model	m	1	
+Npc/STR_NNpcName|cbr06	Vladimir	Владимир{50.22:0000020030040200430402003004}	Владімір	-		Владімір	base	Владімір|Владіміра|Владіміру|Владіміра	model	m	1	
+Npc/STR_NNpcName|cbr07	Murphy	Мерфи	Мерфі	-		Мерфі	base		model	m	1	
+Npc/STR_NNpcName|cbr09	Olive	Олив	Олів	Олива	від «олива», як olive	Олів	base		model	f	1	
+Npc/STR_NNpcName|cbr10	Cheri	Шери	Шері	-		Шері	base		model	f	1	
+Npc/STR_NNpcName|cbr13	June	Джун	Джун	-		Джун	base		model	f	1	
+Npc/STR_NNpcName|cbr14	Pekoe	Пеко	Пеко	-		Пеко	base		model	f	1	
+Npc/STR_NNpcName|cbr15	Chester	Честер{50.22:0000020030040200430402003004}	Честер	-		Честер	base	Честер|Честера|Честеру|Честера	model	m	1	
+Npc/STR_NNpcName|cbr16	Barold	Барольд{50.22:0000020030040200430402003004}	Барольд	-		Барольд	base	Барольд|Барольда|Барольду|Барольда	model	m	1	
+Npc/STR_NNpcName|cbr17	Tammy	Тамми	Таммі	-		Таммі	base		model	f	1	
+Npc/STR_NNpcName|cbr18	Marty	Марти	Марті	-		Марті	base		model	m	1	
+Npc/STR_NNpcName|cbr19	Judy	Джуди	Джуді	-		Джуді	base		model	f	1	
+Npc/STR_NNpcName|chn00	Goose	Гус{50.22:0000020030040200430402003004}	Гус	Гусь	від «гусь»	Гус	base	Гус|Гуса|Гусу|Гуса	model	m	1	
+Npc/STR_NNpcName|chn01	Benedict	Бенедикт{50.22:0000020030040200430402003004}	Бенедікт	Бенедикт	від «Бенедикт», як «Бенедикт»	Бенедікт	base	Бенедікт|Бенедікта|Бенедікту|Бенедікта	fallback	m	1	forms_fallback: the nominative differs from the name word
+Npc/STR_NNpcName|chn02	Egbert	Эгберт{50.22:0000020030040200430402003004}	Егберт	-		Егберт	base	Егберт|Егберта|Егберту|Егберта	model	m	1	
+Npc/STR_NNpcName|chn05	Ava	Ав{50.22:02003004020043040200350402004b04}	Ава	-		Ава	base	Ава|Аву|Аві|Ави	model	f	1	
+Npc/STR_NNpcName|chn09	Becky	Бекки	Беккі	-		Беккі	base		model	f	1	
+Npc/STR_NNpcName|chn10	Plucky	Плаки	Плакі	-		Плакі	base		model	f	1	
+Npc/STR_NNpcName|chn11	Knox	Нокс{50.22:0000020030040200430402003004}	Нокс	-		Нокс	base	Нокс|Нокса|Ноксу|Нокса	model	m	1	
+Npc/STR_NNpcName|chn12	Broffina	Броффин{50.22:02003004020043040200350402004b04}	Броффіна	-		Броффіна	base	Броффіна|Броффіну|Броффіні|Броффіни	model	f	1	
+Npc/STR_NNpcName|chn13	Ken	Кен{50.22:0000020030040200430402003004}	Кен	-		Кен	base	Кен|Кена|Кену|Кена	model	m	1	
+Npc/STR_NNpcName|cow00	Patty	Пэтти	Петті	-		Петті	base		model	f	1	
+Npc/STR_NNpcName|cow01	Tipper	Типпер	Тіппер	-		Тіппер	base		model	f	1	
+Npc/STR_NNpcName|cow06	Norma	Норм{50.22:02003004020043040200350402004b04}	Норма	-		Норма	base	Норма|Норму|Нормі|Норми	model	f	1	
+Npc/STR_NNpcName|cow07	Naomi	Наоми	Наомі	-		Наомі	base		model	f	1	
+Npc/STR_NNpcName|crd00	Alfonso	Альфонсо	Альфонсо	-		Альфонсо	base		model	m	1	
+Npc/STR_NNpcName|crd01	Alli	Элли	Еллі	-		Еллі	base		model	f	1	
+Npc/STR_NNpcName|crd02	Boots	Бутс{50.22:0000020030040200430402003004}	Бутс	-		Бутс	base	Бутс|Бутса|Бутсу|Бутса	model	m	1	
+Npc/STR_NNpcName|crd04	Del	Дел{50.22:0000020030040200430402003004}	Дел	-		Дел	base	Дел|Дела|Делу|Дела	model	m	1	
+Npc/STR_NNpcName|crd05	Roswell	Розуэлл{50.22:0000020030040200430402003004}	Розвелл	-		Розвелл	base	Розвелл|Розвелла|Розвеллу|Розвелла	model	m	1	
+Npc/STR_NNpcName|crd06	Sly	Сла{50.22:0200390402004f0402004e0402004f04}	Слай	-		Слай	base	Слай|Слая|Слаю|Слая	model	m	1	
+Npc/STR_NNpcName|crd07	Gayle	Гейл	Гейл	-		Гейл	base		model	f	1	
+Npc/STR_NNpcName|crd08	Drago	Драго	Драго	-		Драго	base		model	m	1	
+Npc/STR_NNpcName|der00	Fauna	Фаун{50.22:02003004020043040200350402004b04}	Фауна	-		Фауна	base	Фауна|Фауну|Фауні|Фауни	model	f	1	
+Npc/STR_NNpcName|der01	Bam	Бам{50.22:0000020030040200430402003004}	Бам	-		Бам	base	Бам|Бама|Баму|Бама	model	m	1	
+Npc/STR_NNpcName|der02	Zell	Зелл{50.22:0000020030040200430402003004}	Зелл	-		Зелл	base	Зелл|Зелла|Зеллу|Зелла	model	m	1	
+Npc/STR_NNpcName|der03	Bruce	Брюс{50.22:0000020030040200430402003004}	Брюс	-		Брюс	base	Брюс|Брюса|Брюсу|Брюса	model	m	1	
+Npc/STR_NNpcName|der04	Deirdre	Дейрдре	Дейрдре	-		Дейрдре	base		model	f	1	
+Npc/STR_NNpcName|der05	Lopez	Лопес{50.22:0000020030040200430402003004}	Лопес	-		Лопес	base	Лопес|Лопеса|Лопесу|Лопеса	model	m	1	
+Npc/STR_NNpcName|der06	Fuchsia	Фукси{50.22:02004f0402004e040200380402003804}	Фуксія	-		Фуксія	base	Фуксія|Фуксію|Фуксії|Фуксії	model	f	1	
+Npc/STR_NNpcName|der07	Beau	Бью	Бью	-		Бью	base		model	m	1	
+Npc/STR_NNpcName|der08	Diana	Диан{50.22:02003004020043040200350402004b04}	Діана	-		Діана	base	Діана|Діану|Діані|Діани	model	f	1	
+Npc/STR_NNpcName|der09	Erik	Эрик{50.22:0000020030040200430402003004}	Ерік	-		Ерік	base	Ерік|Еріка|Еріку|Еріка	model	m	1	
+Npc/STR_NNpcName|der10	Chelsea	Челси	Челсі	-		Челсі	base		model	f	1	
+Npc/STR_NNpcName|der11	Shino	Сино	Сіно	-		Шіно	owner		model	f	1	
+Npc/STR_NNpcName|der12	Mineru	Минеру	Мінеру	-		Мінеру	base		model	f	1	
+Npc/STR_NNpcName|dog00	Goldie	Голди	Голді	-		Голді	base		model	f	1	
+Npc/STR_NNpcName|dog01	Butch	Бутч{50.22:0000020030040200430402003004}	Бутч	-		Бутч	base	Бутч|Бутча|Бутчу|Бутча	model	m	1	
+Npc/STR_NNpcName|dog02	Lucky	Лаки	Лакі	-		Лакі	base		model	m	1	
+Npc/STR_NNpcName|dog03	Biskit	Бискит{50.22:0000020030040200430402003004}	Біскіт	-		Біскіт	base	Біскіт|Біскіта|Біскіту|Біскіта	model	m	1	
+Npc/STR_NNpcName|dog04	Bones	Боунс{50.22:0000020030040200430402003004}	Боунс	Кістки	від «кістки», як bones	Боунс	base	Боунс|Боунса|Боунсу|Боунса	model	m	1	
+Npc/STR_NNpcName|dog05	Portia	Порци{50.22:02004f0402004e040200380402003804}	Порція	-		Порція	base	Порція|Порцію|Порції|Порції	model	f	1	
+Npc/STR_NNpcName|dog06	Walker	Уокер{50.22:0000020030040200430402003004}	Вокер	-		Вокер	base	Вокер|Вокере|Вокеру|Вокере	model	m	1	
+Npc/STR_NNpcName|dog07	Daisy	Дейзи	Дейзі	-		Дейзі	base		model	f	1	
+Npc/STR_NNpcName|dog08	Cookie	Куки	Кукі	-		Кукі	base		model	f	1	
+Npc/STR_NNpcName|dog09	Maddie	Мэдди	Медді	-		Медді	base		model	f	1	
+Npc/STR_NNpcName|dog10	Bea	Бе{50.22:02003004020043040200350402003804}	Беа	-		Беа	base	Беа|Бею|Беї|Беї	model	f	1	
+Npc/STR_NNpcName|dog11	Frett	Фретт{50.22:0000020030040200430402003004}	Фретт	-		Фретт	base	Фретт|Фретта|Фретту|Фретта	model	m	1	
+Npc/STR_NNpcName|dog14	Mac	Мак{50.22:0000020030040200430402003004}	Мак	-		Мак	base	Мак|Мака|Маку|Мака	model	m	1	
+Npc/STR_NNpcName|dog15	Marcel	Марсел{50.22:02004c0402004f0402004e0402004f04}	Марсель	-		Марсель	base	Марсель|Марселя|Марселеві|Марселя	model	m	1	
+Npc/STR_NNpcName|dog16	Benjamin	Бернардо	Бенджамін	-		Бенджамін	base		model		1	ru_renamed: Бернардо
+Npc/STR_NNpcName|dog17	Cherry	Черри	Черрі	Вишня	від «вишня», як cherry	Черрі	base		model	f	1	
+Npc/STR_NNpcName|dog18	Shep	Шеп{50.22:0000020030040200430402003004}	Шеп	-		Шеп	base	Шеп|Шепа|Шепу|Шепа	model	m	1	
+Npc/STR_NNpcName|duk00	Bill	Билл{50.22:0000020030040200430402003004}	Білл	-		Білл	base	Білл|Білла|Біллу|Білла	model	m	1	
+Npc/STR_NNpcName|duk01	Joey	Джоуи	Джоуї	-		Джоуї	base		model	m	1	
+Npc/STR_NNpcName|duk02	Pate	Пэйт	Пейт	-		Пейт	base		model	f	1	
+Npc/STR_NNpcName|duk03	Maelle	Маэль	Маель	-		Маель	base		model	f	1	
+Npc/STR_NNpcName|duk04	Deena	Дин{50.22:02003004020043040200350402004b04}	Діна	-		Діна	base	Діна|Діну|Діні|Діни	model	f	1	
+Npc/STR_NNpcName|duk05	Pompom	Помпом	Помпом	Помпон	від «помпон», як pompom	Помпом	base		model	f	1	
+Npc/STR_NNpcName|duk06	Mallary	Мэллари	Мелларі	-		Мелларі	base		model	f	1	
+Npc/STR_NNpcName|duk07	Freckles	Фреклс	Фреклс	-		Фреклс	base		model	f	1	
+Npc/STR_NNpcName|duk08	Derwin	Дервин{50.22:0000020030040200430402003004}	Дервін	-		Дервін	base	Дервін|Дервіна|Дервіну|Дервіна	model	m	1	
+Npc/STR_NNpcName|duk09	Drake	Дрейк{50.22:0000020030040200430402003004}	Дрейк	-		Дрейк	base	Дрейк|Дрейка|Дрейкові|Дрейка	model	m	1	
+Npc/STR_NNpcName|duk10	Scoot	Скут{50.22:0000020030040200430402003004}	Скут	-		Скут	base	Скут|Скута|Скуту|Скута	model	m	1	
+Npc/STR_NNpcName|duk11	Weber	Вебер{50.22:0000020030040200430402003004}	Вебер	-		Вебер	base	Вебер|Вебера|Веберу|Вебера	model	m	1	
+Npc/STR_NNpcName|duk12	Miranda	Миранд{50.22:02003004020043040200350402004b04}	Міранда	-		Міранда	base	Міранда|Міранду|Міранді|Міранди	model	f	1	
+Npc/STR_NNpcName|duk13	Ketchup	Кетчуп	Кетчуп	-		Кетчуп	base		model	f	1	
+Npc/STR_NNpcName|duk15	Gloria	Глори{50.22:02004f0402004e040200380402003804}	Глорія	-		Глорія	base	Глорія|Глорію|Глорії|Глорії	model	f	1	
+Npc/STR_NNpcName|duk16	Molly	Молли	Моллі	-		Моллі	base		model	f	1	
+Npc/STR_NNpcName|duk17	Quillson	Квилсон{50.22:0000020030040200430402003004}	Квілсон	-		Квілсон	base	Квілсон|Квілсона|Квілсону|Квілсона	model	m	1	
+Npc/STR_NNpcName|elp00	Opal	Опал	Опал	-		Опал	base		model	f	1	
+Npc/STR_NNpcName|elp01	Dizzy	Диззи	Діззі	-		Діззі	base		model	m	1	
+Npc/STR_NNpcName|elp03	Eloise	Элоиз{50.22:02003004020043040200350402004b04}	Елоїза	-		Елоїза	base	Елоїза|Елоїзу|Елоїзі|Елоїзи	model	f	1	
+Npc/STR_NNpcName|elp04	Margie	Марджи	Марджи	-		Марджи	base		model	f	1	
+Npc/STR_NNpcName|elp05	Paolo	Паоло	Паоло	-		Паоло	base		model	m	1	
+Npc/STR_NNpcName|elp06	Axel	Аксел{50.22:02004c0402004f0402004e0402004f04}	Аксель	-		Аксель	base	Аксель|Акселя|Акселю|Акселя	model	m	1	
+Npc/STR_NNpcName|elp07	Ellie	Элл{50.22:02003004020043040200350402004b04}	Елла	-		Еллі	owner	Еллі|Еллі|Еллі|Еллі	model	f	1	
+Npc/STR_NNpcName|elp09	Tucker	Такер{50.22:0000020030040200430402003004}	Такер	-		Такер	base	Такер|Такера|Такеру|Такера	model	m	1	
+Npc/STR_NNpcName|elp10	Tia	Ти{50.22:02003004020043040200350402003804}	Тіа	-		Тіа	base	Тіа|Тіа|Тії|Тії	model	f	1	
+Npc/STR_NNpcName|elp11	Chai	Чай	Чай	-		Чай	base		model	f	1	
+Npc/STR_NNpcName|elp12	Cyd	Сид{50.22:0000020030040200430402003004}	Сід	-		Сід	base	Сід|Сіда|Сіду|Сіда	model	m	1	
+Npc/STR_NNpcName|flg00	Lily	Лили	Лілі	-		Лілі	base		model	f	1	
+Npc/STR_NNpcName|flg01	Ribbot	Риббот{50.22:0000020030040200430402003004}	Ріббот	-		Ріббот	base	Ріббот|Ріббота|Рібботу|Ріббота	model	m	1	
+Npc/STR_NNpcName|flg02	Frobert	Фроберт{50.22:0000020030040200430402003004}	Фроберт	-		Фроберт	base	Фроберт|Фроберта|Фроберту|Фроберта	model	m	1	
+Npc/STR_NNpcName|flg03	Camofrog	Камофрог{50.22:0000020030040200430402003004}	Камофрог	Камуфляжка	від «камуфляж» та «жаба»	Камофрог	base	Камофрог|Камофрога|Камофрогу|Камофрога	model	m	1	
+Npc/STR_NNpcName|flg04	Drift	Дрифт{50.22:0000020030040200430402003004}	Дріфт	-		Дріфт	base	Дріфт|Дріфта|Дріфту|Дріфта	model	m	1	
+Npc/STR_NNpcName|flg06	Puddles	Ренат{50.22:02003004020043040200350402004b04}	Паддлз	-		Паддлз	base	Паддлз|Паддлз|Паддлз|Паддлз	model	f	1	ru_renamed: Рената
+Npc/STR_NNpcName|flg07	Jeremiah	Джереми{50.22:02004f0402004e040200350402003804}	Джеремія	-		Джеремія	base	Джеремія|Джеремію|Джеремії|Джеремії	model	f	1	
+Npc/STR_NNpcName|flg09	Tad	Тэд{50.22:0000020030040200430402003004}	Тед	-		Тед	base	Тед|Теда|Тедові|Теда	model	m	1	
+Npc/STR_NNpcName|flg10	Cousteau	Кусто	Кусто	-		Кусто	base		model	m	1	
+Npc/STR_NNpcName|flg11	Huck	Хак{50.22:0000020030040200430402003004}	Гак	-		Гак	base	Гак|Гака|Гакові|Гака	model	m	1	
+Npc/STR_NNpcName|flg12	Prince	Принс{50.22:0000020030040200430402003004}	Прінс	Принц	від «принц»	Принц	pun	Принц|Принца|Принцу|Принца	model	m	1	
+Npc/STR_NNpcName|flg13	Jambette	Джембет	Джембет	-		Джембет	base		model	f	1	
+Npc/STR_NNpcName|flg15	Raddle	Рэддл{50.22:0000020030040200430402003004}	Реддл	-		Реддл	base	Реддл|Реддла|Реддлу|Реддла	model	m	1	
+Npc/STR_NNpcName|flg16	Gigi	Джиджи	Джиджи	-		Джиджи	base		model	f	1	
+Npc/STR_NNpcName|flg17	Croque	Крок{50.22:0000020030040200430402003004}	Крок	-		Крок	base	Крок|Крок|Крокові|Кроку	model	m	1	
+Npc/STR_NNpcName|flg18	Diva	Див{50.22:02003004020043040200350402004b04}	Діва	-		Діва	base	Діва|Діву|Діві|Діви	model	f	1	
+Npc/STR_NNpcName|flg19	Henry	Генри	Генрі	-		Генрі	base		model	m	1	
+Npc/STR_NNpcName|goa00	Chevre	Шевр	Шевр	-		Шевр	base		model	f	1	
+Npc/STR_NNpcName|goa01	Nan	Нань	Нань	-		Нань	base		model	f	1	
+Npc/STR_NNpcName|goa02	Billy	Билли	Біллі	-		Біллі	base		model	m	1	
+Npc/STR_NNpcName|goa04	Gruff	Графф{50.22:0000020030040200430402003004}	Графф	-		Графф	base	Графф|Граффа|Граффу|Граффа	model	m	1	
+Npc/STR_NNpcName|goa06	Velma	Велм{50.22:02003004020043040200350402004b04}	Велма	-		Велма	base	Велма|Велму|Велмі|Велми	model	f	1	
+Npc/STR_NNpcName|goa07	Kidd	Кидд{50.22:0000020030040200430402003004}	Кідд	-		Кідд	base	Кідд|Кідда|Кідду|Кідда	model	m	1	
+Npc/STR_NNpcName|goa08	Pashmina	Пашмин{50.22:02003004020043040200350402004b04}	Пашміна	-		Пашміна	base	Пашміна|Пашміну|Пашміні|Пашміни	model	f	1	
+Npc/STR_NNpcName|goa09	Sherb	Шерб{50.22:0000020030040200430402003004}	Шерб	-		Шерб	base	Шерб|Шерба|Шербу|Шерба	model	m	1	
+Npc/STR_NNpcName|gor00	Cesar	Цезар{50.22:02004c0402004f0402004e0402004f04}	Цезарь	Цезар	від «цезар», як «кесар»	Цезарь	base	Цезарь|Цезаря|Цезарю|Цезаря	model	m	1	
+Npc/STR_NNpcName|gor01	Peewee	Пиви	Піві	-		Піві	base		model	m	1	
+Npc/STR_NNpcName|gor02	Boone	Бун{50.22:0000020030040200430402003004}	Бун	-		Буні	owner	Буні|Буню|Буні|Буні	model	m	1	
+Npc/STR_NNpcName|gor04	Louie	Луи	Луї	-		Луї	base		model	m	1	
+Npc/STR_NNpcName|gor05	Boyd	Бойд{50.22:0000020030040200430402003004}	Бойд	-		Бойд	base	Бойд|Бойда|Бойду|Бойда	model	m	1	
+Npc/STR_NNpcName|gor07	Violet	Конг{50.22:02003004020043040200350402003804}	Вайолет	-		Вайолет	base	Вайолет|Вайолет|Вайолет|Вайолет	model	f	1	ru_renamed: Конга
+Npc/STR_NNpcName|gor08	Al	Эл{50.22:0000020030040200430402003004}	Ел	-		Ел	base	Ел|Ела|Елу|Ела	model	m	1	
+Npc/STR_NNpcName|gor09	Rocket	Рокет	Рокет	Ракета	від «ракета»	Рокет	base		model	f	1	
+Npc/STR_NNpcName|gor10	Hans	Ганс{50.22:0000020030040200430402003004}	Ганс	-		Ганс	base	Ганс|Ганса|Гансу|Ганса	model	m	1	
+Npc/STR_NNpcName|gor11	Rilla	Рилл{50.22:02003004020043040200350402004b04}	Рілла	-		Рілла	base	Рілла|Ріллу|Ріллі|Рілли	model	f	1	
+Npc/STR_NNpcName|ham00	Hamlet	Гамлет{50.22:0000020030040200430402003004}	Гамлет	-		Гамлет	base	Гамлет|Гамлета|Гамлету|Гамлета	model	m	1	
+Npc/STR_NNpcName|ham01	Apple	Эпл	Епл	Яблуко	від «яблуко», як apple	Епл	base		model	f	1	
+Npc/STR_NNpcName|ham02	Graham	Грэм{50.22:0000020030040200430402003004}	Грем	-		Грем	base	Грем|Грема|Грему|Грема	model	m	1	
+Npc/STR_NNpcName|ham03	Rodney	Родни	Родні	-		Родні	base		model	m	1	
+Npc/STR_NNpcName|ham04	Soleil	Солей	Солей	-		Солей	base		model	f	1	
+Npc/STR_NNpcName|ham05	Clay	Клэ{50.22:0200390402004f0402004e0402004f04}	Клей	-		Клей	base	Клей|Клея|Клеєві|Клея	model	m	1	
+Npc/STR_NNpcName|ham06	Flurry	Фларри	Фларрі	-		Фларрі	base		model	f	1	
+Npc/STR_NNpcName|ham07	Hamphrey	Хэмфри	Гемфрі	-		Гемфрі	base		model	m	1	
+Npc/STR_NNpcName|ham09	Marlo	Марло	Марло	-		Марло	base		model	m	1	
+Npc/STR_NNpcName|hip00	Rocco	Рокко	Рокко	-		Рокко	base		model	m	1	
+Npc/STR_NNpcName|hip02	Bubbles	Баблс	Баблс	-		Баблс	base		model	f	1	
+Npc/STR_NNpcName|hip03	Bertha	Берт{50.22:02003004020043040200350402004b04}	Берта	-		Берта	base	Берта|Берту|Берті|Берти	model	f	1	
+Npc/STR_NNpcName|hip04	Biff	Бифф{50.22:0000020030040200430402003004}	Біфф	-		Біфф	base	Біфф|Біффа|Біффу|Біффа	model	m	1	
+Npc/STR_NNpcName|hip05	Bitty	Битти	Бітті	-		Бітті	base		model	f	1	
+Npc/STR_NNpcName|hip08	Harry	Гарри	Гаррі	-		Гаррі	base		model	m	1	
+Npc/STR_NNpcName|hip09	Hippeux	Гиппо	Гіппо	-		Гіппо	base		model	m	1	
+Npc/STR_NNpcName|hrs00	Buck	Бак{50.22:0000020030040200430402003004}	Бак	-		Бак	base	Бак|Бака|Бакові|Бака	model	m	1	
+Npc/STR_NNpcName|hrs01	Victoria	Виктори{50.22:02004f0402004e040200380402003804}	Вікторія	-		Вікторія	base	Вікторія|Вікторію|Вікторії|Вікторії	model	f	1	
+Npc/STR_NNpcName|hrs02	Savannah	Саванн{50.22:02003004020043040200350402004b04}	Саванна	-		Саванна	base	Саванна|Саванну|Саванні|Саванни	model	f	1	
+Npc/STR_NNpcName|hrs03	Elmer	Элмер{50.22:0000020030040200430402003004}	Елмер	-		Елмер	base	Елмер|Елмера|Елмеру|Елмера	model	m	1	
+Npc/STR_NNpcName|hrs04	Roscoe	Роско	Роско	-		Роско	base		model	m	1	
+Npc/STR_NNpcName|hrs05	Winnie	Винни	Вінні	-		Вінні	base		model	f	1	
+Npc/STR_NNpcName|hrs06	Ed	Эд{50.22:0000020030040200430402003004}	Ед	-		Ед	base	Ед|Еда|Еду|Еда	model	m	1	
+Npc/STR_NNpcName|hrs07	Cleo	Клео	Клео	-		Клео	base		model	f	1	
+Npc/STR_NNpcName|hrs08	Peaches	Пичес	Пічес	Персики	від «персики», як peaches	Пічес	base		model	f	1	
+Npc/STR_NNpcName|hrs09	Annalise	Лиз{50.22:02003004020043040200350402004b04}	Ліза	-		Аналіза	owner	Аналіза|Аналізу|Аналізі|Аналізи	model	f	1	
+Npc/STR_NNpcName|hrs10	Clyde	Клайд{50.22:0000020030040200430402003004}	Клайд	-		Клайд	base	Клайд|Клайда|Клайду|Клайда	model	m	1	
+Npc/STR_NNpcName|hrs11	Colton	Колтон{50.22:0000020030040200430402003004}	Колтон	-		Колтон	base	Колтон|Колтона|Колтону|Колтона	model	m	1	
+Npc/STR_NNpcName|hrs12	Papi	Папи	Папі	-		Папі	base		model	m	1	
+Npc/STR_NNpcName|hrs13	Julian	Джулиан{50.22:0000020030040200430402003004}	Джуліан	-		Джуліан	base	Джуліан|Джуліана|Джуліану|Джуліана	model	m	1	
+Npc/STR_NNpcName|hrs16	Reneigh	Рени	Рені	-		Рені	base		model	f	1	
+Npc/STR_NNpcName|kal00	Yuka	Юк{50.22:02003004020043040200350402003804}	Юка	-		Юка	base	Юка|Юку|Юці|Юки	model	f	1	
+Npc/STR_NNpcName|kal01	Alice	Алис{50.22:02003004020043040200350402004b04}	Аліса	-		Аліса	base	Аліса|Алісу|Алісі|Аліси	model	f	1	
+Npc/STR_NNpcName|kal02	Melba	Мельб{50.22:02003004020043040200350402004b04}	Мельба	-		Мельба	base	Мельба|Мельбу|Мельбі|Мельби	model	f	1	
+Npc/STR_NNpcName|kal03	Sydney	Сидни	Сідні	-		Сідні	base		model	f	1	
+Npc/STR_NNpcName|kal04	Gonzo	Гонзо	Гонзо	-		Гонзо	base		model	m	1	
+Npc/STR_NNpcName|kal05	Ozzie	Оззи	Оззі	-		Оззі	base		model	m	1	
+Npc/STR_NNpcName|kal07	Faith	Фэйт	Фейт	-		Фейт	base		model	f	1	
+Npc/STR_NNpcName|kal08	Canberra	Канберр{50.22:02003004020043040200350402004b04}	Канберра	-		Канберра	base	Канберра|Канберру|Канберрі|Канберри	model	f	1	
+Npc/STR_NNpcName|kal09	Lyman	Лайман{50.22:0000020030040200430402003004}	Лайман	-		Лайман	base	Лайман|Лаймана|Лайману|Лаймана	model	m	1	
+Npc/STR_NNpcName|kal10	Eugene	Юджин{50.22:0000020030040200430402003004}	Юджин	-		Юджин	base	Юджин|Юджина|Юджину|Юджина	model	m	1	
+Npc/STR_NNpcName|kgr00	Kitt	Китт	Кітт	-		Кітт	base		model	f	1	
+Npc/STR_NNpcName|kgr01	Mathilda	Матильд{50.22:02003004020043040200350402004b04}	Матільда	-		Матільда	base	Матільда|Матільду|Матільді|Матільди	model	f	1	
+Npc/STR_NNpcName|kgr02	Carrie	Кэрри	Керрі	-		Керрі	base		model	f	1	
+Npc/STR_NNpcName|kgr05	Astrid	Астрид	Астрід	-		Астрід	base		model	f	1	
+Npc/STR_NNpcName|kgr06	Sylvia	Сильви{50.22:02004f0402004e040200380402003804}	Сільвія	-		Сільвія	base	Сільвія|Сільвію|Сільвії|Сільвії	model	f	1	
+Npc/STR_NNpcName|kgr08	Walt	Уолт{50.22:0000020030040200430402003004}	Волт	-		Волт	base	Волт|Волта|Волту|Волта	model	m	1	
+Npc/STR_NNpcName|kgr09	Rooney	Руни	Руні	-		Руні	base		model	m	1	
+Npc/STR_NNpcName|kgr10	Marcie	Марси	Марсі	-		Марсі	base		model	f	1	
+Npc/STR_NNpcName|lon00	Bud	Бад{50.22:0000020030040200430402003004}	Бад	-		Бад	base	Бад|Бада|Баду|Бада	model	m	1	
+Npc/STR_NNpcName|lon01	Elvis	Элвис{50.22:0000020030040200430402003004}	Елвіс	-		Елвіс	base	Елвіс|Елвіса|Елвісу|Елвіса	model	m	1	
+Npc/STR_NNpcName|lon02	Rex	Рекс{50.22:0000020030040200430402003004}	Рекс	-		Рекс	base	Рекс|Рекса|Рексу|Рекса	model	m	1	
+Npc/STR_NNpcName|lon04	Leopold	Леопольд{50.22:0000020030040200430402003004}	Леопольд	-		Леопольд	base	Леопольд|Леопольда|Леопольду|Леопольда	model	m	1	
+Npc/STR_NNpcName|lon06	Mott	Мотт{50.22:0000020030040200430402003004}	Мотт	-		Мотт	base	Мотт|Мотта|Мотту|Мотта	model	m	1	
+Npc/STR_NNpcName|lon07	Rory	Рори	Рорі	-		Рорі	base		model	m	1	
+Npc/STR_NNpcName|lon08	Lionel	Лайонел{50.22:0000020030040200430402003004}	Лайонел	-		Лайонел	base	Лайонел|Лайонела|Лайонелу|Лайонела	model	m	1	
+Npc/STR_NNpcName|mnk01	Nana	Нан{50.22:02003004020043040200350402004b04}	Нана	-		Нана	base	Нана|Нану|Нані|Нани	model	f	1	
+Npc/STR_NNpcName|mnk02	Simon	Саймон{50.22:0000020030040200430402003004}	Саймон	-		Саймон	base	Саймон|Саймона|Саймону|Саймона	model	m	1	
+Npc/STR_NNpcName|mnk03	Tammi	Тэмми	Теммі	-		Теммі	base		model	f	1	
+Npc/STR_NNpcName|mnk04	Monty	Монти	Монті	-		Монті	base		model	m	1	
+Npc/STR_NNpcName|mnk05	Elise	Элиз{50.22:02003004020043040200350402004b04}	Еліза	-		Еліза	base	Еліза|Елізу|Елізі|Елізи	model	f	1	
+Npc/STR_NNpcName|mnk06	Flip	Флип{50.22:0000020030040200430402003004}	Фліп	-		Фліп	base	Фліп|Фліпа|Фліпу|Фліпа	model	m	1	
+Npc/STR_NNpcName|mnk07	Shari	Шари	Шарі	-		Шарі	base		model	f	1	
+Npc/STR_NNpcName|mnk08	Deli	Дели	Делі	-		Делі	base		model	m	1	
+Npc/STR_NNpcName|mnk09	Tiansheng	Тяньшэн{50.22:0000020030040200430402003004}	Тяньшен	-		Тяньшен	base	Тяньшен|Тяньшена|Тяньшену|Тяньшена	model	m	1	
+Npc/STR_NNpcName|mus00	Dora	Дор{50.22:02003004020043040200350402004b04}	Дора	-		Дора	base	Дора|Дору|Дорі|Дори	model	f	1	
+Npc/STR_NNpcName|mus01	Limberg	Лимберг{50.22:0000020030040200430402003004}	Лімберг	-		Лімберг	base	Лімберг|Лімберга|Лімбергу|Лімберга	model	m	1	
+Npc/STR_NNpcName|mus02	Bella	Белл{50.22:02003004020043040200350402004b04}	Белла	-		Белла	base	Белла|Беллу|Беллі|Белли	model	f	1	
+Npc/STR_NNpcName|mus03	Bree	Бри	Брі	-		Брі	base		model	f	1	
+Npc/STR_NNpcName|mus04	Samson	Самсон{50.22:0000020030040200430402003004}	Самсон	-		Самсон	base	Самсон|Самсона|Самсону|Самсона	model	m	1	
+Npc/STR_NNpcName|mus05	Rod	Род{50.22:0000020030040200430402003004}	Род	-		Род	base	Род|Рода|Роду|Рода	model	m	1	
+Npc/STR_NNpcName|mus08	Candi	Кэнди	Кенді	-		Кенді	base		model	f	1	
+Npc/STR_NNpcName|mus09	Rizzo	Риццо	Ріццо	-		Ріццо	base		model	m	1	
+Npc/STR_NNpcName|mus10	Anicotti	Аникотти	Анікотті	-		Анікотті	base		model	f	1	
+Npc/STR_NNpcName|mus12	Broccolo	Брокколо	Брокколо	Броколі	від «броколі», як broccoli	Брокколо	base		model	m	1	
+Npc/STR_NNpcName|mus14	Moose	Муз{50.22:0000020030040200430402003004}	Муз	-		Муз	base	Муз|Муза|Музу|Муза	model	m	1	
+Npc/STR_NNpcName|mus15	Bettina	Беттин{50.22:02003004020043040200350402004b04}	Беттіна	-		Беттіна	base	Беттіна|Беттіну|Беттіні|Беттіни	model	f	1	
+Npc/STR_NNpcName|mus16	Greta	Грет{50.22:02003004020043040200350402004b04}	Грета	-		Грета	base	Грета|Грету|Греті|Грети	model	f	1	
+Npc/STR_NNpcName|mus17	Penelope	Адел{50.22:02003004020043040200350402004b04}	Пенелопа	-		Пенелопа	base	Пенелопа|Пенелопу|Пенелопі|Пенелопи	model	f	1	ru_renamed: Адела
+Npc/STR_NNpcName|mus18	Chadder	Чаддер{50.22:0000020030040200430402003004}	Чаддер	-		Чаддер	base	Чаддер|Чаддера|Чаддеру|Чаддера	model	m	1	
+Npc/STR_NNpcName|mus19	Petri	Петри	Петрі	-		Петрі	base		model	f	1	
+Npc/STR_NNpcName|ocp00	Octavian	Октавиан{50.22:0000020030040200430402003004}	Октавіан	-		Октавіан	base	Октавіан|Октавіана|Октавіану|Октавіана	fallback	m	1	forms_fallback: the nominative differs from the name word
+Npc/STR_NNpcName|ocp01	Marina	Марин{50.22:02003004020043040200350402004b04}	Маріна	-		Маріна	base	Маріна|Маріну|Марині|Маріни	model	f	1	
+Npc/STR_NNpcName|ocp02	Zucker	Цукер{50.22:0000020030040200430402003004}	Цукер	-		Цукер	base	Цукер|Цукера|Цукеру|Цукера	model	m	1	
+Npc/STR_NNpcName|ocp04	Cephalobot	Цефалобот{50.22:0000020030040200430402003004}	Цефалобот	-		Цефалобот	base	Цефалобот|Цефалобота|Цефалоботу|Цефалобота	model	m	1	
+Npc/STR_NNpcName|ost00	Queenie	Квини	Квіні	Квіна	від «квіна», як queen	Квіні	base		model	f	1	
+Npc/STR_NNpcName|ost01	Gladys	Глэдис	Гледіс	-		Гледіс	base		model	f	1	
+Npc/STR_NNpcName|ost02	Sandy	Сэнди	Сенді	-		Сенді	base		model	f	1	
+Npc/STR_NNpcName|ost03	Sprocket	Спрокет{50.22:0000020030040200430402003004}	Спрокет	-		Спрокет	base	Спрокет|Спрокета|Спрокету|Спрокета	model	m	1	
+Npc/STR_NNpcName|ost04	Rio	Рио	Ріо	-		Ріо	base		model	f	1	
+Npc/STR_NNpcName|ost05	Julia	Джули{50.22:02004f0402004e040200380402003804}	Джулія	-		Джулія	base	Джулія|Джулію|Джулії|Джулії	model	f	1	
+Npc/STR_NNpcName|ost06	Cranston	Крэнстон{50.22:0000020030040200430402003004}	Кренстон	-		Кренстон	base	Кренстон|Кренстона|Кренстону|Кренстона	model	m	1	
+Npc/STR_NNpcName|ost07	Phil	Фил{50.22:0000020030040200430402003004}	Філ	-		Філ	base	Філ|Філа|Філу|Філа	model	m	1	
+Npc/STR_NNpcName|ost08	Blanche	Бланш	Бланш	-		Бланш	base		model	f	1	
+Npc/STR_NNpcName|ost09	Flora	Флор{50.22:02003004020043040200350402004b04}	Флора	-		Флора	base	Флора|Флору|Флорі|Флори	model	f	1	
+Npc/STR_NNpcName|ost10	Phoebe	Фиби	Фібі	-		Фібі	base		model	f	1	
+Npc/STR_NNpcName|pbr00	Apollo	Аполло	Аполло	-		Аполло	base		model	m	1	
+Npc/STR_NNpcName|pbr01	Amelia	Амели{50.22:02004f0402004e040200380402003804}	Амелія	-		Амелія	base	Амелія|Амелію|Амелії|Амелії	model	f	1	
+Npc/STR_NNpcName|pbr02	Pierce	Пирс{50.22:0000020030040200430402003004}	Пірс	-		Пірс	base	Пірс|Пірса|Пірсу|Пірса	model	m	1	
+Npc/STR_NNpcName|pbr03	Buzz	Базз{50.22:0000020030040200430402003004}	Базз	-		Базз	base	Базз|Базза|Баззу|Базза	model	m	1	
+Npc/STR_NNpcName|pbr05	Avery	Авери	Авері	-		Авері	base		model	m	1	
+Npc/STR_NNpcName|pbr06	Frank	Франк{50.22:0000020030040200430402003004}	Франк	-		Франк	base	Франк|Франка|Франку|Франка	model	m	1	
+Npc/STR_NNpcName|pbr07	Sterling	Стерлинг{50.22:0000020030040200430402003004}	Стерлінг	-		Стерлінг	base	Стерлінг|Стерлінга|Стерлінгу|Стерлінга	model	m	1	
+Npc/STR_NNpcName|pbr08	Keaton	Китон{50.22:0000020030040200430402003004}	Кітон	-		Кітон	base	Кітон|Кітона|Кітону|Кітона	model	m	1	
+Npc/STR_NNpcName|pbr09	Celia	Сели{50.22:02004f0402004e040200380402003804}	Селія	-		Селія	base	Селія|Селію|Селії|Селії	model	f	1	
+Npc/STR_NNpcName|pbr10	Quinn	Квинн	Квінн	-		Квінн	base		model	f	1	
+Npc/STR_NNpcName|pgn00	Aurora	Аврор{50.22:02003004020043040200350402004b04}	Аврора	-		Аврора	base	Аврора|Аврору|Аврорі|Аврори	model	f	1	
+Npc/STR_NNpcName|pgn01	Roald	Роальд{50.22:0000020030040200430402003004}	Роальд	-		Роальд	base	Роальд|Роальда|Роальду|Роальда	model	m	1	
+Npc/STR_NNpcName|pgn02	Cube	Кьюб{50.22:0000020030040200430402003004}	Кьюб	-		Кьюб	base	Кьюб|Кьюба|Кьюбу|Кьюба	model	m	1	
+Npc/STR_NNpcName|pgn03	Hopper	Хоппер{50.22:0000020030040200430402003004}	Гоппер	-		Гоппер	base	Гоппер|Гоппера|Гопперу|Гоппера	model	m	1	
+Npc/STR_NNpcName|pgn04	Friga	Фриг{50.22:02003004020043040200350402003804}	Фріга	-		Фріга	base	Фріга|Фрігу|Фрізі|Фріги	model	f	1	
+Npc/STR_NNpcName|pgn05	Gwen	Гвен	Гвен	-		Гвен	base		model	f	1	
+Npc/STR_NNpcName|pgn06	Puck	Пак{50.22:0000020030040200430402003004}	Пак	-		Пак	base	Пак|Пака|Паку|Пака	model	m	1	
+Npc/STR_NNpcName|pgn07	Chabwick	Чебвик{50.22:0000020030040200430402003004}	Чебвік	-		Чебвік	base	Чебвік|Чебвіка|Чебвіку|Чебвіка	model	m	1	
+Npc/STR_NNpcName|pgn09	Wade	Уэйд{50.22:0000020030040200430402003004}	Вейд	-		Вейд	base	Вейд|Вейда|Вейду|Вея	model	m	1	
+Npc/STR_NNpcName|pgn10	Boomer	Бумер{50.22:0000020030040200430402003004}	Бумер	-		Бумер	base	Бумер|Бумера|Бумеру|Бумера	model	m	1	
+Npc/STR_NNpcName|pgn11	Iggly	Игли	Іглі	-		Іглі	base		model	m	1	
+Npc/STR_NNpcName|pgn12	Tex	Текс{50.22:0000020030040200430402003004}	Текс	-		Текс	base	Текс|Текса|Тексу|Текса	model	m	1	
+Npc/STR_NNpcName|pgn13	Flo	Фло	Фло	-		Фло	base		model	f	1	
+Npc/STR_NNpcName|pgn14	Sprinkle	Спринкл	Спрінкл	-		Спрінкл	base		model	f	1	
+Npc/STR_NNpcName|pig00	Curly	Керли	Керлі	-		Керлі	base		model	m	1	
+Npc/STR_NNpcName|pig01	Truffles	Трафлс	Трафлс	-		Трафлс	base		model	f	1	
+Npc/STR_NNpcName|pig02	Rasher	Рашер{50.22:0000020030040200430402003004}	Рашер	-		Рашер	base	Рашер|Рашера|Рашеру|Рашера	model	m	1	
+Npc/STR_NNpcName|pig03	Hugh	Хью	Г'ю	-		Г'ю	base		fallback	m	1	
+Npc/STR_NNpcName|pig04	Lucy	Люси	Люсі	-		Люсі	base		model	f	1	
+Npc/STR_NNpcName|pig05	Spork	Крэкл{50.22:0000020030040200430402003004}	Спорк	-		Спорк	base	Спорк|Спорка|Споркові|Спорка	model	m	1	ru_renamed: Крэкл
+Npc/STR_NNpcName|pig08	Cobb	Кобб{50.22:0000020030040200430402003004}	Кобб	-		Кобб	base	Кобб|Кобба|Коббу|Кобба	model	m	1	
+Npc/STR_NNpcName|pig09	Boris	Борис{50.22:0000020030040200430402003004}	Боріс	Борис	від «Борис»	Боріс	base	Боріс|Боріса|Борису|Бориса	model	m	1	
+Npc/STR_NNpcName|pig10	Maggie	Мэгги	Меггі	-		Меггі	base		model	f	1	
+Npc/STR_NNpcName|pig11	Peggy	Пегги	Пеггі	-		Пеггі	base		model	f	1	
+Npc/STR_NNpcName|pig13	Gala	Гал{50.22:02003004020043040200350402004b04}	Гала	-		Гала	base	Гала|Галу|Галі|Гали	model	f	1	
+Npc/STR_NNpcName|pig14	Chops	Чопс{50.22:0000020030040200430402003004}	Чопс	-		Чопс	base	Чопс|Чопса|Чопсу|Чопса	model	m	1	
+Npc/STR_NNpcName|pig15	Kevin	Кевин{50.22:0000020030040200430402003004}	Кевін	-		Кевін	base	Кевін|Кевіна|Кевіну|Кевіна	model	m	1	
+Npc/STR_NNpcName|pig16	Pancetti	Панчетти	Панчетті	-		Панчетті	base		model	f	1	
+Npc/STR_NNpcName|pig17	Agnes	Агнес	Агнес	-		Агнес	base		model	f	1	
+Npc/STR_NNpcName|rbt00	Bunnie	Банни	Банні	Заєць	від «заєць», як bunny	Банні	base		model	f	1	
+Npc/STR_NNpcName|rbt01	Dotty	Дотти	Дотті	-		Дотті	base		model	f	1	
+Npc/STR_NNpcName|rbt02	Coco	Коко	Коко	-		Коко	base		model	f	1	
+Npc/STR_NNpcName|rbt03	Snake	Снейк{50.22:0000020030040200430402003004}	Снейк	Змій	від «змія», як snake	Снейк	base	Снейк|Снейка|Снейкові|Снейка	model	m	1	
+Npc/STR_NNpcName|rbt04	Gaston	Гастон{50.22:0000020030040200430402003004}	Гастон	-		Гастон	base	Гастон|Гастона|Гастону|Гастона	model	m	1	
+Npc/STR_NNpcName|rbt05	Gabi	Габи	Габі	-		Габі	base		model	f	1	
+Npc/STR_NNpcName|rbt06	Pippy	Пиппи	Піппі	-		Піппі	base		model	f	1	
+Npc/STR_NNpcName|rbt07	Tiffany	Тиффани	Тіффані	-		Тіффані	base		model	f	1	
+Npc/STR_NNpcName|rbt08	Genji	Гэндзи	Дженджі	-		Дженджі	base		model	m	1	ru_renamed: Гэндзи
+Npc/STR_NNpcName|rbt09	Ruby	Руби	Рубі	-		Рубі	base		model	f	1	
+Npc/STR_NNpcName|rbt10	Doc	Док{50.22:0000020030040200430402003004}	Док	-		Док	base	Док|Дока|Доку|Дока	model	m	1	
+Npc/STR_NNpcName|rbt11	Claude	Клод{50.22:0000020030040200430402003004}	Клод	-		Клод	base	Клод|Клода|Клоду|Клода	model	m	1	
+Npc/STR_NNpcName|rbt12	Francine	Франсин	Франсін	-		Франсін	base		model	f	1	
+Npc/STR_NNpcName|rbt13	Chrissy	Крисси	Кріссі	-		Кріссі	base		model	f	1	
+Npc/STR_NNpcName|rbt14	Hopkins	Хопкинс{50.22:0000020030040200430402003004}	Гопкінс	-		Гопкінс	base	Гопкінс|Гопкінса|Гопкінсу|Гопкінса	model	m	1	
+Npc/STR_NNpcName|rbt15	O'Hare	О'Хэар{50.22:0000020030040200430402003004}	О'Геар	-		О'Геар	base	О'Геар|О'Геара|О'Геару|О'Геара	model	m	1	
+Npc/STR_NNpcName|rbt16	Carmen	Кармен	Кармен	-		Кармен	base		model	f	1	
+Npc/STR_NNpcName|rbt17	Bonbon	Бонбон	Бонбон	-		Бонбон	base		model	f	1	
+Npc/STR_NNpcName|rbt18	Cole	Коул{50.22:0000020030040200430402003004}	Коул	-		Коул	base	Коул|Коула|Коулу|Коула	model	m	1	
+Npc/STR_NNpcName|rbt19	Mira	Мир{50.22:02003004020043040200350402004b04}	Міра	-		Міра	base	Міра|Міру|Мірі|Міри	model	f	1	
+Npc/STR_NNpcName|rbt20	Toby	Тоби	Тобі	-		Тобі	base		model	m	1	
+Npc/STR_NNpcName|rbt21	Sasha	Геррит{50.22:0000020030040200430402003004}	Саша	-		Саша	base	Саша|Сашу|Саші|Саші	model	m	1	ru_renamed: Геррит
+Npc/STR_NNpcName|rhn00	Tank	Танк{50.22:0000020030040200430402003004}	Танк	-		Танк	base	Танк|Танка|Танкові|Танка	model	m	1	
+Npc/STR_NNpcName|rhn01	Rhonda	Ронд{50.22:02003004020043040200350402004b04}	Ронда	-		Ронда	base	Ронда|Ронду|Ронді|Ронди	model	f	1	
+Npc/STR_NNpcName|rhn02	Spike	Спайк{50.22:0000020030040200430402003004}	Спайк	-		Спайк	base	Спайк|Спайка|Спайку|Спайка	model	m	1	
+Npc/STR_NNpcName|rhn04	Hornsby	Хорнсби	Горнсбі	-		Горнсбі	base		model	m	1	
+Npc/STR_NNpcName|rhn05	Azalea	Азали{50.22:02004f0402004e040200380402003804}	Азалія	-		Азалія	base	Азалія|Азалію|Азалії|Азалії	model	f	1	
+Npc/STR_NNpcName|rhn07	Merengue	Меренг	Меренг	-		Меренг	base		model	f	1	
+Npc/STR_NNpcName|rhn08	Renée	Рене	Рене	-		Рене	base		model	f	1	
+Npc/STR_NNpcName|shp00	Vesta	Вест{50.22:02003004020043040200350402004b04}	Веста	-		Веста	base	Веста|Весту|Весті|Вести	model	f	1	
+Npc/STR_NNpcName|shp01	Baabara	Бабар{50.22:02003004020043040200350402004b04}	Бабара	-		Бабара	base	Бабара|Бабару|Бабарі|Бабари	model	f	1	
+Npc/STR_NNpcName|shp02	Eunice	Юнис	Юніс	-		Юніс	base		model	f	1	
+Npc/STR_NNpcName|shp03	Stella	Стелл{50.22:02003004020043040200350402004b04}	Стелла	-		Стелла	base	Стелла|Стеллу|Стеллі|Стелли	model	f	1	
+Npc/STR_NNpcName|shp04	Cashmere	Кашмир	Кашмір	-		Кашмір	base		model	f	1	
+Npc/STR_NNpcName|shp07	Willow	Уиллоу	Віллоу	-		Віллоу	base		model	f	1	
+Npc/STR_NNpcName|shp08	Curlos	Керлос{50.22:0000020030040200430402003004}	Керлос	-		Керлос	base	Керлос|Керлоса|Керлосу|Керлоса	model	m	1	
+Npc/STR_NNpcName|shp09	Wendy	Венди	Венді	-		Венді	base		model	f	1	
+Npc/STR_NNpcName|shp10	Timbra	Тимбр{50.22:02003004020043040200350402004b04}	Тімбра	-		Тімбра	base	Тімбра|Тімбру|Тімбрі|Тімбри	model	f	1	
+Npc/STR_NNpcName|shp11	Frita	Фрит{50.22:02003004020043040200350402004b04}	Фріта	-		Фріта	base	Фріта|Фріту|Фріті|Фріти	model	f	1	
+Npc/STR_NNpcName|shp12	Muffy	Маффи	Маффі	-		Маффі	base		model	f	1	
+Npc/STR_NNpcName|shp13	Pietro	Пьетро	Пьетро	П'єтро	від «П'єтро», як «П'єтро»	Пьетро	base		model	f	1	
+Npc/STR_NNpcName|shp14	Étoile	Этуаль	Етуаль	-		Етуаль	base		model	f	1	
+Npc/STR_NNpcName|shp15	Dom	Дом{50.22:0000020030040200430402003004}	Дом	-		Дом	base	Дом|Дом|Дому|Дому	model	m	1	
+Npc/STR_NNpcName|squ00	Peanut	Пинат	Пінат	Арахіс	від «арахіс», як peanut	Пінат	base		model	f	1	
+Npc/STR_NNpcName|squ01	Blaire	Блер	Блер	-		Блер	base		model	f	1	
+Npc/STR_NNpcName|squ02	Filbert	Филберт{50.22:0000020030040200430402003004}	Філберт	-		Філберт	base	Філберт|Філберта|Філберту|Філберта	model	m	1	
+Npc/STR_NNpcName|squ03	Pecan	Пекан	Пекан	-		Пекан	base		model	f	1	
+Npc/STR_NNpcName|squ04	Nibbles	Ниблз	Ніблз	-		Ніблз	base		model	f	1	
+Npc/STR_NNpcName|squ05	Agent S	Агент{50.22:0000020030040200430402003004} С	Агент С	-		Агент С	base	Агент|Агента|Агенту|Агента	model	m	1	
+Npc/STR_NNpcName|squ06	Caroline	Каролин{50.22:02003004020043040200350402004b04}	Кароліна	-		Кароліна	base	Кароліна|Кароліну|Кароліні|Кароліни	model	f	1	
+Npc/STR_NNpcName|squ07	Sally	Салли	Саллі	-		Саллі	base		model	f	1	
+Npc/STR_NNpcName|squ08	Static	Статик{50.22:0000020030040200430402003004}	Статік	-		Статік	base	Статік|Статіка|Статікові|Статіка	model	m	1	
+Npc/STR_NNpcName|squ09	Mint	Минт	Мінт	М'ята	від «м'ята», як mint	Мінт	base		model	f	1	
+Npc/STR_NNpcName|squ10	Ricky	Рики	Рікі	Ріккі	від «ріккі», як «рікі»	Рікі	base		model	f	1	
+Npc/STR_NNpcName|squ11	Cally	Кэлли	Келлі	-		Келлі	base		model	f	1	
+Npc/STR_NNpcName|squ13	Tasha	Таш{50.22:02003004020043040200350402003804}	Таша	-		Таша	base	Таша|Ташу|Таші|Таші	model	f	1	
+Npc/STR_NNpcName|squ14	Sylvana	Сильван{50.22:02003004020043040200350402004b04}	Сільвана	-		Сільвана	base	Сільвана|Сільвану|Сільвані|Сільвани	model	f	1	
+Npc/STR_NNpcName|squ15	Poppy	Поппи	Поппі	-		Поппі	base		model	f	1	
+Npc/STR_NNpcName|squ16	Sheldon	Шелдон{50.22:0000020030040200430402003004}	Шелдон	-		Шелдон	base	Шелдон|Шелдона|Шелдону|Шелдона	model	m	1	
+Npc/STR_NNpcName|squ17	Marshal	Маршал{50.22:0000020030040200430402003004}	Маршал	-		Маршал	base	Маршал|Маршала|Маршалу|Маршала	model	m	1	
+Npc/STR_NNpcName|squ18	Hazel	Хейзел	Гейзел	-		Гейзел	base		model	f	1	
+Npc/STR_NNpcName|squ19	Cece	Сесе	Сесе	-		Сесе	base		model	f	1	
+Npc/STR_NNpcName|squ20	Viché	Виче	Віче	-		Віче	base		model	f	1	
+Npc/STR_NNpcName|squ21	Ione	Ионе	Іоне	-		Іоне	base		model	f	1	
+Npc/STR_NNpcName|tig00	Rolf	Рольф{50.22:0000020030040200430402003004}	Рольф	-		Рольф	base	Рольф|Рольфа|Рольфу|Рольфа	model	m	1	
+Npc/STR_NNpcName|tig01	Rowan	Роуэн{50.22:0000020030040200430402003004}	Ровен	-		Ровен	base	Ровен|Ровена|Ровену|Ровена	model	m	1	
+Npc/STR_NNpcName|tig02	Tybalt	Тибальт{50.22:0000020030040200430402003004}	Тібальт	-		Тібальт	base	Тібальт|Тібальта|Тібальту|Тібальта	model	m	1	
+Npc/STR_NNpcName|tig03	Bangle	Бэнгл	Бенгл	-		Бенгл	base		model	f	1	
+Npc/STR_NNpcName|tig04	Leonardo	Леонардо	Леонардо	Лео	від «Лео», як лев	Леонардо	base		model	m	1	
+Npc/STR_NNpcName|tig05	Claudia	Клауди{50.22:02004f0402004e040200380402003804}	Клаудія	-		Клаудія	base	Клаудія|Клаудію|Клаудії|Клаудії	model	f	1	
+Npc/STR_NNpcName|tig06	Bianca	Бьянк{50.22:02003004020043040200350402003804}	Бьянка	-		Бьянка	base	Бьянка|Бьянку|Бьянці|Бьянки	model	f	1	
+Npc/STR_NNpcName|wol00	Chief	Чиф{50.22:0000020030040200430402003004}	Чиф	-		Чиф	base	Чиф|Чифа|Чифу|Чифа	model	m	1	
+Npc/STR_NNpcName|wol01	Lobo	Лобо	Лобо	-		Лобо	base		model	m	1	
+Npc/STR_NNpcName|wol02	Wolfgang	Вольфи	Вольфі	-		Вольфі	base		model	m	1	
+Npc/STR_NNpcName|wol03	Whitney	Уитни	Вітні	-		Вітні	base		model	f	1	
+Npc/STR_NNpcName|wol04	Dobie	Доби	Добі	-		Добі	base		model	m	1	
+Npc/STR_NNpcName|wol05	Freya	Фре{50.22:02004f0402004e040200350402003804}	Фрея	-		Фрея	base	Фрея|Фрею|Фреї|Фреї	model	f	1	
+Npc/STR_NNpcName|wol06	Fang	Фанг{50.22:0000020030040200430402003004}	Фанг	-		Фанг	base	Фанг|Фанга|Фангу|Фанга	model	m	1	
+Npc/STR_NNpcName|wol08	Vivian	Вивьен	Вівьен	Вів'єн	від «вів'єн», як «вів'єн»	Вівьен	base		model	f	1	
+Npc/STR_NNpcName|wol09	Skye	Скай	Скай	-		Скай	base		model	f	1	
+Npc/STR_NNpcName|wol10	Kyle	Кайл{50.22:0000020030040200430402003004}	Кайл	-		Кайл	base	Кайл|Кайла|Кайлу|Кайла	model	m	1	
+Npc/STR_NNpcName|wol12	Audie	Оди	Оді	-		Ауді	owner		model	f	1	
+Npc/STR_SNpcName|alp	Cyrus	Сайрус{50.22:0000020030040200430402003004}	Сайрус	-		Сайрус	base	Сайрус|Сайруса|Сайрусу|Сайруса	model	m	1	
+Npc/STR_SNpcName|alw	Reese	Риз	Різ	-		Різ	base		model	f	1	
+Npc/STR_SNpcName|bev	Chip	Чип{50.22:0000020030040200430402003004}	Чип	-		Чип	base	Чип|Чипа|Чипу|Чипа	model	m	1	
+Npc/STR_SNpcName|boa	Joan	Джоан	Джоан	-		Джоан	base		model	f	1	
+Npc/STR_SNpcName|boc	Daisy Mae	Дейзи-Мей	Дейзі-Мей	Дейзі Мей	від «дейзі» (ромашка) та «мей» (травень).	Дейзі Мей	pun		model	f	1	
+Npc/STR_SNpcName|bpt	Katrina	Катрин{50.22:02003004020043040200350402004b04}	Катріна	-		Катріна	base	Катріна|Катріну|Катріні|Катріни	model	f	1	
+Npc/STR_SNpcName|chm	Nat	Нат{50.22:0000020030040200430402003004}	Нат	-		Нат	base	Нат|Ната|Нату|Ната	model	m	1	
+Npc/STR_SNpcName|chy	Flick	Флик{50.22:0000020030040200430402003004}	Флік	-		Флік	base	Флік|Фліка|Фліку|Фліка	model	m	1	
+Npc/STR_SNpcName|cml	Saharah	Сахар{50.22:02003004020043040200350402004b04}	Сагара	Сахара	від «сахара», як desert	Сахара	pun	Сахара|Сахару|Сахарі|Сахари	model	f	1	
+Npc/STR_SNpcName|cmlB	Saharah	Сахар{50.22:02003004020043040200350402004b04}	Сагара	Сахара	від «сахара», як desert	Сахара	pun	Сахара|Сахару|Сахарі|Сахари	model	f	1	
+Npc/STR_SNpcName|dga	Copper	Коппер{50.22:0000020030040200430402003004}	Коппер	-		Коппер	base	Коппер|Коппера|Копперу|Коппера	model	m	1	
+Npc/STR_SNpcName|dgb	Booker	Букер{50.22:0000020030040200430402003004}	Букер	-		Букер	base	Букер|Букера|Букеру|Букера	model	m	1	
+Npc/STR_SNpcName|doc	Wilbur	Уилбур{50.22:0000020030040200430402003004}	Вілбур	-		Вілбур	base	Вілбур|Вілбура|Вілбурові|Вілбура	model	m	1	
+Npc/STR_SNpcName|dod	Orville	Орвилл{50.22:0000020030040200430402003004}	Орвілл	-		Орвілл	base	Орвілл|Орвілла|Орвіллу|Орвілла	model	m	1	
+Npc/STR_SNpcName|fox	Redd	Рэдд{50.22:0000020030040200430402003004}	Редд	-		Редд	base	Редд|Редда|Редду|Редда	model	m	1	
+Npc/STR_SNpcName|fsl	Phineas	Финеас{50.22:0000020030040200430402003004}	Фінеас	-		Фінеас	base	Фінеас|Фінеаса|Фінеасу|Фінеаса	model	m	1	
+Npc/STR_SNpcName|grf	Gracie	Грейси	Грейсі	-		Грейсі	base		model	f	1	
+Npc/STR_SNpcName|gstA	Wisp	Уисп{50.22:0000020030040200430402003004}	Вісп	-		Вісп	base	Вісп|Віспа|Вспі|Вспіса	model	m	1	
+Npc/STR_SNpcName|gstB	Wisp	Уисп{50.22:0000020030040200430402003004}	Вісп	-		Вісп	base	Вісп|Вспі|Вспі|Вспі	model	m	1	
+Npc/STR_SNpcName|gul	Gulliver	Гулливер{50.22:0000020030040200430402003004}	Гуллівер	Гулівер	від «гуль», як «гуляти»	Гуллівер	base	Гуллівер|Гуллівера|Гулліверу|Гуллівера	model	m	1	
+Npc/STR_SNpcName|gulB	Gullivarrr	Гулливарр{50.22:0000020030040200430402003004}	Гулліварр	Гуллівер	від «Гуллівер», як Gulliver	Гулліварр	base	Гулліварр|Гуллівара|Гуллівару|Гуллівара	model	m	1	
+Npc/STR_SNpcName|hgc	Label	Лэйбл	Лейбл	-		Лейбл	base		model	f	1	
+Npc/STR_SNpcName|hgh	Mabel	Мэйбл	Мейбл	-		Мейбл	base		model	f	1	
+Npc/STR_SNpcName|hgs	Sable	Сэйбл	Сейбл	-		Сейбл	base		model	f	1	
+Npc/STR_SNpcName|kpg	Grams	Грэмс	Гремс	-		Гремс	base		model	f	1	
+Npc/STR_SNpcName|kpgB	Grams	Грэмс	Гремс	-		Гремс	base		model	f	1	
+Npc/STR_SNpcName|kpm	Leilani	Лейлани	Лейлані	-		Лейлані	base		model	f	1	
+Npc/STR_SNpcName|kpmB	Leilani	Лейлани	Лейлані	-		Лейлані	base		model	f	1	
+Npc/STR_SNpcName|kpp	Kapp'n	Кэпн{50.22:0000020030040200430402003004}	Кепн	-		Кепн	base	Кепн|Кепна|Кепну|Кепна	model	m	1	
+Npc/STR_SNpcName|kppB	Kapp'n	Кэпн{50.22:0000020030040200430402003004}	Кепн	-		Кепн	base	Кепн|Кепна|Кепну|Кепна	model	m	1	
+Npc/STR_SNpcName|kps	Leila	Лейл{50.22:02003004020043040200350402004b04}	Лейла	-		Лейла	base	Лейла|Лейлу|Лейлі|Лейли	model	f	1	
+Npc/STR_SNpcName|kpsB	Leila	Лейл{50.22:02003004020043040200350402004b04}	Лейла	-		Лейла	base	Лейла|Лейлу|Лейлі|Лейли	model	f	1	
+Npc/STR_SNpcName|lom	Katie	Кейти	Кейті	Кеті	від «Кеті»	Кеті	pun		model	f	1	
+Npc/STR_SNpcName|man	Wardell	Ворделл{50.22:0000020030040200430402003004}	Ворделл	-		Ворделл	base	Ворделл|Ворделла|Ворделу|Ворделла	model	m	1	
+Npc/STR_SNpcName|mka	Blanca	Бланк{50.22:02003004020043040200350402003804}	Бланка	-		Бланка	base	Бланка|Бланку|Бланці|Бланки	model	f	1	
+Npc/STR_SNpcName|mnc	Niko	Нико	Ніко	-		Ніко	base		model	m	1	
+Npc/STR_SNpcName|mnk	Porter	Портер{50.22:0000020030040200430402003004}	Портер	-		Портер	base	Портер|Портера|Портеру|Портера	model	m	1	
+Npc/STR_SNpcName|mob	Don	Дон{50.22:0000020030040200430402003004}	Дон	-		Дон	base	Дон|Дона|Дону|Дона	model	m	1	
+Npc/STR_SNpcName|mol	Resetti	Ресетти	Ресетті	-		Ресетті	base		model	m	1	
+Npc/STR_SNpcName|otg	Lottie	Лотти	Лотті	-		Лотті	base		model	f	1	
+Npc/STR_SNpcName|otgB	Lottie	Лотти	Лотті	-		Лотті	base		model	f	1	
+Npc/STR_SNpcName|ott	Lyle	Лайл{50.22:0000020030040200430402003004}	Лайл	-		Лайл	base	Лайл|Лайла|Лайлу|Лайла	model	m	1	
+Npc/STR_SNpcName|owl	Blathers	Блезерс{50.22:0000020030040200430402003004}	Блезерс	-		Блезерс	glossary	Блезерс|Блезерса|Блезерсу|Блезерса	model	m	1	
+Npc/STR_SNpcName|ows	Celeste	Селест{50.22:02003004020043040200350402004b04}	Селеста	-		Селеста	base	Селеста|Селесту|Селесті|Селести	model	f	1	
+Npc/STR_SNpcName|pck	Pavé	Паве	Паве	-		Паве	base		model	m	1	
+Npc/STR_SNpcName|pge	Brewster	Брюстер{50.22:0000020030040200430402003004}	Брюстер	-		Брюстер	base	Брюстер|Брюстера|Брюстеру|Брюстера	model	m	1	
+Npc/STR_SNpcName|pgeB	Brewster	Брюстер{50.22:0000020030040200430402003004}	Брюстер	-		Брюстер	base	Брюстер|Брюстера|Брюстеру|Брюстера	model	m	1	
+Npc/STR_SNpcName|pkn	Jack	Джек{50.22:0000020030040200430402003004}	Джек	-		Джек	base	Джек|Джека|Джекові|Джека	model	m	1	
+Npc/STR_SNpcName|plk	Pelly	Пелли	Пеллі	-		Пеллі	base		model	f	1	
+Npc/STR_SNpcName|plm	Phyllis	Филлис	Філліс	-		Філліс	base		model	f	1	
+Npc/STR_SNpcName|plo	Pete	Пит{50.22:0000020030040200430402003004}	Піт	-		Піт	base	Піт|Піта|Піту|Піта	model	m	1	
+Npc/STR_SNpcName|poo	Harriet	Харриет	Гарріет	Гаррієт	від «Гаррі» та «Івет»	Гарріет	base		model	f	1	
+Npc/STR_SNpcName|pooB	Harriet	Харриет	Гарріет	Гаррієт	від «Гаррі» та «Івет»	Гарріет	base		model	f	1	
+Npc/STR_SNpcName|pyn	Zipper	Зиппер{50.22:0000020030040200430402003004}	Зіппер	-		Зіппер	base	Зіппер|Зіппера|Зіпперу|Зіппера	fallback	m	1	forms_fallback: bad characters in form 'Зippers'
+Npc/STR_SNpcName|rcm	Timmy	Тимми	Тіммі	-		Тіммі	glossary		model	m	1	
+Npc/STR_SNpcName|rco	Tom Nook	Том{50.22:0000020030040200430402003004} Нук{50.22:0000020030040200430402003004}	Том Нук	-		Том Нук	glossary	Том|Тома|Тому|Тома ; Нук|Нука|Нукові|Нука	model	m	1	
+Npc/STR_SNpcName|rct	Tommy	Томми	Томмі	-		Томмі	glossary		model	m	1	
+Npc/STR_SNpcName|rei	Jingle	Джингл{50.22:0000020030040200430402003004}	Джингл	Дзиґа	від «дзиґа», як jingle	Джингл	base	Джингл|Джингла|Джинглу|Джингла	model	m	1	
+Npc/STR_SNpcName|seo	Pascal	Паскал{50.22:02004c0402004f0402004e0402004f04}	Паскаль	-		Паскаль	base	Паскаль|Паскаля|Паскалю|Паскаля	model	m	1	
+Npc/STR_SNpcName|skk	Kicks	Кикс{50.22:0000020030040200430402003004}	Кікс	-		Кікс	base	Кікс|Кікса|Кіксу|Кікса	fallback	m	1	forms_fallback: bad characters in form 'Кiksa'
+Npc/STR_SNpcName|slo	Leif	Лейф{50.22:0000020030040200430402003004}	Лейф	-		Лейф	base	Лейф|Лейфа|Лейфу|Лейфа	model	m	1	
+Npc/STR_SNpcName|spn	Harvey	Харви	Гарві	-		Гарві	base		model	m	1	
+Npc/STR_SNpcName|sza	Isabelle	Изабель	Ізабель	-		Ізабель	glossary		model	f	1	
+Npc/STR_SNpcName|szo	Digby	Дигби	Дігбі	-		Дігбі	base		model	m	1	
+Npc/STR_SNpcName|tap	Luna	Лун{50.22:02003004020043040200350402004b04}	Луна	-		Луна	base	Луна|Луну|Луні|Луни	model	f	1	
+Npc/STR_SNpcName|tkkA	K.K.	К. К.	К. К.	-		К.К.	owner		model	m	1	
+Npc/STR_SNpcName|tkkB	DJ KK	DJ KK	DJ KK	-		DJ KK	base		fallback	m	1	
+Npc/STR_SNpcName|ttlA	Tortimer	Тортимер{50.22:0000020030040200430402003004}	Тортімер	-		Тортімер	base	Тортімер|Тортімера|Тортімеру|Тортімера	model	m	1	
+Npc/STR_SNpcName|ttlB	Cornimer	Корнимер{50.22:0000020030040200430402003004}	Корнімер	-		Корнімер	base	Корнімер|Корнімера|Корнімеру|Корнімера	model	m	1	
+Npc/STR_SNpcName|tuk	Franklin	Франклин{50.22:0000020030040200430402003004}	Франклін	-		Франклін	base	Франклін|Франкліна|Франкліну|Франкліна	model	m	1	
+Npc/STR_SNpcName|upa	Shrunk	Шранк{50.22:0000020030040200430402003004}	Шранк	-		Шранк	base	Шранк|Шранка|Шранку|Шранка	model	m	1	
+Npc/STR_SNpcName|wrl	Wendell	Уэнделл{50.22:0000020030040200430402003004}	Венделл	-		Венделл	base	Венделл|Венделла|Венделлу|Венделла	model	m	1	
+Npc/STR_SNpcName|xct	Rover	Ровер{50.22:0000020030040200430402003004}	Ровер	-		Ровер	base	Ровер|Ровера|Роверу|Ровера	model	m	1	
+Npc/STR_NNpcName|flg05	Wart Jr.	Варт{50.22:0000020030040200430402003004}-мл.	Варт-мл.	-		Варт мл.	owner	Варт|Варта|Варту|Варта	model	m	1	
+Npc/STR_NNpcName|bul05	T-Bone	Ти-Боун{50.22:0000020030040200430402003004}	Ті-Боун	-		Ті Боун	owner	Боун|Боуна|Боуну|Боуна	model	m	1	
+Npc/STR_NNpcName|elp02	Big Top	Биг-Топ{50.22:0000020030040200430402003004}	Біг-Топ	-		Біг Топ	owner	Топ|Топа|Топу|Топа	model	m	1	
+Npc/STR_SNpcName|bey	C.J.	Си-Дже{50.22:0200390402004f0402004e0402004f04}	Сі-Джей	-		Сі Джей	owner	Джей|Джея|Джею|Джея	model	m	1	

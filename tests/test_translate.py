@@ -535,3 +535,43 @@ def test_run_never_sends_name_rows(tmp_path):
     run(cfg, Selector(["String"], []), None, llm=llm, charset=None, names_path=None)
     assert len(llm.calls) == 1 and "Hello" in llm.calls[0]["user"]
     assert _name_row(cfg) == "pending"
+
+
+# ---------------------------------------------------------------- names of things (case tables)
+
+def _case(*v):
+    from acnhua.tags import encode_variants
+    return str(encode_variants(50, 22, "", list(v)))
+
+
+def test_name_row_is_translated_from_en_then_declined(tmp_path):
+    ru = "{50.0:010000cd}стеллаж" + _case("", "", "у", "а") + " для шляп"
+    e = Entry("String", "Item/STR_ItemName_00_Ftr", "x", "{50.0:000103cd}hat shelf", ru)
+    llm = FakeLlm("зелена шафа для капелюхів",
+                  "зелена шафа для капелюхів|зелену шафу для капелюхів|"
+                  "зеленій шафі для капелюхів|зеленої шафи для капелюхів")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and r.attempts == 1
+    assert r.uk.startswith("{50.0:020000cd}зелен") and r.uk.endswith(" для капелюхів")
+    assert "hat shelf" in llm.calls[0]["user"] and "стеллаж" in llm.calls[0]["user"]
+    assert "{" not in llm.calls[0]["user"]                 # no markup goes to the model
+    assert llm.calls[1]["user"] == "Назва: зелена шафа для капелюхів"
+    assert "variants_same_as_ru" not in r.flags and "tags_reordered" not in r.flags
+
+
+def test_name_row_bad_forms_retry_then_fail(tmp_path):
+    ru = "{50.0:020000cd}полк" + _case("а", "у", "е", "и")
+    e = Entry("String", "Item/x", "x", "shelf", ru)
+    llm = FakeLlm(*["полиця", "полиця|полицю"] * 4)   # every forms answer is short
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "failed" and r.attempts == 4         # 3 temperatures + secondary
+    assert "forms_count" in r.flags[0]
+    assert llm.calls[2]["user"].count("Попередня спроба") == 0   # name step gets no forms hint
+
+
+def test_name_row_russian_answer_is_rejected(tmp_path):
+    ru = "{50.0:020000cd}полк" + _case("а", "у", "е", "и")
+    e = Entry("String", "Item/x", "x", "shelf", ru)
+    llm = FakeLlm("этажерка", "полиця", "полиця|полицю|полиці|полиці")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and r.attempts == 2

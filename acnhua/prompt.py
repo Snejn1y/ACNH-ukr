@@ -5,6 +5,7 @@ marker, while the meaning and tone come from EN. All illustrations are synthetic
 """
 from .checks import ELLIPSIS, prompt_en, stand_in, visible_text
 from .corpus import Entry
+from .phrase import FORMS_SYSTEM_TASK, NAME_SYSTEM_TASK
 from .tags import EMPTY_FORM, GLUED_BEFORE, SPACE_IN_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag, decode_variants
 
 _WHO = {
@@ -174,3 +175,14 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
         hint = "; ".join(_hint(e) for e in prev_error.split("; "))
         parts.append(f"Попередня спроба мала помилку: {hint}. Виправ її.")
     return system, "\n\n".join(parts)
+
+
+def name_messages(entry: Entry, terms: dict, prev_error, names: dict | None = None) -> tuple:
+    """Step 1 for a name with case tables: the plain EN-to-UK prompt, worded for a name."""
+    _, user = build_messages(entry, Masked("", []), terms, prev_error, True, names)
+    return _ROLE + NAME_SYSTEM_TASK + _STYLE, user
+
+
+def forms_messages(name: str) -> tuple:
+    """Step 2: gender and the four case forms of the Ukrainian name."""
+    return _ROLE + FORMS_SYSTEM_TASK, f"Назва: {name}"

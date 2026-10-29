@@ -12,7 +12,9 @@ from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
-from .prompt import build_messages, has_hint
+from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_case,
+                     parse_forms)
+from .prompt import build_messages, forms_messages, has_hint, name_messages
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
 
@@ -181,6 +183,61 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
     return unmask(text, masked)
 
 
+def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature, llm, charset):
+    """(uk_markup | None, errors, name_step_failed) for one two-step attempt on a name row."""
+    o = cfg.ollama
+    system, user = name_messages(entry, terms, prev_error, name_lines)
+    name = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout)).strip()
+    errs = hard_errors(name, visible_text(entry.ru), charset)
+    if "\n" in name:
+        errs.append("multiline_name")
+    if errs:
+        return None, errs, True
+    system, user = forms_messages(name)
+    answer = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout))
+    parsed = parse_forms(answer, name)
+    if isinstance(parsed, str):
+        return None, [parsed], False
+    _, forms = parsed     # the model's gender is unreliable: taken from the forms instead
+    forms = match_ru_case(forms, visible_text(entry.ru), list(name_lines.values()))
+    gender = gender_of(forms)
+    errs = hard_errors(" ".join(forms), visible_text(entry.ru), charset)
+    if errs:
+        return None, errs, False
+    uk = build_phrase_markup(entry.ru, forms, gender)
+    if not _valid_markup(uk) or not all(decode_variants(p) for p in split_markup(uk)
+                                        if isinstance(p, Tag) and p.type == 22):
+        return None, ["forms_chars: a case form has characters a case table cannot hold"], False
+    return uk, [], False
+
+
+def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Result:
+    """A name with case tables: EN translated as plain text, then declined (see phrase.py)."""
+    o = cfg.ollama
+    plan = [(o.primary, t) for t in o.temperatures] + [(o.secondary, SECONDARY_TEMPERATURE)]
+    prev_error, last_error, model, attempts = None, None, None, 0
+    for model, temperature in plan:
+        attempts += 1
+        try:
+            uk, errs, name_failed = _name_attempt(entry, cfg, terms, name_lines, prev_error,
+                                                  model, temperature, llm, charset)
+        except LlmTimeout as e:
+            prev_error, last_error = "timeout", f"timeout ({model}): {e}"
+            continue
+        except LlmBadResponse as e:
+            last_error = f"bad_response ({model}): {e}"
+            continue
+        if uk is None:
+            last_error = _summary(errs)
+            # only errors of the name step are hints for the next name prompt
+            prev_error = last_error if name_failed else None
+            continue
+        flags = soft_flags(entry.en, uk, rusisms)
+        return Result("done", uk, attempts, model, flags, list(terms))
+    flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
+    return Result("failed", None, attempts, model, flags, list(terms))
+
+
 def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
     (nothing is decided for the line then); timeouts and bad answers are failed attempts.
@@ -191,6 +248,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     terms = terms_in(visible_text(entry.en), glossary)
     term_keys = list(terms)
     name_lines = prompt_names(visible_text(entry.en), names) if names else {}
+    if is_phrase_row(entry.ru):
+        return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset)
     masked = mask(entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None

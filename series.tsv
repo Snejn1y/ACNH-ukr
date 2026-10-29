@@ -61,7 +61,7 @@ modern	10	modern cash register; modern hospital bed; modern LEGO flooring	с�
 nursery	10	nursery apple; nursery bamboo; nursery cedar	саженец яблони; саженец бамбука; саженец кедра	саджанець	саджанець	1	1
 throwback	10	throwback container; throwback dino screen; throwback gothic mirror	контейнеру из детства; ширма-динозавра (детств.); зеркало из детства	із дитинства	із дитинства	1	1
 wooden-block	10	wooden-block bed; wooden-block bench; wooden-block bookshelf	кровать из дерев. блоков; лавка из дерев. блоков; стеллажу из дерев. блоков	дерев'яний-блоковий	з дерев'яних брусків	1	1
-brick	9	brick bridge; brick fence; brick fencing	кирпичному мосту; кирпичному забору; кирпичные заборам	кирпичний	кирпичний	1	1
+brick	9	brick bridge; brick fence; brick fencing	кирпичному мосту; кирпичному забору; кирпичные заборам	кирпичний	цегляний	1	1
 coconut	9	coconut cookies; coconut juice; coconut mat	печенье с кокосом; кокосовому соку; кокосовая циновка	кокосовий	кокосовий	1	1
 flashy	9	flashy animal boots; flashy animal costume; flashy cardigan	броские звериные сапогам; броскому зверин. костюму; яркому кардигану	блискучий	яскравий	1	1
 flower	9	flower bed; flower bopper; flower display case	цветочная грядка; ободок с цветками; цветочная витрина	квітковий	квітковий	1	1
@@ -98,7 +98,7 @@ leaf	7	leaf campfire; leaf egg; leaf eggs	костер из листьев; ли
 patchwork	7	patchwork bed; patchwork chair; patchwork coat	лоскутная кровать; лоскутному кресло; лоскутному пальто	лоскутний	клаптиковий	1	1
 ranch	7	ranch bed; ranch chair; ranch cupboard	кровать в стиле ранчо; стулу в стиле ранчо; буфету в стиле ранчо	ранчо	в стилі ранчо	1	1
 stacked	7	stacked bags; stacked bottle crates; stacked fish containers	стопка мешков; столу из бутылочн. ящиков; контейнерам с рыбой	стопка	Постосовані	1	1
-straw	7	straw boater; straw fence; straw fencing	шляпка канотье; соломенному забору; соломенные заборам	соломенний	соломенний	1	1
+straw	7	straw boater; straw fence; straw fencing	шляпка канотье; соломенному забору; соломенные заборам	соломенний	солом'яний	1	1
 strawberry	7	strawberry cone; strawberry cotton candy; strawberry donut	клубничному рожок; клубничн. сахарная вата; клубничному пончику	полуничний	полуничний	1	1
 tomato	7	tomato bagel sandwich; tomato curry; Tomato Festival tee	бейглу с помидором; томатному карри; футболка «День томата»	томатний	томатний	1	1
 tweed	7	tweed cap; tweed dress; tweed frilly skirt	твидовая кепка; твидовому платье; твидовая юбка с оборками	твідовий	твідовий	1	1
@@ -151,25 +151,25 @@ m.	5	m. green-pumpkin sprout; m. orange-pumpkin sprout; M. sunset moth model	с�
 mixed-fruits	5	mixed-fruits bagel sandwich; mixed-fruits crepe; mixed-fruits pie	бейглу с фруктами; блинчику с фруктами; фруктовому пирогу	змішаний-фруктовий	мультифруктовий	1	1
 monochromatic	5	monochromatic dot flooring; monochromatic dotted rug; monochromatic dotted wall	полу в горошек; монохромн. ковер в горох; однотонн. стена в горошек	монохромний	монохромний	1	1
 outdoorsy	5	outdoorsy fishing rod; outdoorsy net; outdoorsy shovel	походная удочка; походному сачок; походная лопата	похідний	похідний	1	1
-party	5	party flooring; party garland; party popper	полу «Вечеринка»; гирлянда из флажков; хлопушка	вечірковий	вечірковий	1	1
+party	5	party flooring; party garland; party popper	полу «Вечеринка»; гирлянда из флажков; хлопушка	вечірковий	для вечірок	1	1
 pineapple	5	pineapple aloha shirt; pineapple aloha shorts; pineapple cap	ананасная гавайка; гавайские ананасн. шортам; шапка «Ананас»	ананасний	ананасний	1	1
 pro	5	Pro Camera App; pro coffee grinder; Pro Construction License	Профи-камера; профи-кофемолка; лицензия градостроителя	професійний	професійний	1	1
 prom	5	prom crown; prom flooring; prom sash	корона к выпускному; полу «Выпускной вечер»; перевязь к выпускному	випускний	випускний	1	1
-safety	5	safety barrier; safety helmet; safety helmet with lamp	защитному ограждение; каска строителя; каска с фонарем	безпечний	безпечний	1	1
+safety	5	safety barrier; safety helmet; safety helmet with lamp	защитному ограждение; каска строителя; каска с фонарем	безпечний	захисний	1	1
 silk	5	silk floral-print pants; silk floral-print shirt; silk hat	шелк. штанам в цветочек; легкая шелковая рубашка; шелковая шапочка	шовковий	шовковий	1	1
 ski	5	ski boots; ski goggles; ski mask	лыжные ботинкам; лыжные очкам; лыжная маска	лижний	лижний	1	1
 sloppy	5	sloppy bed; sloppy rug; sloppy sink	неопрятная кровать; неопрятному ковер; неопрятная раковина	неопрятний	неприбраний	1	1
 spaghetti	5	spaghetti carbonara; spaghetti genovese; spaghetti marinara	спагетти карбонара; спагетти по-генуэзски; спагетти маринара	спагеті	спагеті	1	1
 spider	5	spider crab; spider doorplate; spider model	краба-паука; табличка с пауком; модель паука	павуковий	павукоподібний	1	1
 terry-cloth	5	terry-cloth do-rag; terry-cloth nightcap; terry-cloth nightgown	махровая повязка; махровому ночн. колпаку; махровая ночнушка	махрова	махрова	1	1
-tree	5	tree branch; tree branch wreath; tree branches	ветка; венок из веток; веткам	дерев’яний	дерев’яний	1	1
+tree	5	tree branch; tree branch wreath; tree branches	ветка; венок из веток; веткам	дерев’яний	дерев’яний	0	1
 tree's bounty	5	tree's bounty arch; tree's bounty big tree; tree's bounty lamp	арка из даров леса; бол. дерево из даров леса; лампа из даров леса	із дарів лісу	із дарів лісу	1	1
-tubular	5	tubular chair; tubular lamp; tubular magazine rack	стулу из трубок; лампа из трубок; журнал. стойка из трубок	трубочний	трубочний	1	1
+tubular	5	tubular chair; tubular lamp; tubular magazine rack	стулу из трубок; лампа из трубок; журнал. стойка из трубок	трубочний	трубчастий	1	1
 tulip	5	tulip crown; tulip hat; tulip surprise box	венок из тюльпанов; панама-колокольчику; шкатулка-тюльпану	тюльпановий	тюльпановий	1	1
 upright	5	upright locker; upright organizer; upright piano	шкафчику; вертикальная полочка; пианино	вертикальний	вертикальний	1	1
 walking	5	walking leaf; walking leaf model; walking shoes	листотела; модель листотела; легкие слипонам	ходовий	ходовий	0	1
 acorn	4	acorn barnacle; acorn knit cap; acorn pochette	морского желудь; вязаная шапка-желудь; сумочка-желудь	жолудь	жолудь	1	1
-aran-knit	4	Aran-knit cap; Aran-knit cardigan; Aran-knit socks	шапка аранской вязки; кардигану аранской вязки; носкам аранской вязки	аранскої в'язки	аранскої в'язки	1	1
+aran-knit	4	Aran-knit cap; Aran-knit cardigan; Aran-knit socks	шапка аранской вязки; кардигану аранской вязки; носкам аранской вязки	аранскої в'язки	аранської в'язки	1	1
 arcade	4	arcade combat game; arcade fighting game; arcade mahjong game	игр. автомату (шутер); игр. автомату (файтинг); игр. автомату (маджонг)	аркадний	аркадний	1	1
 argyle	4	argyle crew socks; argyle sweater; argyle tile flooring	носкам аргайл; свитеру аргайл; полу из плитки в ромбик	ромбічний	ромбічний	1	1
 athletic	4	athletic jacket; athletic outfit; athletic pants	спортивная куртка; костюму атлета; штанам для разминки	спортивний	спортивний	1	1
@@ -217,7 +217,7 @@ sand	4	sand castle; sand dollar; sand dollars	песочному замок; п�
 santa	4	Santa beard; Santa coat; Santa hat	борода Санты; куртка Санты; колпаку Санты	святковий	святковий	0	1
 saw	4	saw shark; saw shark model; saw stag	акула-пилоноса; модель акулы-пилоноса; жука-олень	пилкоподібний	пилкозубий	1	1
 shop	4	shop construction kit; Shop Manager; shop moving kit	набору строителя магазина; Директор; набору переноса магазина	магазин	магазин	0	1
-skull	4	skull doorplate; skull rug; skull tee	табличка с черепом; ковер «Череп»; футболка с черепом	черепний	черепний	1	1
+skull	4	skull doorplate; skull rug; skull tee	табличка с черепом; ковер «Череп»; футболка с черепом	черепний	з черепом	1	1
 sky	4	Sky blue; sky egg; sky eggs	Лазурный; небесному яйцо; небесные яйцам	небесний	небесний	1	1
 sporty	4	sporty sandals; sporty shades; sporty skirt	спортивные сандалиям; спортивные очкам; юбка из трикотажа	спортивний	спортивний	1	1
 starry	4	starry cheer megaphone; starry garland; starry tank	звездному рупору; гирлянда со звездами; футболка со звездами	зоряний	зірковий	1	1
@@ -237,7 +237,7 @@ alpinist	3	alpinist dress; alpinist hat; alpinist overalls	тирольском�
 ancient princess	3	ancient princess costume; ancient princess sandals; ancient princess wig	костюму принцессы; сандалиям принцессы; парику принцессы	давньо-принцесиний	стародавньої принцеси	1	1
 ankylo	3	ankylo skull; ankylo tail; ankylo torso	черепу анкилозавра; хвосту анкилозавра; торсу анкилозавра	анкіло	анкіло	0	1
 aquarius	3	Aquarius fragment; Aquarius fragments; Aquarius urn	фрагменту Водолея; фрагментам Водолея; ваза Водолея	Водолія	Водолія	1	1
-aries	3	Aries fragment; Aries fragments; Aries rocking chair	фрагменту Овна; фрагментам Овна; качалка-Овен	овновий	овновий	1	1
+aries	3	Aries fragment; Aries fragments; Aries rocking chair	фрагменту Овна; фрагментам Овна; качалка-Овен	овновий	Овна	1	1
 artsy	3	artsy chair; artsy parquet flooring; artsy table	дизайнерскому кресло; полу c ковровым узором; дизайнерскому столу	дизайнерський	стильний	1	1
 bathroom	3	bathroom sink; bathroom stall; bathroom towel rack	раковина; общественному туалету; полка для полотенец	ванна	ванна	0	1
 blathers's	3	Blathers's photo; Blathers's poster; Blathers's tent marker	фото Блезерса; постеру Блезерса; знаку палатки Блезерса	Блезерса	Блезерса	0	1
@@ -247,7 +247,7 @@ botanical	3	botanical rug; botanical shorts; botanical tee	ботаническ�
 bubble	3	bubble blower; bubble blowers; bubble machine	набору для пузырей; наборам для пузырей; генератору пузырей	бульбашковий	бульбашковий	1	1
 campsite	3	campsite construction kit; campsite moving kit; campsite sign	набору кемпинг-строителя; набору переноса кемпинга; знаку кемпинга	кемпінговий	кемпінговий	1	1
 cancer	3	Cancer fragment; Cancer fragments; Cancer table	фрагменту Рака; фрагментам Рака; столу с Раком	рак	раковий	0	1
-capricorn	3	Capricorn fragment; Capricorn fragments; Capricorn ornament	фрагменту Козерога; фрагментам Козерога; скульптура с Козерогом	козероговий	козероговий	1	1
+capricorn	3	Capricorn fragment; Capricorn fragments; Capricorn ornament	фрагменту Козерога; фрагментам Козерога; скульптура с Козерогом	козероговий	Козерога	1	1
 carp	3	carp banner; carp model; carp on a cutting board	вымпелам коинобори; модель сазана; карпа на доске	коинобори	корповий	0	1
 carpaccio di	3	carpaccio di capesante; carpaccio di marlin blu; carpaccio di salmone	карпаччо из гребешков; карпаччо из марлина; карпаччо из лосося	карпаччо ді	карпаччо	1	1
 castle	3	castle gate; castle tower; castle wall	воротам замка; башня замка; стена замка	замковий	замковий	1	1
@@ -275,9 +275,9 @@ fossil	3	fossil doorplate; fossil plaque; fossil rug	декоративного 
 frugal	3	frugal dress; frugal hat; frugal outfit	рваному платье; рваная шляпа; рваному костюму	рваний	скромний	1	1
 full-length	3	full-length dress with pearls; full-length maid gown; full-length mirror	платье в пол с жемчугом; платье горничной макси; зеркало в полный рост	у повний зріст	у повний зріст	1	1
 garbage	3	garbage bin; garbage can; garbage pail	мусорному контейнеру; мусорному баку; мусорному ведро	сміттєвий	сміттєвий	1	1
-gemini	3	Gemini closet; Gemini fragment; Gemini fragments	шкафу с Близнецами; фрагменту Близнецов; фрагментам Близнецов	Близнюки	Близнюковий	1	1
+gemini	3	Gemini closet; Gemini fragment; Gemini fragments	шкафу с Близнецами; фрагменту Близнецов; фрагментам Близнецов	Близнюки	Близнюків	1	1
 gnocchi di	3	gnocchi di carote; gnocchi di patate; gnocchi di zucca	морковные ньокки; картофельные ньокки; тыквенные ньокки	ньоккі	ньоккі	1	1
-gold-rose	3	gold-rose buds; gold-rose plant; gold-rose stems	бутонам золотой розы; растение золотая роза; стеблям золотой розы	золоторожевий	золоторожевий	1	1
+gold-rose	3	gold-rose buds; gold-rose plant; gold-rose stems	бутонам золотой розы; растение золотая роза; стеблям золотой розы	золоторожевий	золотої троянди	1	1
 grape	3	grape dress; grape hat; grape umbrella	платье «Виноград»; шапка-винограду; виноградному зонту	виноградний	виноградний	1	1
 hand-knit	3	hand-knit pouch; hand-knit socks; hand-knit tank	сумка макраме; вязаные носкам; вязаному топу	в'язаний	в'язаний	1	1
 iced	3	iced caffè latte; iced coffee; iced lemon tea	латте со льдом; кофе со льдом; лимонному чай со льдом	із льодом	із льодом	1	1
@@ -339,7 +339,7 @@ robust	3	robust cicada; robust cicada model; robust statue	певчая цика
 rope	3	rope fence; rope fencing; rope partition	ограда из веревки; оградам из веревки; заградительному канату	веревковий	мотузковий	1	1
 rose-print	3	rose-print jacket; rose-print skirt; rose-print slacks	жакету с розами; юбка с розами; брюкам с розами	з трояндами	з трояндами	1	1
 rover's	3	Rover's briefcase; Rover's photo; Rover's poster	чемоданчику Ровера; фото Ровера; постеру Ровера	Ровера	Ровера	0	1
-rubber	3	rubber apron; rubber half apron; rubber mud mat	резиновому фартуку; резиновому полуфартуку; резиновому коврику	резиновий	резиновий	1	1
+rubber	3	rubber apron; rubber half apron; rubber mud mat	резиновому фартуку; резиновому полуфартуку; резиновому коврику	резиновий	гумовий	1	1
 sagittarius	3	Sagittarius arrow; Sagittarius fragment; Sagittarius fragments	луку Стрельца; фрагменту Стрельца; фрагментам Стрельца	Стрілець	Стрілець	0	1
 saharah's	3	Saharah's desert; Saharah's photo; Saharah's poster	полу «Пустыня Сахары»; фото Сахары; постеру Сахары	Сахариного	Сахариного	0	1
 sailor's	3	sailor's hat; sailor's shirt; sailor's tee	шапочка моряка; матросская блуза; майка моряка	матроський	матроський	1	1

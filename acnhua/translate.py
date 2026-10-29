@@ -12,6 +12,7 @@ from .formats.msbt import markup_to_raw
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
+from .morph import dictionary_forms, fix_forms, unknown_words
 from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_case,
                      parse_forms)
 from .prompt import build_messages, forms_messages, has_hint, name_messages
@@ -24,6 +25,8 @@ SECONDARY_TEMPERATURE = 0.2
 PROGRESS_ROWS = 20
 PROGRESS_SECONDS = 60
 AUTO_PLACED = "tags_auto_placed"
+FORMS_FIXED = "forms_fixed"   # case forms of a name corrected by the dictionary (acnhua.morph)
+UNKNOWN_WORD = "unknown_word"  # a word of a name the dictionary does not know (russism? calque?)
 # waits (s) before re-trying an unreachable Ollama; ~10 min in all, then the run stops
 RETRY_DELAYS = (10, 20, 40, 80, 160, 290)
 LAST_ERROR_MAX = 300
@@ -184,7 +187,7 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
 
 
 def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature, llm, charset):
-    """(uk_markup | None, errors, name_step_failed) for one two-step attempt on a name row."""
+    """(uk_markup | None, errors, name_step_failed, flags) for one two-step attempt on a name."""
     o = cfg.ollama
     system, user = name_messages(entry, terms, prev_error, name_lines)
     name = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout)).strip()
@@ -192,23 +195,32 @@ def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature,
     if "\n" in name:
         errs.append("multiline_name")
     if errs:
-        return None, errs, True
-    system, user = forms_messages(name)
-    answer = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout))
-    parsed = parse_forms(answer, name)
-    if isinstance(parsed, str):
-        return None, [parsed], False
-    _, forms = parsed     # the model's gender is unreliable: taken from the forms instead
+        return None, errs, True, []
+    # the dictionary declines the name when it knows the words; else the model, then checked
+    forms, fixed = dictionary_forms(name), 0
+    if isinstance(forms, str):
+        return None, [forms], True, []    # an adjective that does not agree: fix the name
+    if forms is None:
+        system, user = forms_messages(name)
+        answer = normalize_quotes(llm(o.url, model, system, user, temperature, o.timeout))
+        parsed = parse_forms(answer, name)
+        if isinstance(parsed, str):
+            return None, [parsed], False, []
+        forms, fixed = fix_forms(parsed[1])   # the model's gender is unreliable: not used
+    elif forms[0] != name:
+        fixed = "agree"                       # an adjective put in its noun's gender/number
     forms = match_ru_case(forms, visible_text(entry.ru), list(name_lines.values()))
     gender = gender_of(forms)
     errs = hard_errors(" ".join(forms), visible_text(entry.ru), charset)
     if errs:
-        return None, errs, False
+        return None, errs, False, []
     uk = build_phrase_markup(entry.ru, forms, gender)
     if not _valid_markup(uk) or not all(decode_variants(p) for p in split_markup(uk)
                                         if isinstance(p, Tag) and p.type == 22):
-        return None, ["forms_chars: a case form has characters a case table cannot hold"], False
-    return uk, [], False
+        return (None, ["forms_chars: a case form has characters a case table cannot hold"],
+                False, [])
+    flags = [f"{FORMS_FIXED}:{fixed}"] if fixed else []
+    return uk, [], False, flags + [f"{UNKNOWN_WORD}:{w}" for w in unknown_words(forms[0])]
 
 
 def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Result:
@@ -219,7 +231,7 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Res
     for model, temperature in plan:
         attempts += 1
         try:
-            uk, errs, name_failed = _name_attempt(entry, cfg, terms, name_lines, prev_error,
+            uk, errs, name_failed, extra = _name_attempt(entry, cfg, terms, name_lines, prev_error,
                                                   model, temperature, llm, charset)
         except LlmTimeout as e:
             prev_error, last_error = "timeout", f"timeout ({model}): {e}"
@@ -232,7 +244,7 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset) -> Res
             # only errors of the name step are hints for the next name prompt
             prev_error = last_error if name_failed else None
             continue
-        flags = soft_flags(entry.en, uk, rusisms)
+        flags = soft_flags(entry.en, uk, rusisms) + extra
         return Result("done", uk, attempts, model, flags, list(terms))
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
     return Result("failed", None, attempts, model, flags, list(terms))

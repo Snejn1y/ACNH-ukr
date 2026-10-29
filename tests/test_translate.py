@@ -545,24 +545,25 @@ def _case(*v):
 
 
 def test_name_row_is_translated_from_en_then_declined(tmp_path):
+    pytest.importorskip("pymorphy3")
     ru = "{50.0:010000cd}стеллаж" + _case("", "", "у", "а") + " для шляп"
     e = Entry("String", "Item/STR_ItemName_00_Ftr", "x", "{50.0:000103cd}hat shelf", ru)
-    llm = FakeLlm("зелена шафа для капелюхів",
-                  "зелена шафа для капелюхів|зелену шафу для капелюхів|"
-                  "зеленій шафі для капелюхів|зеленої шафи для капелюхів")
+    llm = FakeLlm("флафінгова шафа для капелюхів",       # made-up adjective: the model declines
+                  "флафінгова шафа для капелюхів|флафінгову шафу для капелюхів|"
+                  "флафінговій шафі для капелюхів|флафінгової шафи для капелюхів")
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "done" and r.attempts == 1
-    assert r.uk.startswith("{50.0:020000cd}зелен") and r.uk.endswith(" для капелюхів")
+    assert r.uk.startswith("{50.0:020000cd}флафінгов") and r.uk.endswith(" для капелюхів")
     assert "hat shelf" in llm.calls[0]["user"] and "стеллаж" in llm.calls[0]["user"]
     assert "{" not in llm.calls[0]["user"]                 # no markup goes to the model
-    assert llm.calls[1]["user"] == "Назва: зелена шафа для капелюхів"
+    assert llm.calls[1]["user"] == "Назва: флафінгова шафа для капелюхів"
     assert "variants_same_as_ru" not in r.flags and "tags_reordered" not in r.flags
 
 
 def test_name_row_bad_forms_retry_then_fail(tmp_path):
     ru = "{50.0:020000cd}полк" + _case("а", "у", "е", "и")
     e = Entry("String", "Item/x", "x", "shelf", ru)
-    llm = FakeLlm(*["полиця", "полиця|полицю"] * 4)   # every forms answer is short
+    llm = FakeLlm(*["флафінка", "флафінка|флафінку"] * 4)   # every forms answer is short
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "failed" and r.attempts == 4         # 3 temperatures + secondary
     assert "forms_count" in r.flags[0]
@@ -575,3 +576,47 @@ def test_name_row_russian_answer_is_rejected(tmp_path):
     llm = FakeLlm("этажерка", "полиця", "полиця|полицю|полиці|полиці")
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "done" and r.attempts == 2
+
+
+def test_name_row_case_forms_fixed_by_dictionary(tmp_path):
+    pytest.importorskip("pymorphy3")
+    ru = "{50.0:020000cd}плать" + _case("е", "е", "ю", "я")
+    e = Entry("String", "Item/x", "x", "dress", ru)
+    llm = FakeLlm("флафінгова сукня", "флафінгова сукня|флафінгову сукня|флафінговій сукня|"
+                  "флафінгової сукні")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and "forms_fixed:2" in r.flags
+    from acnhua.tags import variant_forms
+    assert ("сукня", "сукню", "сукні", "сукні") in variant_forms(r.uk)
+    assert r.uk.startswith("{50.0:020000cd}")
+
+
+def test_name_row_declined_by_dictionary_without_forms_call(tmp_path):
+    pytest.importorskip("pymorphy3")
+    ru = "{50.0:020000cd}стен" + _case("а", "у", "е", "ы")
+    e = Entry("String", "Item/x", "x", "orange wall", ru)
+    llm = FakeLlm("помаранчева стіна")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and len(llm.calls) == 1
+    from acnhua.tags import variant_forms
+    assert ("стіна", "стіну", "стіні", "стіни") in variant_forms(r.uk)
+
+
+def test_name_row_disagreement_is_fixed_by_dictionary(tmp_path):
+    pytest.importorskip("pymorphy3")
+    ru = "{50.0:050000cd}двер" + _case("и", "и", "ям", "ей")
+    e = Entry("String", "Item/x", "x", "brown door", ru)
+    llm = FakeLlm("коричнева двері")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and r.attempts == 1 and len(llm.calls) == 1
+    assert r.uk.startswith("{50.0:050000cd}коричнев") and "forms_fixed:agree" in r.flags
+
+
+def test_name_row_unknown_word_flagged(tmp_path):
+    pytest.importorskip("pymorphy3")
+    ru = "{50.0:020000cd}изгород" + _case("ь", "ь", "и", "и")
+    e = Entry("String", "Item/x", "x", "straw fence", ru)
+    llm = FakeLlm("соломенна огорожа", "соломенна огорожа|соломенну огорожу|соломенній огорожі|"
+                  "соломенної огорожі")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and "unknown_word:соломенна" in r.flags

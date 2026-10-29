@@ -96,3 +96,19 @@ def test_propose_keeps_brand_in_latin(tmp_path):
     propose_series(_cfg(tmp_path), path, llm=FakeLlm("Zap Co.", "Frost Bed"))
     got = {s.term: s.chosen for s in load_series(path)}
     assert got == {"zap co.": "Zap Co.", "frost": ""}     # Latin only when it is the term itself
+
+
+def test_save_waits_out_a_reader(tmp_path, monkeypatch):
+    import os
+    from acnhua import names
+    real, calls = os.replace, []
+
+    def flaky(a, b):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError("in use")
+        real(a, b)
+    monkeypatch.setattr(names.os, "replace", flaky)
+    monkeypatch.setattr(names.time, "sleep", lambda s: None)
+    save_series(tmp_path / "s.tsv", [SeriesEntry("a", 3, "", "", "", "", True, False)])
+    assert len(calls) == 3 and load_series(tmp_path / "s.tsv")[0].term == "a"

@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,6 +54,19 @@ def _forms_text(forms) -> str:
 
 def _forms_parse(text: str) -> list:
     return [g.strip().split("|") for g in text.split(" ; ")] if text.strip() else []
+
+
+def replace_file(tmp: Path, path: Path, tries: int = 20, wait: float = 0.1) -> None:
+    """os.replace that waits out a moment when another program is reading the file (Windows
+    refuses to replace a file that is open: the page, Excel, an editor, a progress check)."""
+    for i in range(tries):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
 
 
 class NamesFileError(ValueError):
@@ -112,7 +126,7 @@ def save_names(path, entries) -> None:
             _forms_text(e.forms), e.forms_by, e.gender, "1" if e.reviewed else "0", e.attention)))
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(("\n".join(lines) + "\n").encode("utf-8-sig"))   # the BOM tells Excel: UTF-8
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 # --- case tables aligned to the words of a name ---

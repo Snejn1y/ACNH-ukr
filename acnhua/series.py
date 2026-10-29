@@ -5,13 +5,13 @@ Each item name is translated on its own, so a series word came out differently e
 local model proposes it, the owner reviews it on the glossary page, and translation passes it to
 the model like a glossary.txt term, for name strings (archive String) only.
 """
-import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from .checks import hard_errors, visible_text
 from .db import StateDB
+from .names import replace_file
 
 SERIES_FILE = "series.tsv"
 SERIES_ARCHIVE = "String"     # series terms are used for the name strings of this archive only
@@ -108,7 +108,7 @@ def save_series(path, entries) -> None:
             "1" if e.use else "0", "1" if e.reviewed else "0")))
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(("\n".join(lines) + "\n").encode("utf-8-sig"))
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def load_series(path) -> list:

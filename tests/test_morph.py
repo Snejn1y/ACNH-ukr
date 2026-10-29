@@ -82,3 +82,10 @@ def test_adjective_that_is_also_a_noun_is_not_the_head():
     assert dictionary_forms("золота вудка")[2] == "золотій вудці"
     assert dictionary_forms("сіра панельна обшивка")[3] == "сірої панельної обшивки"
     assert dictionary_forms("довгий кардиган з шенілу")[2].startswith("довгому кардиган")
+
+
+def test_unknown_text_words():
+    from acnhua.morph import unknown_text_words
+    got = unknown_text_words("Значит, теперь ти вже тут! Брррр, вау. Блезерсом пишається Блезерс.",
+                             names={"блезерс"})
+    assert got == ["значит", "теперь"]

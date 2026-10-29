@@ -1,4 +1,5 @@
 """Per-line translation with model escalation, plain-mode fallback, and the resumable run loop."""
+import re
 import struct
 import time
 from dataclasses import dataclass, field
@@ -12,7 +13,7 @@ from .formats.msbt import markup_to_raw
 from .fit import FIT_FILE, load_fit
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
-from .morph import dictionary_forms, fix_forms, unknown_words
+from .morph import dictionary_forms, fix_forms, unknown_text_words, unknown_words
 from .names import NAMES_FILE, apply_names, load_names, missing_special_names, prompt_names
 from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_case,
                      parse_forms)
@@ -29,7 +30,7 @@ PROGRESS_ROWS = 20
 PROGRESS_SECONDS = 60
 AUTO_PLACED = "tags_auto_placed"
 FORMS_FIXED = "forms_fixed"   # case forms of a name corrected by the dictionary (acnhua.morph)
-UNKNOWN_WORD = "unknown_word"  # a word of a name the dictionary does not know (russism? calque?)
+UNKNOWN_WORD = "unknown_word"  # a word the dictionary does not know (russism? calque?)
 # waits (s) before re-trying an unreachable Ollama; ~10 min in all, then the run stops
 RETRY_DELAYS = (10, 20, 40, 80, 160, 290)
 LAST_ERROR_MAX = 300
@@ -318,6 +319,9 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
         flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru, limits=limits, measure=measure)
         if plain:
             flags.append(AUTO_PLACED)
+        known = {w.lower() for v in [*found.values(), *(e.chosen for e in names or [])]
+                 for w in re.split(r"[\s.\-]+", v) if w}
+        flags += [f"{UNKNOWN_WORD}:{w}" for w in unknown_text_words(visible_text(uk), known)]
         if names:
             flags += [f"name_missing:{n}" for n in
                       missing_special_names(visible_text(entry.en), visible_text(uk), names,

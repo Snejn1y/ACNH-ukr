@@ -192,3 +192,26 @@ def unknown_words(name: str) -> list:
         return []
     return [w for w in _SEP.split(name)[::2]
             if w[:1].islower() and re.fullmatch(r"[а-яіїєґ']{3,}", w) and not m.word_is_known(w)]
+
+
+_TEXT_WORD = re.compile(r"(?<![\w'’])[А-ЯІЇЄҐа-яіїєґ][а-яіїєґ'’]{2,}(?![\w'’])")
+# common words the dictionary lacks, and interjections
+_KNOWN = set("""вже немає нема теж ого вау ура небудь ага угу ой ох ах хм ну йой оу ех тсс""".split())
+
+
+def unknown_text_words(text: str, names=()) -> list:
+    """Words of a visible text the dictionary does not know: most are Russian words in Ukrainian
+    letters ("значит", "теперь"). Capitalized words count too (sentence starts), but words that
+    begin like a name in `names` (lower case; declined forms: "блезерсом") are skipped."""
+    m = _analyzer()
+    if m is None:
+        return []
+    out = []
+    for w in _TEXT_WORD.findall(text):
+        low = w.lower().replace("’", "'")
+        if low in _KNOWN or m.word_is_known(low) or re.search(r"(.)\1\1", low):
+            continue                                   # "брррр", "суууупер": sounds, not words
+        if any(len(n) >= 3 and low.startswith(n[:max(3, len(n) - 2)]) for n in names):
+            continue
+        out.append(low)
+    return list(dict.fromkeys(out))

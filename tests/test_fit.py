@@ -1,0 +1,44 @@
+import json
+
+from acnhua.corpus import Entry
+from acnhua.db import StateDB
+from acnhua.fit import Fit, apply_fit
+from acnhua.wrap import rewrap
+
+# a toy font: "ш" twice as wide as any other letter
+FIT = Fit({c: 10 for c in "абвгдеіклмнопрстуAB "} | {"ш": 20}, {"TalkX": (60, 2)})
+
+
+def test_measure_and_rewrap_in_font_units():
+    assert FIT.measure("аш") == 30
+    assert FIT.measure("Ж") == 20                      # unknown glyph counts as the widest
+    assert rewrap("аа шш бб", 50, FIT.measure) == "аа\nшш\nбб"    # 20+10+40 > 50
+    assert rewrap("аа бб вв", 50, FIT.measure) == "аа бб\nвв"
+
+
+def test_limits_window_or_own_lines():
+    # a boxed archive: its window, unless the original itself was wider / longer
+    assert FIT.limits("TalkX", "ab", "аб") == (60, 2)
+    assert FIT.limits("TalkX", "ab", "аааааааа\nб\nв") == (80, 3)
+    # elsewhere: the string's own longest EN/RU line and line count
+    assert FIT.limits("String", "AB AB", "абв") == (50, 1)
+
+
+def test_apply_fit_rewraps_done_lines_and_flags_overflow(tmp_path):
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("TalkX", "f", "a", "a\nb", "а\nб"),
+                       Entry("TalkX", "f", "b", "a\nb", "а\nб"),
+                       Entry("TalkX", "f", "c", "a", "а")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    db.save_result(ids[0], "done", "аа\nбб вв", 1, "m", ["too_long"], [])
+    db.save_result(ids[1], "done", "аа бб вв гг дд ее кк", 1, "m", [], [])
+    db.save_result(ids[2], "done", "аа бб", 1, "m", [], [])            # single line: kept
+    db.close()
+    r = apply_fit(tmp_path / "t.db", FIT)
+    assert r == {"done": 3, "rewrapped": 2, "too_long": 1}
+    db = StateDB(tmp_path / "t.db")
+    got = {i: (uk, json.loads(f)) for i, uk, f in db._con.execute("SELECT id, uk, flags FROM lines")}
+    db.close()
+    assert got[ids[0]] == ("аа бб\nвв", [])                          # fits now: flag dropped
+    assert got[ids[1]] == ("аа бб\nвв гг\nдд ее\nкк", ["too_long"])  # 4 lines, window has 2
+    assert got[ids[2]] == ("аа бб", [])

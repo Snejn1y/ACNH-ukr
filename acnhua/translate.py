@@ -9,6 +9,7 @@ from .checks import (LATIN_MISSING, hard_errors, latin_missing, line_limits, loa
 from .dashboard import write_dashboard
 from .db import StateDB
 from .formats.msbt import markup_to_raw
+from .fit import FIT_FILE, load_fit
 from .glossary import load_glossary, terms_in
 from .llm import LlmBadResponse, LlmModelMissing, LlmTimeout, LlmUnavailable, chat
 from .morph import dictionary_forms, fix_forms, unknown_words
@@ -229,7 +230,8 @@ def _name_attempt(entry, cfg, terms, name_lines, prev_error, model, temperature,
     return uk, [], False, flags + [f"{UNKNOWN_WORD}:{w}" for w in unknown_words(forms[0])]
 
 
-def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=None) -> Result:
+def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=None,
+                    fit=None) -> Result:
     """A name with case tables: EN translated as plain text, then declined (see phrase.py)."""
     o = cfg.ollama
     plan = [(o.primary, t) for t in o.temperatures] + [(o.secondary, SECONDARY_TEMPERATURE)]
@@ -250,20 +252,24 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=
             # only errors of the name step are hints for the next name prompt
             prev_error = last_error if name_failed else None
             continue
-        flags = soft_flags(entry.en, uk, rusisms) + extra
+        flags = (soft_flags(entry.en, uk, rusisms, ru=entry.ru,
+                            limits=fit.limits(entry.archive, entry.en, entry.ru),
+                            measure=fit.measure) if fit else soft_flags(entry.en, uk, rusisms))
+        flags += extra
         return Result("done", uk, attempts, model, flags, list(terms))
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
     return Result("failed", None, attempts, model, flags, list(terms))
 
 
 def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None,
-                    series=None) -> Result:
+                    series=None, fit=None) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
     (nothing is decided for the line then); timeouts and bad answers are failed attempts.
     `charset`: allowed output characters (None = no whitelist check).
     `names`: names.tsv entries; the names found in EN go into the prompt.
     `series`: series.tsv words, given to the model as hints (a series word can mean something
-    else next to another word); a glossary term covering the same words wins."""
+    else next to another word); a glossary term covering the same words wins.
+    `fit`: fit.Fit, line widths in the game font (None: in characters)."""
     if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en):
         return Result("skipped", None, 0, None, [], [])
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
@@ -272,10 +278,14 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     term_keys = list(terms)
     name_lines = prompt_names(visible_text(entry.en), names) if names else {}
     if is_phrase_row(entry.ru):
-        return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints)
+        return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints, fit)
     masked = mask(entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
-    max_len = line_limits(entry.en, entry.ru)[0] if is_multiline(entry.en, entry.ru) else None
+    if fit:
+        limits, measure = fit.limits(entry.archive, entry.en, entry.ru), fit.measure
+    else:
+        limits, measure = line_limits(entry.en, entry.ru), len
+    max_len = limits[0] if is_multiline(entry.en, entry.ru) else None
     prev_error, last_error, model = None, None, None
     attempts = 0
     for model, temperature, plain in _plan(cfg, entry.ru):
@@ -303,9 +313,9 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
         if uk is None:
             prev_error = last_error = _summary(errs)
             continue
-        uk = rewrap(uk, max_len)
+        uk = rewrap(uk, max_len, measure)
         uk = restore_edges(uk, visible_text(entry.ru) if plain else masked.text)
-        flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru)
+        flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru, limits=limits, measure=measure)
         if plain:
             flags.append(AUTO_PLACED)
         if names:
@@ -358,7 +368,7 @@ _LOAD = object()
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
         charset=_LOAD, priority=None, names_path=NAMES_FILE, series_path=SERIES_FILE,
-        critters_path=CRITTERS_FILE) -> dict:
+        critters_path=CRITTERS_FILE, fit_path=FIT_FILE) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
@@ -384,6 +394,10 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
         critters = {}
         print(f"[run] critters skipped: {type(e).__name__}: {e}", flush=True)
     item_glossary = {**critters, **glossary}
+    fit = load_fit(fit_path) if fit_path else None
+    if fit_path and fit is None:
+        print(f"[run] {fit_path} missing: line widths counted in characters "
+              f"(python -E -m acnhua fit init)", flush=True)
     names = []
     try:
         if names_path and Path(names_path).is_file():
@@ -419,7 +433,7 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                         names_row = row.archive == SERIES_ARCHIVE
                         r = translate_entry(row, cfg, item_glossary if names_row else glossary,
                                             rusisms, llm=call, charset=charset, names=names,
-                                            series=series if names_row else critters)
+                                            series=series if names_row else critters, fit=fit)
                     except LlmModelMissing as e:
                         reason = "model missing"
                         print(f"[run] {e}; stopping (line {row.archive}/{row.file}:{row.label} "

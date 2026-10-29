@@ -286,7 +286,10 @@ def load_rusisms(path) -> list:
     return out
 
 
-def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "") -> list:
+def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "", limits=None,
+               measure=len) -> list:
+    """`limits`: (max line width, max lines per page) in `measure` units; default: the
+    longest EN/RU line in characters (fit.py has the font-measured ones)."""
     flags = []
     text = visible_text(uk_markup)
     for rx in rusisms:
@@ -302,10 +305,19 @@ def soft_flags(en: str, uk_markup: str, rusisms: list, ru: str = "") -> list:
         flags.append("tags_reordered")
     if ru and variants_same_as_ru(ru, uk_markup):
         flags.append("variants_same_as_ru")
-    max_len, max_lines = line_limits(en, ru)
+    if overflows(uk_markup, limits or line_limits(en, ru), measure):
+        flags.append(TOO_LONG)
+    return flags
+
+
+TOO_LONG = "too_long"
+
+
+def overflows(uk_markup: str, limits, measure=len) -> bool:
+    """A page with more lines than `limits` allows, or a line wider than it."""
+    max_len, max_lines = limits
     for page in uk_markup.split(PAGE_BREAK):
         lines = visible_text(page).split("\n")
-        if len(lines) > max_lines or any(len(l) > max_len for l in lines):
-            flags.append("too_long")
-            break
-    return flags
+        if len(lines) > max_lines or any(measure(l) > max_len for l in lines):
+            return True
+    return False

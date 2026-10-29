@@ -1,8 +1,9 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters>
+"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters|fit>
 (run from the repo root)."""
 import argparse
 import os
 import sys
+from pathlib import Path
 
 from .build_mod import build
 from .checks import build_charset
@@ -118,6 +119,10 @@ def main(argv=None) -> int:
                     help="serve: only open an already running page; exit 1 when there is none")
     sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
     sr.add_argument("action", choices=["init", "propose"])
+    ft = sub.add_parser("fit", help="line widths in the game font (state/fit.json)")
+    ft.add_argument("action", choices=["init", "apply", "check"],
+                    help="init: measure the font and the windows; apply: re-wrap done lines; "
+                         "check: only count what would change")
     cr = sub.add_parser("critters", help="real names of insects, fish, sea creatures (critters.tsv)")
     cr.add_argument("action", choices=["init", "propose"],
                     help="init: look the names up (Wikidata, ref/stardew; needs internet)")
@@ -188,6 +193,19 @@ def main(argv=None) -> int:
                   f"{SERIES_FILE}")
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
+    elif args.cmd == "fit":
+        from .fit import FIT_FILE, apply_fit, build_fit, load_fit
+        if args.action == "init":
+            fit = build_fit(Path(cfg.paths.romfs_message).parent, cfg.paths.db)
+            print(f"fit: {len(fit.widths)} glyphs, windows {fit.caps} -> {FIT_FILE}")
+        else:
+            fit = load_fit()
+            if fit is None:
+                print(f"fit: {FIT_FILE} missing; run: python -E -m acnhua fit init")
+                return 1
+            r = apply_fit(cfg.paths.db, fit, dry_run=args.action == "check")
+            print(f"fit: {r['done']} done lines, {r['rewrapped']} re-wrapped, "
+                  f"{r['too_long']} still too long" + (" (check only)" if args.action == "check" else ""))
     elif args.cmd == "critters":
         from .critters import CRITTERS_FILE, init_critters, propose_critters
         if args.action == "init":

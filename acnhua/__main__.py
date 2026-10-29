@@ -199,9 +199,15 @@ def main(argv=None) -> int:
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
     elif args.cmd == "review":
+        from .llm import chat
         from .names_propose import one_line_chat
         from .review import run_exam
-        res = run_exam(one_line_chat, cfg.ollama.url, args.models.split(","), cfg.ollama.timeout,
+
+        def ask(*a):
+            # one line keeps a talkative model short; a model that opens with a line break
+            # (gemma4) then says nothing, so it is asked again without the stop
+            return one_line_chat(*a).strip() or chat(*a)
+        res = run_exam(ask, cfg.ollama.url, args.models.split(","), cfg.ollama.timeout,
                        progress=lambda m: print(m, flush=True),
                        cache_path=Path(cfg.paths.db).parent / "review_exam.json")
         for name, r in res.items():

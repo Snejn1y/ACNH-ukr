@@ -620,3 +620,29 @@ def test_name_row_unknown_word_flagged(tmp_path):
                   "соломенної огорожі")
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "done" and "unknown_word:соломенна" in r.flags
+
+
+def test_run_translates_identical_lines_once(tmp_path):
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", "a", "White", "Белый"),
+                       Entry("A", "g", "b", "White", "Белый"),
+                       Entry("A", "h", "c", "White", "Белая"),       # other RU: own translation
+                       Entry("A", "f", "d", "Black", "Черный")])
+    db.close()
+    llm = fake_llm_returning("Білий")
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, charset=None)
+    assert counts["done"] == 4 and len(llm.calls) == 3
+    rows = {r[0]: r for r in _statuses(cfg)}
+    assert rows["b"][1:] == rows["a"][1:]                               # same uk, attempts
+
+
+def test_run_does_not_copy_failures(tmp_path):
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", "a", "White", "Белый"),
+                       Entry("A", "g", "b", "White", "Белый")])
+    db.close()
+    llm = fake_llm_returning("Белый")                                   # russian: fails
+    counts = run(cfg, Selector(["A"], []), None, llm=llm, charset=None)
+    assert counts["failed"] == 2

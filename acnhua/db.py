@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS lines(
   UNIQUE(archive, file, label)
 );
 CREATE INDEX IF NOT EXISTS idx_lines_status ON lines(status, archive);
+CREATE INDEX IF NOT EXISTS idx_lines_text ON lines(en, ru);
 CREATE TABLE IF NOT EXISTS runs(
   id INTEGER PRIMARY KEY,
   scope TEXT NOT NULL,
@@ -119,6 +120,24 @@ class StateDB:
                 "WHERE id=?",
                 (status, uk, attempts, model, json.dumps(list(flags), ensure_ascii=False),
                  json.dumps(list(terms), ensure_ascii=False), _now(), id))
+
+    def copy_to_twins(self, id) -> int:
+        """Give pending rows with the same EN and RU (name strings never) the result of row `id`;
+        the same line is translated once and reads the same everywhere. Returns rows changed."""
+        q = ",".join("?" * len(NAME_FILES))
+        with self._con:
+            cur = self._con.execute(
+                f"UPDATE lines SET (status, uk, attempts, model, flags, terms, updated) = "
+                f"(SELECT status, uk, attempts, model, flags, terms, updated FROM lines WHERE id=?) "
+                f"WHERE status='pending' AND id<>? "
+                f"AND (en, ru) = (SELECT en, ru FROM lines WHERE id=?) "
+                f"AND NOT (archive=? AND file IN ({q}))",
+                [id, id, id, NAMES_ARCHIVE, *NAME_FILES])
+        return cur.rowcount
+
+    def is_pending(self, id) -> bool:
+        row = self._con.execute("SELECT status FROM lines WHERE id=?", (id,)).fetchone()
+        return row is not None and row[0] == "pending"
 
     def set_status(self, id, status):
         with self._con:

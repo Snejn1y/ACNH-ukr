@@ -383,6 +383,8 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                     print(f"[run] {reason}", flush=True)
                     break
                 for row in rows:
+                    if not db.is_pending(row.id):   # got its twin's translation meanwhile
+                        continue
                     try:
                         r = translate_entry(row, cfg, glossary, rusisms, llm=call,
                                             charset=charset, names=names)
@@ -404,6 +406,8 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                               f"{type(e).__name__}: {e}", flush=True)
                         r = Result("failed", None, 0, None, [f"error:{type(e).__name__}"], [])
                     db.save_result(row.id, r.status, r.uk, r.attempts, r.model, r.flags, r.terms)
+                    if r.status != "failed":    # a failure may be passing: twins try themselves
+                        db.copy_to_twins(row.id)
                     processed += 1
                     now = time.monotonic()
                     if processed % PROGRESS_ROWS == 0 or now - last_report >= PROGRESS_SECONDS:

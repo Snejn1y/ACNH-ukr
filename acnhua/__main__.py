@@ -120,8 +120,12 @@ def main(argv=None) -> int:
     sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
     sr.add_argument("action", choices=["init", "propose"])
     rv = sub.add_parser("review", help="the reviewer model (EN + UK only)")
-    rv.add_argument("action", choices=["exam"],
-                    help="exam: score reviewer models on the owner's corrections")
+    rv.add_argument("action", choices=["exam", "export", "import"],
+                    help="exam: score reviewer models on the owner's corrections; export: "
+                         "item names due for review; import: the reviewer's verdicts")
+    rv.add_argument("--round", type=int, default=1, help="export/import: review round")
+    rv.add_argument("--file", default=None, help="export/import: the exported names (TSV)")
+    rv.add_argument("--verdicts", default=None, help="import: the reviewer's verdicts (TSV)")
     rv.add_argument("--models", default="mamaylm,gemma4,lapa",
                     help="comma-separated Ollama models to examine")
     ft = sub.add_parser("fit", help="line widths in the game font (state/fit.json)")
@@ -198,6 +202,16 @@ def main(argv=None) -> int:
                   f"{SERIES_FILE}")
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
+    elif args.cmd == "review" and args.action in ("export", "import"):
+        from .review import export_names, import_verdicts
+        names = args.file or f"state/review_names_r{args.round}.tsv"
+        if args.action == "export":
+            n = export_names(cfg.paths.db, names, args.round)
+            print(f"review: {n} names for round {args.round} -> {names}")
+        else:
+            r = import_verdicts(cfg.paths.db, names, args.verdicts, args.round)
+            print(f"review: {r['ok']} ok, {r['requeued']} back to the model, "
+                  f"{r['to_owner']} to the owner, {r['missing']} without a verdict")
     elif args.cmd == "review":
         from .llm import chat
         from .names_propose import one_line_chat

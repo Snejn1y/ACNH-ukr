@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS lines(
 );
 CREATE INDEX IF NOT EXISTS idx_lines_status ON lines(status, archive);
 CREATE INDEX IF NOT EXISTS idx_lines_text ON lines(en, ru);
+-- the reviewer's verdicts (review.py); kept when a line is requeued: the note goes to the prompt
+CREATE TABLE IF NOT EXISTS reviews(
+  line INTEGER NOT NULL, round INTEGER NOT NULL,
+  uk TEXT NOT NULL, ok INTEGER NOT NULL, note TEXT, updated TEXT,
+  PRIMARY KEY(line, round)
+);
 CREATE TABLE IF NOT EXISTS runs(
   id INTEGER PRIMARY KEY,
   scope TEXT NOT NULL,
@@ -41,6 +47,7 @@ class Row:
     ru: str
     status: str
     attempts: int
+    review: str = ""      # the reviewer's note on the last translation (prompt hint), if any
 
 
 @dataclass
@@ -111,7 +118,19 @@ class StateDB:
             f"SELECT id,archive,file,label,en,ru,status,attempts FROM lines "
             f"WHERE status='pending' AND {where} ORDER BY {order} LIMIT ?",
             params + oparams + [limit])
-        return [Row(*r) for r in cur.fetchall()]
+        rows = [Row(*r) for r in cur.fetchall()]
+        for r in rows:
+            r.review = self.review_note(r.id)
+        return rows
+
+    def review_note(self, id) -> str:
+        """The latest reviewer note on line `id` when it said the translation was wrong."""
+        row = self._con.execute(
+            "SELECT uk, note FROM reviews WHERE line=? ORDER BY round DESC LIMIT 1",
+            (id,)).fetchone()
+        if row is None or row[1] is None:
+            return ""
+        return f"попередній переклад «{row[0]}» — {row[1]}"
 
     def save_result(self, id, status, uk, attempts, model, flags, terms):
         with self._con:

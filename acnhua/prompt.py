@@ -184,6 +184,10 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
     if names:
         parts.append("Імена персонажів (якщо слово — ім'я персонажа, пиши саме так):\n"
                      + "\n".join(f"{k} = {v}" for k, v in names.items()))
+    review = getattr(entry, "review", "")
+    if review:
+        parts.append("Рецензент забракував попередній переклад цього рядка: " + review
+                     + ". Переклади так, щоб цієї помилки не було.")
     if prev_error:
         hint = "; ".join(_hint(e) for e in prev_error.split("; "))
         parts.append(f"Попередня спроба мала помилку: {hint}. Виправ її.")

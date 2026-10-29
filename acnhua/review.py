@@ -114,3 +114,101 @@ def run_exam(llm, url, models, timeout, items=None, progress=print, cache_path=N
         progress(f"[exam] {model} done: caught {out[model]['caught']}/{out[model]['bad']}, "
                  f"false alarms {out[model]['false_alarms']}/{out[model]['good']}")
     return out
+
+
+# ------------------------------------------------------------------ reviewing translated names
+
+LAST_ROUND = 2               # after this round a rejected name goes to the owner, not the model
+REVIEW_FLAG = "review"
+
+
+def _name_groups(db):
+    """{representative id: [ids]} of the done item names (case-table strings) not written from
+    names.tsv; identical EN+RU rows form one group, reviewed once."""
+    from .phrase import is_phrase_row
+    groups = {}
+    for id_, en, ru in db._con.execute(
+            "SELECT id, en, ru FROM lines WHERE archive='String' AND status='done' "
+            "AND model<>'glossary' ORDER BY id"):
+        if is_phrase_row(ru):
+            groups.setdefault((en, ru), []).append(id_)
+    return {ids[0]: ids for ids in groups.values()}
+
+
+def export_names(db_path, path, round_: int) -> int:
+    """Write `id\tEN\tUK` (UK in the nominative) of the names due for review `round_`:
+    round 1 = every name not reviewed yet; later rounds = names rejected in the round before
+    and translated again since. Returns the number written."""
+    from .checks import visible_text
+    from .db import StateDB
+    from .names_markup import ru_nominative
+    db = StateDB(db_path)
+    try:
+        out = []
+        for rep, ids in _name_groups(db).items():
+            done = {r for (r,) in db._con.execute(
+                f"SELECT round FROM reviews WHERE line IN ({','.join('?' * len(ids))})", ids)}
+            if round_ in done:
+                continue
+            if round_ > 1:
+                prev = db._con.execute(
+                    "SELECT ok FROM reviews WHERE line=? AND round=?", (rep, round_ - 1)).fetchone()
+                if prev is None or prev[0]:
+                    continue
+            en, uk = db._con.execute("SELECT en, uk FROM lines WHERE id=?", (rep,)).fetchone()
+            clean = lambda s: " ".join(s.split())
+            out.append(f"{rep}\t{clean(visible_text(en))}\t{clean(ru_nominative(uk))}")
+    finally:
+        db.close()
+    Path(path).write_text("id\tEN\tUK\n" + "".join(l + "\n" for l in out), encoding="utf-8")
+    return len(out)
+
+
+def import_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
+    """Store the reviewer's verdicts on an export. A rejected name is translated again with the
+    note in its prompt; in the last round it stays done and gets the `review` flag for the
+    owner instead. Returns {"ok": n, "requeued": n, "to_owner": n, "missing": n}."""
+    from .db import StateDB, _now
+    shown = {}
+    for line in Path(export_path).read_text(encoding="utf-8").splitlines()[1:]:
+        id_, _, uk = line.split("\t")
+        shown[int(id_)] = uk
+    verdicts = {}
+    for line in Path(verdicts_path).read_text(encoding="utf-8-sig").splitlines():
+        id_, _, v = line.partition("\t")
+        if id_.strip().isdigit() and int(id_) in shown:
+            verdicts[int(id_)] = parse_verdict(v)
+    out = {"ok": 0, "requeued": 0, "to_owner": 0, "missing": len(shown) - len(verdicts)}
+    db = StateDB(db_path)
+    try:
+        groups = _name_groups(db)
+        with db._con:
+            for rep, v in verdicts.items():
+                if v is None:
+                    out["missing"] += 1
+                    continue
+                ok, note = v
+                db._con.execute(
+                    "INSERT OR REPLACE INTO reviews(line, round, uk, ok, note, updated) "
+                    "VALUES(?,?,?,?,?,?)", (rep, round_, shown[rep], int(ok), note or None, _now()))
+                ids = groups.get(rep, [rep])
+                marks = ",".join("?" * len(ids))
+                if ok:
+                    out["ok"] += 1
+                elif round_ < LAST_ROUND:
+                    db._con.execute(
+                        f"UPDATE lines SET status='pending', uk=NULL, attempts=0, model=NULL, "
+                        f"flags=NULL, terms=NULL, updated=? WHERE id IN ({marks})", [_now(), *ids])
+                    out["requeued"] += 1
+                else:
+                    for id_, flags in db._con.execute(
+                            f"SELECT id, flags FROM lines WHERE id IN ({marks})", ids).fetchall():
+                        f = [x for x in json.loads(flags or "[]")
+                             if not x.startswith(REVIEW_FLAG + ":")]
+                        f.append(f"{REVIEW_FLAG}:{note}")
+                        db._con.execute("UPDATE lines SET flags=? WHERE id=?",
+                                        (json.dumps(f, ensure_ascii=False), id_))
+                    out["to_owner"] += 1
+    finally:
+        db.close()
+    return out

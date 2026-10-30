@@ -119,6 +119,14 @@ def _is_data(entry) -> bool:
     return entry.file.startswith(DATA_FILES)
 
 
+_CYRILLIC = re.compile(r"[Ѐ-ӿ]")
+
+
+def _kept_english(entry) -> bool:
+    """The Russian version left the line in English (credits: staff names, job titles)."""
+    return entry.ru == entry.en and not _CYRILLIC.search(entry.ru)
+
+
 def _no_letters(markup: str) -> bool:
     """Visible text without any letter (e.g. ': ', ' = '): nothing to translate."""
     return not any(c.isalpha() for c in visible_text(markup))
@@ -296,7 +304,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     `fit`: fit.Fit, line widths in the game font (None: in characters).
     `plain_only`: translate EN as plain text and place RU's tags by position (songs: the Russian
     song is a different one, its template would pull the model away from EN)."""
-    if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en) or _is_data(entry):
+    if (_is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en) or _is_data(entry)
+            or _kept_english(entry)):
         return Result("skipped", None, 0, None, [], [])
     if is_song(entry.ru):
         # a tag per sung syllable: translated from EN without them, put back on the UK syllables

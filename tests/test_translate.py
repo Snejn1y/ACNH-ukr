@@ -731,3 +731,14 @@ def test_unknown_word_retry_keeps_the_better_answer(tmp_path):
                         llm=llm)
     assert r.uk == "Постой!" and r.attempts == 2 and len(llm.calls) == 2
     assert "unknown_word:постой" in r.flags
+
+
+def test_lines_the_russian_version_kept_in_english_are_skipped(tmp_path):
+    from acnhua.corpus import Entry
+    llm = fake_llm_returning("x")
+    r = translate_entry(Entry("String", "STR_StaffList_Name", "1", "Aya Kyogoku", "Aya Kyogoku"),
+                        _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "skipped" and not llm.calls
+    r = translate_entry(Entry("String", "X", "1", "Hello", "Hello"), _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("Привіт"))
+    assert r.status == "skipped"

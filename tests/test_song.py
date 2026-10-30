@@ -26,3 +26,4 @@ def test_song_line_translated_without_syllable_tags(tmp_path):
     r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
     assert "100.12" not in llm.calls[0]["system"] + llm.calls[0]["user"]
     assert r.status == "done" and r.uk == "{0.2:4b00}{100.12}Щог{100.12}ла!{0.2:6400}"
+    assert "RU (шаблон" not in llm.calls[0]["user"]

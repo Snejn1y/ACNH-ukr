@@ -142,9 +142,11 @@ def _has_variant_tags(markup: str) -> bool:
     return any(isinstance(p, Tag) and decode_variants(p) for p in split_markup(markup))
 
 
-def _plan(cfg, ru: str) -> list:
+def _plan(cfg, ru: str, plain_only=False) -> list:
     """[(model, temperature, plain)] in escalation order."""
     o = cfg.ollama
+    if plain_only:
+        return [(o.primary, t, True) for t in o.temperatures] +             [(o.secondary, SECONDARY_TEMPERATURE, True)]
     plan = [(o.primary, t, False) for t in o.temperatures]
     plan.append((o.secondary, SECONDARY_TEMPERATURE, False))
     has_tags = any(isinstance(p, Tag) for p in split_markup(ru))
@@ -284,20 +286,22 @@ def _unknown(flags) -> list:
 
 
 def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None,
-                    series=None, fit=None) -> Result:
+                    series=None, fit=None, plain_only=False) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
     (nothing is decided for the line then); timeouts and bad answers are failed attempts.
     `charset`: allowed output characters (None = no whitelist check).
     `names`: names.tsv entries; the names found in EN go into the prompt.
     `series`: series.tsv words, given to the model as hints (a series word can mean something
     else next to another word); a glossary term covering the same words wins.
-    `fit`: fit.Fit, line widths in the game font (None: in characters)."""
+    `fit`: fit.Fit, line widths in the game font (None: in characters).
+    `plain_only`: translate EN as plain text and place RU's tags by position (songs: the Russian
+    song is a different one, its template would pull the model away from EN)."""
     if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en) or _is_data(entry):
         return Result("skipped", None, 0, None, [], [])
     if is_song(entry.ru):
-        # a tag per sung syllable: translated without them, put back on the Ukrainian syllables
+        # a tag per sung syllable: translated from EN without them, put back on the UK syllables
         r = translate_entry(replace(entry, en=strip_song(entry.en), ru=strip_song(entry.ru)),
-                            cfg, glossary, rusisms, llm, charset, names, series, fit)
+                            cfg, glossary, rusisms, llm, charset, names, series, fit, plain_only=True)
         return replace(r, uk=add_syllable_tags(r.uk)) if r.uk else r
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
     terms = {k: v for k, v in found.items() if k in glossary}
@@ -318,7 +322,7 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     # a translation with words the dictionary does not know (mostly russisms) gets one more try
     # with those words named; the result with fewer of them is kept
     best = None
-    plan = _plan(cfg, entry.ru)
+    plan = _plan(cfg, entry.ru, plain_only)
     for step, (model, temperature, plain) in enumerate(plan):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,

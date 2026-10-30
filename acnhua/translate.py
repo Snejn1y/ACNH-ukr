@@ -108,6 +108,15 @@ def _is_empty(markup: str) -> bool:
     return not visible_text(markup).strip()
 
 
+# not text but word lists the game checks the player's letters against (three-letter starts of
+# Russian words, one row per letter); a model only makes nonsense of them, the RU list stays
+DATA_FILES = ("MailCheck/",)
+
+
+def _is_data(entry) -> bool:
+    return entry.file.startswith(DATA_FILES)
+
+
 def _no_letters(markup: str) -> bool:
     """Visible text without any letter (e.g. ': ', ' = '): nothing to translate."""
     return not any(c.isalpha() for c in visible_text(markup))
@@ -277,7 +286,7 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     `series`: series.tsv words, given to the model as hints (a series word can mean something
     else next to another word); a glossary term covering the same words wins.
     `fit`: fit.Fit, line widths in the game font (None: in characters)."""
-    if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en):
+    if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en) or _is_data(entry):
         return Result("skipped", None, 0, None, [], [])
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
     terms = {k: v for k, v in found.items() if k in glossary}

@@ -705,3 +705,11 @@ def test_latin_brand_kept_or_retried(tmp_path):
     r = translate_entry(_entry(en="A gift from Zibzab", ru="Подарок от Zibzab"), _cfg(tmp_path),
                         {}, [], llm=llm)
     assert r.status == "done" and "Zibzab" in r.uk and len(llm.calls) == 2
+
+
+def test_mailcheck_word_lists_are_skipped(tmp_path):
+    from acnhua.corpus import Entry
+    llm = fake_llm_returning("x")
+    r = translate_entry(Entry("String", "MailCheck/STR_Mailcheck", "001", "abo\nabr", "аба\nабб"),
+                        _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "skipped" and not llm.calls

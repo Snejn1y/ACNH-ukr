@@ -53,3 +53,13 @@ def test_prompt_puts_context_first():
     e.context = "Хто говорить: Блатерс."
     _, user = build_messages(e, Masked("", []), {}, None, True)
     assert user.startswith("Хто говорить: Блатерс.\n\nПереклади лише цей рядок:\n\nEN:")
+
+
+def test_long_lines_get_the_speaker_only(tmp_path):
+    db = StateDB(tmp_path / "t.db")
+    long_en = "This line is long enough to be understood on its own, without the lines around it."
+    db.upsert_entries([Entry("TalkNNpc", "B1_Bo/X", "000", "Hi", "ru"),
+                       Entry("TalkNNpc", "B1_Bo/X", "001", long_en, "ru")])
+    ctx = scene_context(db, db.next_pending(Selector(["TalkNNpc"], []), 10)[1])
+    assert ctx.startswith("Хто говорить: житель") and "Сусідні" not in ctx
+    db.close()

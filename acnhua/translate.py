@@ -2,7 +2,7 @@
 import re
 import struct
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .checks import (LATIN_MISSING, hard_errors, latin_missing, line_limits, load_charset,
@@ -20,6 +20,7 @@ from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_cas
 from .prompt import build_messages, forms_messages, has_hint, name_messages
 from .critters import CRITTERS_FILE, critters_glossary
 from .scene import scene_context
+from .song import add_syllable_tags, is_song, strip_song
 from .series import SERIES_ARCHIVE, SERIES_FILE, series_glossary
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
@@ -278,6 +279,10 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=
     return Result("failed", None, attempts, model, flags, list(terms))
 
 
+def _unknown(flags) -> list:
+    return [f.partition(":")[2] for f in flags if f.startswith(UNKNOWN_WORD + ":")]
+
+
 def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None,
                     series=None, fit=None) -> Result:
     """Translate one line. Raises LlmUnavailable for an unreachable server or a missing model
@@ -289,6 +294,11 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     `fit`: fit.Fit, line widths in the game font (None: in characters)."""
     if _is_empty(entry.en) or _is_empty(entry.ru) or _no_letters(entry.en) or _is_data(entry):
         return Result("skipped", None, 0, None, [], [])
+    if is_song(entry.ru):
+        # a tag per sung syllable: translated without them, put back on the Ukrainian syllables
+        r = translate_entry(replace(entry, en=strip_song(entry.en), ru=strip_song(entry.ru)),
+                            cfg, glossary, rusisms, llm, charset, names, series, fit)
+        return replace(r, uk=add_syllable_tags(r.uk)) if r.uk else r
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
     terms = {k: v for k, v in found.items() if k in glossary}
     hints = {k: v for k, v in found.items() if k not in glossary}
@@ -305,7 +315,11 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     max_len = limits[0] if is_multiline(entry.en, entry.ru) else None
     prev_error, last_error, model = None, None, None
     attempts = 0
-    for model, temperature, plain in _plan(cfg, entry.ru):
+    # a translation with words the dictionary does not know (mostly russisms) gets one more try
+    # with those words named; the result with fewer of them is kept
+    best = None
+    plan = _plan(cfg, entry.ru)
+    for step, (model, temperature, plain) in enumerate(plan):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,
                                        name_lines, hints)
@@ -313,12 +327,16 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
         except LlmTimeout as e:
             attempts += 1
+            if best is not None:
+                return replace(best, attempts=attempts)
             prev_error = "timeout"
             last_error = f"timeout ({model}): {e}"
             continue
         except LlmBadResponse as e:
             # server-side trouble, not the model's mistake: no retry hint for the next attempt
             attempts += 1
+            if best is not None:
+                return replace(best, attempts=attempts)
             last_error = f"bad_response ({model}): {e}"
             continue
         attempts += 1
@@ -328,6 +346,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             if lost:
                 uk, errs = None, [f"{LATIN_MISSING}:{', '.join(lost)}"]
         if uk is None:
+            if best is not None:
+                return replace(best, attempts=attempts)
             prev_error = last_error = _summary(errs)
             continue
         uk = rewrap(uk, max_len, measure)
@@ -342,7 +362,15 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             flags += [f"name_missing:{n}" for n in
                       missing_special_names(visible_text(entry.en), visible_text(uk), names,
                                             term_keys)]
-        return Result("done", uk, attempts, model, flags, term_keys)
+        result = Result("done", uk, attempts, model, flags, term_keys)
+        unknown = _unknown(flags)
+        if best is not None:
+            return result if len(unknown) < len(_unknown(best.flags)) else \
+                replace(best, attempts=attempts)
+        if unknown and step < len(plan) - 1:
+            best, prev_error = result, f"{UNKNOWN_WORD}:{', '.join(unknown)}"
+            continue
+        return result
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
     return Result("failed", None, attempts, model, flags, term_keys)
 

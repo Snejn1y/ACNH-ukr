@@ -713,3 +713,21 @@ def test_mailcheck_word_lists_are_skipped(tmp_path):
     r = translate_entry(Entry("String", "MailCheck/STR_Mailcheck", "001", "abo\nabr", "аба\nабб"),
                         _cfg(tmp_path), {}, [], llm=llm)
     assert r.status == "skipped" and not llm.calls
+
+
+def test_unknown_word_gets_one_more_try(tmp_path):
+    from acnhua.corpus import Entry
+    llm = fake_llm_returning("Постой!", "Зачекай!")
+    r = translate_entry(Entry("TalkSNpc", "x/S", "1", "Wait!", "Стой!"), _cfg(tmp_path), {}, [],
+                        llm=llm)
+    assert r.status == "done" and r.uk == "Зачекай!" and r.attempts == 2
+    assert "постой" in llm.calls[1]["user"] and "unknown_word" in llm.calls[1]["user"]
+
+
+def test_unknown_word_retry_keeps_the_better_answer(tmp_path):
+    from acnhua.corpus import Entry
+    llm = fake_llm_returning("Постой!", "Постой, нет!", "Зачекай!")
+    r = translate_entry(Entry("TalkSNpc", "x/S", "1", "Wait!", "Стой!"), _cfg(tmp_path), {}, [],
+                        llm=llm)
+    assert r.uk == "Постой!" and r.attempts == 2 and len(llm.calls) == 2
+    assert "unknown_word:постой" in r.flags

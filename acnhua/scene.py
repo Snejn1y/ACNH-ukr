@@ -1,12 +1,14 @@
 """Scene context for dialogue lines: who speaks and the neighbouring lines of the same file.
 
-A Talk* file is one scene (a conversation, answer choices after the question); the model sees a
-few lines around the one it translates, and the Ukrainian of the lines before it when done, so
-the speaker keeps one voice (ти/ви, tone) through the scene."""
+A Talk* file is one scene (a conversation, answer choices after the question). Every line gets the
+speaker (gender: "я хотів/хотіла"); short lines ("It's going great.", an answer choice) also get
+the lines around them and the Ukrainian of the ones before, because alone they mean little. The
+A/B test showed no gain from neighbours on long lines, only a slower and sometimes broken answer."""
 from .checks import prompt_en
 
 SCENE_ARCHIVES = ("TalkNNpc", "TalkSNpc", "TalkObj", "TalkSys", "TalkFtr")
 BEFORE, AFTER = 2, 1
+SHORT = 60    # visible EN characters up to which a line gets its neighbours
 _MAX_CHARS = 300
 
 # TalkNNpc/<B|G><n>_<code>/...: villagers by personality (B = he, G = she)
@@ -52,12 +54,14 @@ def scene_context(db, row, names=()) -> str:
     """The prompt block for a Talk* row; '' for other archives."""
     if row.archive not in SCENE_ARCHIVES:
         return ""
-    before, after = db.scene_lines(row.id, row.archive, row.file, BEFORE, AFTER)
     parts = []
     who = speaker(row.archive, row.file, names)
     if who:
         parts.append(f"Хто говорить: {who}.")
     lines = []
+    before, after = [], []
+    if len(_one_line(row.en)) <= SHORT:
+        before, after = db.scene_lines(row.id, row.archive, row.file, BEFORE, AFTER)
     if before:
         lines.append("Перед цим:")
         for en, uk in before:

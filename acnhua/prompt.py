@@ -177,6 +177,9 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
         parts = [f"RU (шаблон розмітки):\n{masked.text}", f"EN (зміст):\n{en}",
                  "Перепиши шаблон українською. У відповіді мають бути всі маркери: "
                  + _marker_list(masked)]
+    context = getattr(entry, "context", "")
+    if context:
+        parts.insert(0, context + "\n\nПереклади лише цей рядок:")
     if terms:
         parts.append("Глосарій:\n" + "\n".join(f"{k} = {v}" for k, v in terms.items()))
     if hints:

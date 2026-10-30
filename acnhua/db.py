@@ -48,6 +48,7 @@ class Row:
     status: str
     attempts: int
     review: str = ""      # the reviewer's note on the last translation (prompt hint), if any
+    context: str = ""     # scene.scene_context: speaker and neighbouring lines (Talk* only)
 
 
 @dataclass
@@ -153,6 +154,18 @@ class StateDB:
                 f"AND NOT (archive=? AND file IN ({q}))",
                 [id, id, id, NAMES_ARCHIVE, *NAME_FILES])
         return cur.rowcount
+
+    def scene_lines(self, id, archive, file, before: int, after: int) -> tuple:
+        """Lines of the same file around row `id`: ([(en, uk or None)] before it, oldest first,
+        [en] after it); uk only for done lines."""
+        prev = self._con.execute(
+            "SELECT en, CASE WHEN status='done' THEN uk END FROM lines "
+            "WHERE archive=? AND file=? AND id<? ORDER BY id DESC LIMIT ?",
+            (archive, file, id, before)).fetchall()
+        nxt = self._con.execute(
+            "SELECT en FROM lines WHERE archive=? AND file=? AND id>? ORDER BY id LIMIT ?",
+            (archive, file, id, after)).fetchall()
+        return [tuple(r) for r in reversed(prev)], [r[0] for r in nxt]
 
     def is_pending(self, id) -> bool:
         row = self._con.execute("SELECT status FROM lines WHERE id=?", (id,)).fetchone()

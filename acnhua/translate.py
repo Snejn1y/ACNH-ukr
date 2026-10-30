@@ -19,6 +19,7 @@ from .phrase import (build_phrase_markup, gender_of, is_phrase_row, match_ru_cas
                      parse_forms)
 from .prompt import build_messages, forms_messages, has_hint, name_messages
 from .critters import CRITTERS_FILE, critters_glossary
+from .scene import scene_context
 from .series import SERIES_ARCHIVE, SERIES_FILE, series_glossary
 from .tags import Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
@@ -387,7 +388,7 @@ _LOAD = object()
 
 def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
         charset=_LOAD, priority=None, names_path=NAMES_FILE, series_path=SERIES_FILE,
-        critters_path=CRITTERS_FILE, fit_path=FIT_FILE) -> dict:
+        critters_path=CRITTERS_FILE, fit_path=FIT_FILE, context=True) -> dict:
     """Translate pending rows of `selector` until done, deadline, Ctrl+C or Ollama failure.
 
     charset: allowed output characters; by default the corpus whitelist (state/charset.json).
@@ -397,6 +398,7 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
     series_path: series.tsv; its words are hints for name strings (archive String) only.
     critters_path: critters.tsv; its reviewed names are glossary terms in name strings and hints
     elsewhere ("fly", "bass" in a dialogue are mostly no animals); glossary.txt wins.
+    context: dialogue lines (Talk*) get the speaker and neighbouring lines (scene.py).
     The run is logged in the runs table and state/dashboard.html is refreshed at every progress
     report.
     """
@@ -450,6 +452,8 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                         continue
                     try:
                         names_row = row.archive == SERIES_ARCHIVE
+                        if context:
+                            row.context = scene_context(db, row, names)
                         r = translate_entry(row, cfg, item_glossary if names_row else glossary,
                                             rusisms, llm=call, charset=charset, names=names,
                                             series=series if names_row else critters, fit=fit)

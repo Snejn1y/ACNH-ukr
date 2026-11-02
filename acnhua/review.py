@@ -118,7 +118,7 @@ def run_exam(llm, url, models, timeout, items=None, progress=print, cache_path=N
 
 # ------------------------------------------------------------------ reviewing translated names
 
-LAST_ROUND = 2               # after this round a rejected name goes to the owner, not the model
+LAST_ROUND = 3               # after this round a rejected name goes to the owner, not the model
 REVIEW_FLAG = "review"
 
 

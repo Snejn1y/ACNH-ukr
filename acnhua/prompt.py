@@ -199,11 +199,44 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
     return system, "\n\n".join(parts)
 
 
+NAME_RETRY_TASK = """
+Завдання: переклади англійську назву предмета з гри українською. Це ОДНА річ: головне слово — останній іменник в EN (poster, topiary, sunglasses, counter, flooring), а всі слова перед ним його описують.
+Правила:
+1. У назві обов'язково є переклад головного іменника.
+2. Переклади кожне слово EN, нічого не пропускай і не додавай.
+3. Власні імена й бренди лишай, але вони не замінюють головний іменник.
+4. Узгодь рід і число прикметників з іменником.
+Приклади (вигадані):
+EN: Rosie's banner -> банер Розі
+EN: Harvest Day bench -> лавка до Дня врожаю
+EN: tall oak shelf -> висока дубова полиця
+Відповідай лише назвою в називному відмінку, з малої літери (власні імена з великої). Літер ы, э, ъ, ё в українській немає."""
+
+
 def name_messages(entry: Entry, terms: dict, prev_error, names: dict | None = None,
                   hints: dict | None = None) -> tuple:
-    """Step 1 for a name with case tables: the plain EN-to-UK prompt, worded for a name."""
+    """Step 1 for a name with case tables: the plain EN-to-UK prompt, worded for a name.
+    A name the reviewer rejected gets a stricter prompt: the model ignored the note in the plain
+    one and kept losing the head noun, so no RU and no series hints (they gave it a part of the
+    name to stop at)."""
+    review = getattr(entry, "review", "")
+    if review:
+        return _ROLE + NAME_RETRY_TASK, _name_retry_user(entry, terms, names, review, prev_error)
     _, user = build_messages(entry, Masked("", []), terms, prev_error, True, names, hints)
     return _ROLE + NAME_SYSTEM_TASK + _STYLE, user
+
+
+def _name_retry_user(entry, terms, names, review, prev_error) -> str:
+    parts = [f"EN: {visible_text(entry.en)}"]
+    if terms:
+        parts.append("Глосарій:\n" + "\n".join(f"{k} = {v}" for k, v in terms.items()))
+    if names:
+        parts.append("Імена:\n" + "\n".join(f"{k} = {v}" for k, v in names.items()))
+    parts.append("Зауваження рецензента (англійською поясняє, що означає EN): " + review)
+    if prev_error:
+        parts.append("Попередня спроба мала помилку: "
+                     + "; ".join(_hint(e) for e in prev_error.split("; ")) + ". Виправ її.")
+    return "\n\n".join(parts)
 
 
 def forms_messages(name: str) -> tuple:

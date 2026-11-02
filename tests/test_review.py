@@ -92,7 +92,7 @@ def test_review_rounds(tmp_path):
     assert export_names(dbp, exp2, 2) == 1                       # only the rejected one
     ver2 = tmp_path / "v2.tsv"
     ver2.write_text(f"{ids[0]}\tПОМИЛКА: ще не те\n", encoding="utf-8")
-    assert import_verdicts(dbp, exp2, ver2, 2)["to_owner"] == 1
+    assert import_verdicts(dbp, exp2, ver2, 3)["to_owner"] == 1
     db = StateDB(dbp)
     flags = [f for (f,) in db._con.execute("SELECT flags FROM lines WHERE id IN (?,?)", ids[:2])]
     assert all("review:ще не те" in f for f in flags)
@@ -105,4 +105,5 @@ def test_review_note_goes_to_prompt():
     row = Row(1, "String", "Item/a", "1", "frost lamp", "лампа", "pending", 0,
               review="попередній переклад «x» — зміст")
     _, user = name_messages(row, {}, None)
-    assert "Рецензент забракував" in user and "«x» — зміст" in user
+    assert "Зауваження рецензента" in user and "«x» — зміст" in user
+    assert "RU" not in user

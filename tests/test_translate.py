@@ -742,3 +742,13 @@ def test_lines_the_russian_version_kept_in_english_are_skipped(tmp_path):
     r = translate_entry(Entry("String", "X", "1", "Hello", "Hello"), _cfg(tmp_path), {}, [],
                         llm=fake_llm_returning("Привіт"))
     assert r.status == "skipped"
+
+
+def test_no_secondary_model_when_config_has_none(tmp_path):
+    from dataclasses import replace
+    from acnhua.corpus import Entry
+    cfg = _cfg(tmp_path)
+    cfg = replace(cfg, ollama=replace(cfg.ollama, secondary=""))
+    llm = fake_llm_returning("Hello")      # always the English: every attempt fails
+    r = translate_entry(Entry("String", "X", "1", "Hello", "Привет"), cfg, {}, [], llm=llm)
+    assert r.status == "failed" and {c["model"] for c in llm.calls} == {"lapa-iq4"}

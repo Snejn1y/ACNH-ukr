@@ -153,10 +153,11 @@ def _has_variant_tags(markup: str) -> bool:
 def _plan(cfg, ru: str, plain_only=False) -> list:
     """[(model, temperature, plain)] in escalation order."""
     o = cfg.ollama
+    # no secondary: Ollama would swap models on every hard line (20+ s), for under 3% of the lines
+    second = [(o.secondary, SECONDARY_TEMPERATURE)] if o.secondary else []
     if plain_only:
-        return [(o.primary, t, True) for t in o.temperatures] +             [(o.secondary, SECONDARY_TEMPERATURE, True)]
-    plan = [(o.primary, t, False) for t in o.temperatures]
-    plan.append((o.secondary, SECONDARY_TEMPERATURE, False))
+        return [(m, t, True) for m, t in [(o.primary, t) for t in o.temperatures] + second]
+    plan = [(m, t, False) for m, t in [(o.primary, t) for t in o.temperatures] + second]
     has_tags = any(isinstance(p, Tag) for p in split_markup(ru))
     if has_tags and not _has_variant_tags(ru):
         plan.append((o.primary, PLAIN_TEMPERATURE, True))
@@ -262,7 +263,9 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=
                     fit=None) -> Result:
     """A name with case tables: EN translated as plain text, then declined (see phrase.py)."""
     o = cfg.ollama
-    plan = [(o.primary, t) for t in o.temperatures] + [(o.secondary, SECONDARY_TEMPERATURE)]
+    plan = [(o.primary, t) for t in o.temperatures]
+    if o.secondary:
+        plan.append((o.secondary, SECONDARY_TEMPERATURE))
     prev_error, last_error, model, attempts = None, None, None, 0
     for model, temperature in plan:
         attempts += 1

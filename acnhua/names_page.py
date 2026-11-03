@@ -239,7 +239,7 @@ PAGE = """<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Глосарій імен</title><style>""" + CSS + """</style></head><body><main>
 <header>
-<div class="top"><h1>Глосарій імен</h1><a href="/series">серії предметів →</a> <a href="/critters">тварини →</a>
+<div class="top"><h1>Глосарій імен</h1><a href="/series">серії предметів →</a> <a href="/critters">тварини →</a> <a href="/fixes">забраковані →</a>
 <span class="pill" id="prog">…</span></div>
 <div class="bar"><i id="fill"></i></div>
 <div class="tools"><span id="filters" style="display:contents"></span>

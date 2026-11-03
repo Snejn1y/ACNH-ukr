@@ -19,8 +19,9 @@ from .names_markup import forms_error, ru_nominative, table_units, uk_name
 from .names_page import PAGE
 from .names_propose import _do_forms, one_line_chat
 from .series import SERIES_FILE, _ok as series_ok, load_series, save_series
-from .series_page import CRITTERS_PAGE, PAGE as SERIES_PAGE
+from .series_page import CRITTERS_PAGE, FIXES_PAGE, PAGE as SERIES_PAGE
 from .critters import CRITTERS_FILE
+from .review import OWNER_FILE
 
 _SOURCES = ("base", "pun", "owner", "glossary")
 _FORMS_BY = ("model", "fallback")
@@ -180,7 +181,7 @@ def regenerate(e, body, cfg, llm):
     return out
 
 
-def series_update(e, body):
+def series_update(e, body, long_names=False):
     """A series entry with the owner's change applied; Reject on bad input."""
     e = replace(e)
     if "chosen" in body:
@@ -188,7 +189,7 @@ def series_update(e, body):
         if not isinstance(v, str):
             raise Reject("Некоректний запит.")
         v = " ".join(_apos(v).split())
-        if v and not series_ok(v):
+        if v and not series_ok(v[:40] if long_names else v):
             raise Reject("Назва має бути українськими літерами, до 40 символів, без «|» і дужок.")
         e.chosen = v
     for k in ("use", "reviewed"):
@@ -200,11 +201,13 @@ def series_update(e, body):
 
 
 def make_server(names_path, cfg, llm=one_line_chat, port=0,
-                series_path=SERIES_FILE, critters_path=CRITTERS_FILE) -> ThreadingHTTPServer:
+                series_path=SERIES_FILE, critters_path=CRITTERS_FILE,
+                fixes_path=OWNER_FILE) -> ThreadingHTTPServer:
     lock = threading.Lock()
     # word lists with the series.tsv columns: kind -> (file, page, what is missing on POST)
     lists = {"series": (series_path, SERIES_PAGE, "Такої серії немає у series.tsv."),
-             "critters": (critters_path, CRITTERS_PAGE, "Такої тварини немає у critters.tsv.")}
+             "critters": (critters_path, CRITTERS_PAGE, "Такої тварини немає у critters.tsv."),
+             "fixes": (fixes_path, FIXES_PAGE, "Такої назви немає у review_owner.tsv.")}
     save_failed = ("Не вдалося зберегти names.tsv — можливо, він відкритий в іншій програмі "
                    "(Excel). Закрий його і спробуй ще раз.")
     load_failed = "Не вдалося прочитати names.tsv — можливо, він відкритий в іншій програмі."
@@ -302,7 +305,7 @@ def make_server(names_path, cfg, llm=one_line_chat, port=0,
                         idx = next((i for i, e in enumerate(items) if e.term == term), None)
                         if idx is None:
                             raise Reject(missing, 404)
-                        items[idx] = series_update(items[idx], body)
+                        items[idx] = series_update(items[idx], body, kind == "fixes")
                         saving = True
                         save_series(list_path, items)
                         saving = False

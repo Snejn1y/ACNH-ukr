@@ -120,7 +120,7 @@ def main(argv=None) -> int:
     sr = sub.add_parser("series", help="series glossary of item names (series.tsv)")
     sr.add_argument("action", choices=["init", "propose"])
     rv = sub.add_parser("review", help="the reviewer model (EN + UK only)")
-    rv.add_argument("action", choices=["exam", "export", "import"],
+    rv.add_argument("action", choices=["exam", "export", "import", "owner", "apply"],
                     help="exam: score reviewer models on the owner's corrections; export: "
                          "item names due for review; import: the reviewer's verdicts")
     rv.add_argument("--round", type=int, default=1, help="export/import: review round")
@@ -202,6 +202,16 @@ def main(argv=None) -> int:
                   f"{SERIES_FILE}")
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
+    elif args.cmd == "review" and args.action == "owner":
+        from .review import init_owner
+        print(f"review: {init_owner(cfg.paths.db)} names added to review_owner.tsv")
+    elif args.cmd == "review" and args.action == "apply":
+        from .review import apply_owner
+        r = apply_owner(cfg)
+        print(f"review: {r['written']} names written, {r['kept']} kept as they were, "
+              f"{len(r['failed'])} failed")
+        for f in r["failed"]:
+            print(f"  {f}")
     elif args.cmd == "review" and args.action in ("export", "import"):
         from .review import export_names, import_verdicts
         names = args.file or f"state/review_names_r{args.round}.tsv"

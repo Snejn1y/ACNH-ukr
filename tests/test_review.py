@@ -107,3 +107,56 @@ def test_review_note_goes_to_prompt():
     _, user = name_messages(row, {}, None)
     assert "Зауваження рецензента" in user and "«x» — зміст" in user
     assert "RU" not in user
+
+
+def _owner_db(tmp_path):
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    dbp = tmp_path / "t.db"
+    t = "{50.22:0000020030040200430402003004}"
+    db = StateDB(dbp)
+    db.upsert_entries([Entry("String", "Item/a", "1", "frost lamp", f"{{50.0:010000cd}}фонар{t}"),
+                       Entry("String", "Item/b", "1", "frost lamp", f"{{50.0:010000cd}}фонар{t}"),
+                       Entry("String", "Item/a", "2", "red bench", f"{{50.0:010000cd}}стол{t}"),
+                       Entry("String", "Item/a", "3", "fine lamp", f"{{50.0:010000cd}}лампочк{t}")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    db.save_result(ids[0], "done", f"морозн{t}", 1, "lapa", ["review:drops lamp"], [])
+    db.save_result(ids[1], "done", f"морозн{t}", 1, "lapa", ["review:drops lamp"], [])
+    db.save_result(ids[2], "failed", None, 5, "lapa", [], [])
+    db.save_result(ids[3], "done", f"лампа{t}", 1, "lapa", [], [])
+    db.close()
+    return dbp, ids
+
+
+def test_owner_list_has_flagged_and_failed_names_once(tmp_path):
+    from acnhua.review import init_owner
+    from acnhua.series import load_series
+    dbp, ids = _owner_db(tmp_path)
+    path = tmp_path / "o.tsv"
+    assert init_owner(dbp, path) == 2
+    a, b = load_series(path)
+    assert a.term == f"frost lamp [{ids[0]}]" and a.examples == "drops lamp"
+    assert a.chosen == a.proposal
+    assert b.term == f"red bench [{ids[2]}]" and b.chosen == ""
+    assert init_owner(dbp, path) == 0
+
+
+def test_apply_owner_writes_all_rows_and_clears_the_flag(tmp_path):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from acnhua.db import StateDB
+    from acnhua.review import apply_owner, init_owner
+    from acnhua.series import load_series, save_series
+    dbp, ids = _owner_db(tmp_path)
+    path = tmp_path / "o.tsv"
+    init_owner(dbp, path)
+    a, b = load_series(path)
+    save_series(path, [replace(a, chosen="морозна лампа", reviewed=True), b])
+    cfg = SimpleNamespace(paths=SimpleNamespace(db=dbp))
+    assert apply_owner(cfg, path) == {"kept": 0, "written": 1, "failed": []}
+    db = StateDB(dbp)
+    rows = db._con.execute("SELECT status, uk, model, flags FROM lines WHERE id IN (?,?)",
+                           ids[:2]).fetchall()
+    db.close()
+    assert all(s == "done" and m == "owner" and f == "[]" and "морозн" in u and "ламп" in u
+               for s, u, m, f in rows)

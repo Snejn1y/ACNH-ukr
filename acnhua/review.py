@@ -212,3 +212,105 @@ def import_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
     finally:
         db.close()
     return out
+
+
+OWNER_FILE = "review_owner.tsv"     # the names only the owner can settle (series.tsv columns)
+
+
+def _flagged(db) -> list:
+    """(id, en, ru, uk, note) of one row per item name the review left to the owner, and of the
+    names the model could not translate at all (identical EN+RU rows count once)."""
+    from .phrase import is_phrase_row
+    seen, out = set(), []
+    for id_, en, ru, uk, flags, status in db._con.execute(
+            "SELECT id, en, ru, uk, flags, status FROM lines WHERE archive='String' "
+            "AND status IN ('done', 'failed') ORDER BY id"):
+        notes = [f[len(REVIEW_FLAG) + 1:] for f in json.loads(flags or "[]")
+                 if f.startswith(REVIEW_FLAG + ":")]
+        if not is_phrase_row(ru) or (en, ru) in seen or not (notes or status == "failed"):
+            continue
+        seen.add((en, ru))
+        out.append((id_, en, ru, uk, notes[0] if notes else "модель не змогла перекласти"))
+    return out
+
+
+def init_owner(db_path, path=OWNER_FILE) -> int:
+    """Add the names waiting for the owner to `path`; the owner's entries stay as they are."""
+    from .checks import visible_text
+    from .db import StateDB
+    from .names_markup import ru_nominative
+    from .series import SeriesEntry, load_series, save_series
+    entries = load_series(path)
+    known = {e.term for e in entries}
+    db = StateDB(db_path)
+    try:
+        rows = _flagged(db)
+    finally:
+        db.close()
+    added = 0
+    for id_, en, ru, uk, note in rows:
+        term = f"{visible_text(en)} [{id_}]"
+        if term not in known:
+            name = ru_nominative(uk) if uk else ""
+            entries.append(SeriesEntry(term, 0, note, ru_nominative(ru), name, name, True, False))
+            added += 1
+    save_series(path, entries)
+    return added
+
+
+def _owner_forms(name, cfg, llm):
+    """[nom, acc, dat, gen] of the owner's name, or an error string."""
+    from .morph import dictionary_forms, fix_forms
+    from .phrase import parse_forms
+    from .prompt import forms_messages
+    forms = dictionary_forms(name)
+    if isinstance(forms, list):
+        return [name, *forms[1:]]
+    system, user = forms_messages(name)
+    o = cfg.ollama
+    parsed = parse_forms(llm(o.url, o.primary, system, user, 0.2, o.timeout), name)
+    return parsed if isinstance(parsed, str) else fix_forms(parsed[1])[0]
+
+
+def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
+    """Write the entries the owner marked as reviewed to the DB: an unchanged name only loses its
+    review flag, a new one is declined and replaces the translation of all its rows."""
+    from .checks import visible_text
+    from .db import StateDB, _now
+    from .llm import chat
+    from .phrase import build_phrase_markup, gender_of, match_ru_case
+    from .series import load_series
+    llm = llm or chat
+    out = {"kept": 0, "written": 0, "failed": []}
+    db = StateDB(cfg.paths.db)
+    try:
+        for e in load_series(path):
+            if not e.reviewed or not e.chosen:
+                continue
+            rep = int(e.term.rsplit("[", 1)[1].rstrip("]"))
+            en, ru = db._con.execute("SELECT en, ru FROM lines WHERE id=?", (rep,)).fetchone()
+            rows = db._con.execute(
+                "SELECT id, flags FROM lines WHERE archive='String' AND en=? AND ru=? "
+                "AND status IN ('done', 'failed')", (en, ru)).fetchall()
+            uk = None
+            if e.chosen != e.proposal:
+                forms = _owner_forms(e.chosen, cfg, llm)
+                if isinstance(forms, str):
+                    out["failed"].append(f"{e.term}: {forms}")
+                    continue
+                forms = match_ru_case(forms, visible_text(ru), [e.chosen])
+                uk = build_phrase_markup(ru, forms, gender_of(forms))
+            with db._con:
+                for id_, flags in rows:
+                    kept = [f for f in json.loads(flags or "[]")
+                            if not f.startswith(REVIEW_FLAG + ":")]
+                    db._con.execute("UPDATE lines SET flags=?, updated=? WHERE id=?",
+                                    (json.dumps(kept, ensure_ascii=False), _now(), id_))
+                    if uk is not None:
+                        db._con.execute(
+                            "UPDATE lines SET status='done', uk=?, model='owner' WHERE id=?",
+                            (uk, id_))
+            out["written" if uk is not None else "kept"] += 1
+    finally:
+        db.close()
+    return out

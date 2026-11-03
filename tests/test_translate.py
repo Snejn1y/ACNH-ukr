@@ -749,6 +749,6 @@ def test_no_secondary_model_when_config_has_none(tmp_path):
     from acnhua.corpus import Entry
     cfg = _cfg(tmp_path)
     cfg = replace(cfg, ollama=replace(cfg.ollama, secondary=""))
-    llm = fake_llm_returning("Hello")      # always the English: every attempt fails
+    llm = fake_llm_returning("Ыыы")        # Russian-only letters: every attempt fails
     r = translate_entry(Entry("String", "X", "1", "Hello", "Привет"), cfg, {}, [], llm=llm)
     assert r.status == "failed" and {c["model"] for c in llm.calls} == {"lapa-iq4"}

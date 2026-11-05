@@ -9,8 +9,9 @@ rusisms = "rusisms.txt"
 [ollama]
 url = "http://127.0.0.1:11434/v1"
 timeout = 300
-# lapa-iq4 with num_gpu 47: 3.0 s/line against 3.2 at 45, needs ~8 GB free (no Wallpaper Engine etc.); 49 does not fit: 4.5-7.4 s/line
-primary = "lapa-iq4-g47"
+# num_gpu 45 (lapa-iq4): 3.2 s/line and robust; lapa-iq4-g47 is 3.0 s/line but only with nothing else
+# on the GPU (a browser or Wallpaper Engine push it out of VRAM: 3-4 times slower); 49 never fits
+primary = "lapa-iq4"
 # empty: no fallback model in the bulk run; set "lapa" for a last pass over the failed lines
 secondary = ""
 temperatures = [0.2, 0.5, 0.7]

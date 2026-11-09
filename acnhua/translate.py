@@ -315,6 +315,12 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
         r = translate_entry(replace(entry, en=strip_song(entry.en), ru=strip_song(entry.ru)),
                             cfg, glossary, rusisms, llm, charset, names, series, fit, plain_only=True)
         return replace(r, uk=add_syllable_tags(r.uk)) if r.uk else r
+    if getattr(entry, "review", "") and not plain_only and not is_phrase_row(entry.ru) \
+            and not _has_variant_tags(entry.ru):
+        # a line the reviewer rejected: EN as plain text, no RU template to retell (the tags go
+        # back by position); lines with player-gender forms keep the template
+        return translate_entry(entry, cfg, glossary, rusisms, llm, charset, names, series, fit,
+                               plain_only=True)
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
     terms = {k: v for k, v in found.items() if k in glossary}
     hints = {k: v for k, v in found.items() if k not in glossary}

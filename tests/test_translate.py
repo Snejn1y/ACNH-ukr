@@ -752,3 +752,14 @@ def test_no_secondary_model_when_config_has_none(tmp_path):
     llm = fake_llm_returning("Ыыы")        # Russian-only letters: every attempt fails
     r = translate_entry(Entry("String", "X", "1", "Hello", "Привет"), cfg, {}, [], llm=llm)
     assert r.status == "failed" and {c["model"] for c in llm.calls} == {"lapa-iq4"}
+
+
+def test_rejected_line_is_translated_from_en_alone(tmp_path):
+    from acnhua.db import Row
+    llm = fake_llm_returning("Зачекай, друже!")
+    row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, дружище!", "pending", 0,
+              review="попередній переклад «Постой» — русизм")
+    r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
+    user = llm.calls[0]["user"]
+    assert r.status == "done" and "Стой" not in user and "русизм" in user
+    assert r.uk.startswith("{0.4}") and "Зачекай" in r.uk

@@ -170,6 +170,8 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
         # no markers to carry over: translate EN directly, RU is only context (less calque)
         system = _ROLE + _TASK_PLAIN + _STYLE
         parts = [f"EN:\n{en}", f"RU (контекст):\n{visible_text(entry.ru)}"]
+        if getattr(entry, "review", ""):
+            parts = parts[:1]   # rejected: often for retelling the loose RU; EN alone this time
     else:
         system = _ROLE + _TASK_MARKUP
         if any(decode_variants(t) for t in masked.slots):

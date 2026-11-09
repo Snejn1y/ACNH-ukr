@@ -781,4 +781,15 @@ def test_rejected_line_on_en_template_rejects_english_echo(tmp_path):
     row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, дружище!", "pending", 0,
               review="русизм")
     r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
-    assert r.uk == "{0.4}Зачекай, друже!" and "latin_extra" in llm.calls[1]["user"]
+    assert r.uk == "{0.4}Зачекай, друже!" and len(llm.calls) == 2   # the echo was rejected
+
+
+def test_rejected_line_falls_back_to_ru_template(tmp_path):
+    from acnhua.db import Row
+    llm = fake_llm_returning("Зачекай, друже!", "[[0]]Зачекай, друже!")
+    row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, дружище!", "pending", 0,
+              review="русизм")
+    r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
+    assert "EN (шаблон розмітки і зміст)" in llm.calls[0]["user"]
+    assert "RU (шаблон розмітки)" in llm.calls[1]["user"]
+    assert r.status == "done" and r.uk == "{0.4}Зачекай, друже!"

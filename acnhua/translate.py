@@ -348,6 +348,10 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     if review and not plain_only:   # no tags placed by position on a reviewed line
         plan = [step for step in plan if not step[2]] or plan
     for step, (model, temperature, plain) in enumerate(plan):
+        if en_template and step == 1:
+            # the EN template failed (measured: 30% of such lines lose all markers vs 11% on the
+            # RU one): the remaining attempts carry RU's markup again, with fresh marker numbers
+            en_template, masked, prev_error = False, mask(entry.ru), None
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,
                                        name_lines, hints, en_template)

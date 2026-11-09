@@ -160,3 +160,29 @@ def test_apply_owner_writes_all_rows_and_clears_the_flag(tmp_path):
     db.close()
     assert all(s == "done" and m == "owner" and f == "[]" and "морозн" in u and "ламп" in u
                for s, u, m, f in rows)
+
+
+def test_text_verdicts_requeue_the_line_and_its_twins(tmp_path):
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    from acnhua.review import import_text_verdicts
+    dbp = tmp_path / "t.db"
+    db = StateDB(dbp)
+    db.upsert_entries([Entry("TalkNNpc", "B1_Bo/A", "1", "Wait!", "Стой!"),
+                       Entry("TalkSNpc", "rco/A", "1", "Wait!", "Стой!"),
+                       Entry("TalkNNpc", "B1_Bo/A", "2", "Hi!", "Привет!")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    for i, uk in zip(ids, ("Постой!", "Постой!", "Привіт!")):
+        db.save_result(i, "done", uk, 1, "lapa", [], [])
+    db.close()
+    exp, ver = tmp_path / "e.tsv", tmp_path / "v.tsv"
+    exp.write_text("id\tEN\tRU\tUK\tunknown_words\n"
+                   f"{ids[0]}\tWait!\tСтой!\tПостой!\tпостой\n{ids[2]}\tHi!\tПривет!\tПривіт!\t\n",
+                   encoding="utf-8")
+    ver.write_text(f"{ids[0]}\tПОМИЛКА: русизм — «постой»\n{ids[2]}\tОК\n", encoding="utf-8")
+    r = import_text_verdicts(dbp, exp, ver, 1)
+    assert r == {"ok": 1, "requeued": 1, "to_owner": 0, "missing": 0}
+    db = StateDB(dbp)
+    st = [s for (s,) in db._con.execute("SELECT status FROM lines ORDER BY id")]
+    assert st == ["pending", "pending", "done"] and "постой" in db.review_note(ids[0])
+    db.close()

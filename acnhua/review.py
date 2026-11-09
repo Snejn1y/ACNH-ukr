@@ -164,15 +164,16 @@ def export_names(db_path, path, round_: int) -> int:
     return len(out)
 
 
-def import_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
+def import_verdicts(db_path, export_path, verdicts_path, round_: int, groups=None,
+                    last_round=None) -> dict:
     """Store the reviewer's verdicts on an export. A rejected name is translated again with the
     note in its prompt; in the last round it stays done and gets the `review` flag for the
     owner instead. Returns {"ok": n, "requeued": n, "to_owner": n, "missing": n}."""
     from .db import StateDB, _now
     shown = {}
     for line in Path(export_path).read_text(encoding="utf-8").splitlines()[1:]:
-        id_, _, uk = line.split("\t")
-        shown[int(id_)] = uk
+        cols = line.split("\t")     # names: id, EN, UK; text: id, EN, RU, UK, unknown words
+        shown[int(cols[0])] = cols[3] if len(cols) >= 5 else cols[2]
     verdicts = {}
     for line in Path(verdicts_path).read_text(encoding="utf-8-sig").splitlines():
         id_, _, v = line.partition("\t")
@@ -181,7 +182,7 @@ def import_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
     out = {"ok": 0, "requeued": 0, "to_owner": 0, "missing": len(shown) - len(verdicts)}
     db = StateDB(db_path)
     try:
-        groups = _name_groups(db)
+        groups = _name_groups(db) if groups is None else groups(db)
         with db._con:
             for rep, v in verdicts.items():
                 if v is None:
@@ -195,7 +196,7 @@ def import_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
                 marks = ",".join("?" * len(ids))
                 if ok:
                     out["ok"] += 1
-                elif round_ < LAST_ROUND:
+                elif round_ < (last_round or LAST_ROUND):
                     db._con.execute(
                         f"UPDATE lines SET status='pending', uk=NULL, attempts=0, model=NULL, "
                         f"flags=NULL, terms=NULL, updated=? WHERE id IN ({marks})", [_now(), *ids])
@@ -314,3 +315,22 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
     finally:
         db.close()
     return out
+
+
+TEXT_LAST_ROUND = 2
+
+
+def text_groups(db):
+    """{representative id: [ids]} of done non-name lines; identical EN+RU rows form one group."""
+    groups = {}
+    for id_, en, ru in db._con.execute(
+            "SELECT id, en, ru FROM lines WHERE status='done' AND archive<>'String' "
+            "AND model NOT IN ('glossary', 'owner') ORDER BY id"):
+        groups.setdefault((en, ru), []).append(id_)
+    return {ids[0]: ids for ids in groups.values()}
+
+
+def import_text_verdicts(db_path, export_path, verdicts_path, round_: int) -> dict:
+    """import_verdicts for dialogue and UI lines (see docs/review-text-prompt.md)."""
+    return import_verdicts(db_path, export_path, verdicts_path, round_, text_groups,
+                           TEXT_LAST_ROUND)

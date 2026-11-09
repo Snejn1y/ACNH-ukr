@@ -163,8 +163,10 @@ SERIES_HINT = ("Як ці слова зазвичай пишемо в назва
 
 
 def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain: bool,
-                   names: dict | None = None, hints: dict | None = None) -> tuple:
-    """`terms`: glossary.txt, binding; `hints`: series words (series.tsv), followed by sense."""
+                   names: dict | None = None, hints: dict | None = None,
+                   en_template=False) -> tuple:
+    """`terms`: glossary.txt, binding; `hints`: series words (series.tsv), followed by sense.
+    `en_template`: `masked` is EN's markup (a reviewed line): EN is template and meaning at once."""
     en = prompt_en(entry.en)
     if plain or not masked.slots:
         # no markers to carry over: translate EN directly, RU is only context (less calque)
@@ -181,6 +183,10 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
         parts = [f"RU (шаблон розмітки):\n{masked.text}", f"EN (зміст):\n{en}",
                  "Перепиши шаблон українською. У відповіді мають бути всі маркери: "
                  + _marker_list(masked)]
+        if en_template:
+            parts = [f"EN (шаблон розмітки і зміст):\n{masked.text}",
+                     "Переклади шаблон українською. У відповіді мають бути всі маркери: "
+                     + _marker_list(masked)]
     context = getattr(entry, "context", "")
     if context:
         parts.insert(0, context + "\n\nПереклади лише цей рядок:")

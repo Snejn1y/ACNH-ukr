@@ -115,6 +115,11 @@ def _is_empty(markup: str) -> bool:
 DATA_FILES = ("MailCheck/",)
 
 
+def _same_tags(a: str, b: str) -> bool:
+    tags = lambda m: sorted(str(p) for p in split_markup(m) if isinstance(p, Tag))
+    return bool(tags(a)) and tags(a) == tags(b)
+
+
 def _is_data(entry) -> bool:
     return entry.file.startswith(DATA_FILES)
 
@@ -315,12 +320,11 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
         r = translate_entry(replace(entry, en=strip_song(entry.en), ru=strip_song(entry.ru)),
                             cfg, glossary, rusisms, llm, charset, names, series, fit, plain_only=True)
         return replace(r, uk=add_syllable_tags(r.uk)) if r.uk else r
-    if getattr(entry, "review", "") and not plain_only and not is_phrase_row(entry.ru) \
-            and not _has_variant_tags(entry.ru):
-        # a line the reviewer rejected: EN as plain text, no RU template to retell (the tags go
-        # back by position); lines with player-gender forms keep the template
-        return translate_entry(entry, cfg, glossary, rusisms, llm, charset, names, series, fit,
-                               plain_only=True)
+    review = bool(getattr(entry, "review", ""))
+    # a line the reviewer rejected often retold the loose RU: when EN carries the same tags, EN
+    # itself is the markup template, so no Russian words reach the prompt (tags placed by
+    # position instead broke names and colour spans)
+    en_template = review and not plain_only and _same_tags(entry.en, entry.ru)
     found = terms_in(visible_text(entry.en), {**(series or {}), **glossary})
     terms = {k: v for k, v in found.items() if k in glossary}
     hints = {k: v for k, v in found.items() if k not in glossary}
@@ -328,7 +332,7 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     name_lines = prompt_names(visible_text(entry.en), names) if names else {}
     if is_phrase_row(entry.ru):
         return _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints, fit)
-    masked = mask(entry.ru)
+    masked = mask(entry.en if en_template else entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     if fit:
         limits, measure = fit.limits(entry.archive, entry.en, entry.ru), fit.measure
@@ -341,10 +345,12 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     # with those words named; the result with fewer of them is kept
     best = None
     plan = _plan(cfg, entry.ru, plain_only)
+    if review and not plain_only:   # no tags placed by position on a reviewed line
+        plan = [step for step in plan if not step[2]] or plan
     for step, (model, temperature, plain) in enumerate(plan):
         # placeholder errors mean nothing to the tagless plain prompt
         system, user = build_messages(entry, masked, terms, None if plain else prev_error, plain,
-                                       name_lines, hints)
+                                       name_lines, hints, en_template)
         try:
             answer = llm(cfg.ollama.url, model, system, user, temperature, cfg.ollama.timeout)
         except LlmTimeout as e:
@@ -367,6 +373,11 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             lost = latin_missing(visible_text(entry.en), visible_text(entry.ru), visible_text(uk))
             if lost:
                 uk, errs = None, [f"{LATIN_MISSING}:{', '.join(lost)}"]
+            elif en_template:   # the EN template makes an English echo pass the copy check
+                ru_latin = set(re.findall(r"[A-Za-z]+", visible_text(entry.ru)))
+                extra = [w for w in re.findall(r"[A-Za-z]+", visible_text(uk)) if w not in ru_latin]
+                if extra:
+                    uk, errs = None, [f"{LATIN_EXTRA}:{', '.join(dict.fromkeys(extra))}"]
         if uk is None:
             if best is not None:
                 return replace(best, attempts=attempts)

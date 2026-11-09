@@ -754,12 +754,31 @@ def test_no_secondary_model_when_config_has_none(tmp_path):
     assert r.status == "failed" and {c["model"] for c in llm.calls} == {"lapa-iq4"}
 
 
-def test_rejected_line_is_translated_from_en_alone(tmp_path):
+def test_rejected_line_uses_en_as_markup_template(tmp_path):
     from acnhua.db import Row
-    llm = fake_llm_returning("Зачекай, друже!")
+    llm = fake_llm_returning("[[0]]Зачекай, друже!")
     row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, дружище!", "pending", 0,
               review="попередній переклад «Постой» — русизм")
     r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
     user = llm.calls[0]["user"]
     assert r.status == "done" and "Стой" not in user and "русизм" in user
-    assert r.uk.startswith("{0.4}") and "Зачекай" in r.uk
+    assert "[[0]]Wait, pal!" in user
+    assert r.uk == "{0.4}Зачекай, друже!" and "auto_placed" not in " ".join(r.flags)
+
+
+def test_rejected_line_with_other_tags_keeps_ru_template(tmp_path):
+    from acnhua.db import Row
+    llm = fake_llm_returning("[[0]]Зачекай, [[1]]!")
+    row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, {0.4}друг!", "pending", 0,
+              review="зміст")
+    r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
+    assert "RU (шаблон розмітки)" in llm.calls[0]["user"] and r.status == "done"
+
+
+def test_rejected_line_on_en_template_rejects_english_echo(tmp_path):
+    from acnhua.db import Row
+    llm = fake_llm_returning("[[0]]Wait, друже!", "[[0]]Зачекай, друже!")
+    row = Row(1, "TalkNNpc", "B1_Bo/A", "1", "{0.4}Wait, pal!", "{0.4}Стой, дружище!", "pending", 0,
+              review="русизм")
+    r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.uk == "{0.4}Зачекай, друже!" and "latin_extra" in llm.calls[1]["user"]

@@ -186,3 +186,30 @@ def test_text_verdicts_requeue_the_line_and_its_twins(tmp_path):
     st = [s for (s,) in db._con.execute("SELECT status FROM lines ORDER BY id")]
     assert st == ["pending", "pending", "done"] and "постой" in db.review_note(ids[0])
     db.close()
+
+
+def test_export_text_rounds(tmp_path):
+    from acnhua.corpus import Entry
+    from acnhua.db import StateDB
+    from acnhua.review import export_text
+    dbp = tmp_path / "t.db"
+    db = StateDB(dbp)
+    db.upsert_entries([Entry("TalkSys", "a", "1", "Come on, come here quickly", "Ну давай, давай, иди сюда скорее"),
+                       Entry("TalkSys", "a", "2", "Good morning", "Доброе утро"),
+                       Entry("TalkSys", "a", "3", "Let's go", "Пошли"),
+                       Entry("TalkSys", "a", "4", "Fine", "Ладно")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    db.save_result(ids[0], "done", "Ну давай, давай, иди сюда скоріше", 1, "m", [], [])
+    db.save_result(ids[1], "done", "Добрий ранок", 1, "m", [], [])
+    db.save_result(ids[2], "done", "Ходімо", 1, "m", ["unknown_word:ходімо"], [])
+    db.save_result(ids[3], "done", "Гаразд", 1, "m", ["unknown_word:гаразд"], [])
+    db._con.execute("INSERT INTO reviews VALUES(?,1,'Гаразд',0,'зміст','x')", (ids[3],))
+    db._con.execute("INSERT INTO reviews VALUES(?,0,'Ходімо',0,'теги','x')", (ids[2],))
+    db._con.commit()
+    db.close()
+    p = tmp_path / "r.tsv"
+    assert export_text(dbp, p, 1) == 2          # similar to RU; unknown word (round 0 is no review)
+    rows = [l.split("\t") for l in p.read_text(encoding="utf-8").splitlines()[1:]]
+    assert [int(r[0]) for r in rows] == [ids[0], ids[2]] and rows[1][4] == "ходімо"
+    assert export_text(dbp, p, 2) == 1          # the line rejected in round 1
+    assert p.read_text(encoding="utf-8").splitlines()[1].startswith(f"{ids[3]}\t")

@@ -334,3 +334,64 @@ def import_text_verdicts(db_path, export_path, verdicts_path, round_: int) -> di
     """import_verdicts for dialogue and UI lines (see docs/review-text-prompt.md)."""
     return import_verdicts(db_path, export_path, verdicts_path, round_, text_groups,
                            TEXT_LAST_ROUND)
+
+
+_FOLD = str.maketrans({"і": "и", "ї": "и", "є": "е", "ґ": "г", "ы": "и", "э": "е", "ё": "е",
+                       "ъ": "", "'": "", "’": "", "ь": ""})
+SIMILAR = 0.7   # UK~RU stem-sequence similarity from which a line may retell RU (round 1: 27%
+                # of such lines were rejected, 80% with an unknown word too)
+
+
+def _stems(text) -> list:
+    from .checks import prompt_en
+    return [w[:5] for w in re.findall(r"[а-яіїєґё]+", prompt_en(text).lower().translate(_FOLD))]
+
+
+def suspicious(ru, uk, flags) -> list | None:
+    """The unknown words of a line worth a review (a dictionary miss, or UK close to RU), or
+    None when it looks fine."""
+    from difflib import SequenceMatcher
+    unknown = [f.split(":", 1)[1] for f in flags if f.startswith("unknown_word:")]
+    r, u = _stems(ru), _stems(uk)
+    similar = len(r) >= 5 and u and SequenceMatcher(None, r, u).ratio() >= SIMILAR
+    return unknown if unknown or similar else None
+
+
+def export_text(db_path, path, round_: int) -> int:
+    """Write `id\tEN\tRU\tUK\tunknown_words` of the dialogue/UI lines due for review `round_`:
+    round 1 = suspicious lines no reviewer has seen; later rounds = lines rejected in the round
+    before and translated again since (identical EN+RU lines once)."""
+    from .checks import prompt_en
+    from .db import StateDB
+    db = StateDB(db_path)
+    try:
+        out = []
+        for rep, ids in text_groups(db).items():
+            marks = ",".join("?" * len(ids))
+            done = {r for (r,) in db._con.execute(
+                f"SELECT round FROM reviews WHERE line IN ({marks}) AND round>0", ids)}
+            if round_ in done:
+                continue
+            en, ru, uk, flags = db._con.execute(
+                "SELECT en, ru, uk, flags FROM lines WHERE id=?", (rep,)).fetchone()
+            if round_ == 1:
+                if done:
+                    continue
+                unknown = suspicious(ru, uk, json.loads(flags or "[]"))
+                if unknown is None:
+                    continue
+            else:
+                prev = db._con.execute(
+                    f"SELECT ok FROM reviews WHERE line IN ({marks}) AND round=?",
+                    (*ids, round_ - 1)).fetchone()
+                if prev is None or prev[0]:
+                    continue
+                unknown = [f.split(":", 1)[1] for f in json.loads(flags or "[]")
+                           if f.startswith("unknown_word:")]
+            one = lambda s: " ".join(prompt_en(s).split())
+            out.append(f"{rep}\t{one(en)}\t{one(ru)}\t{one(uk)}\t{', '.join(unknown)}")
+    finally:
+        db.close()
+    Path(path).write_text("id\tEN\tRU\tUK\tunknown_words\n" + "".join(l + "\n" for l in out),
+                          encoding="utf-8")
+    return len(out)

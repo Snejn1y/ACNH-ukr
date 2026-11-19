@@ -539,7 +539,12 @@ def run(cfg, selector, max_minutes: float | None, llm=chat, sleep=time.sleep,
                         print(f"[run] error on {row.archive}/{row.file}:{row.label}: "
                               f"{type(e).__name__}: {e}", flush=True)
                         r = Result("failed", None, 0, None, [f"error:{type(e).__name__}"], [])
-                    db.save_result(row.id, r.status, r.uk, r.attempts, r.model, r.flags, r.terms)
+                    if r.status == "failed" and db.has_translation(row.id):
+                        # a requeued line (retry pass): a failed retry keeps what it had
+                        db.set_status(row.id, "done")
+                    else:
+                        db.save_result(row.id, r.status, r.uk, r.attempts, r.model, r.flags,
+                                       r.terms)
                     if r.status != "failed":    # a failure may be passing: twins try themselves
                         db.copy_to_twins(row.id)
                     processed += 1

@@ -171,6 +171,10 @@ class StateDB:
         row = self._con.execute("SELECT status FROM lines WHERE id=?", (id,)).fetchone()
         return row is not None and row[0] == "pending"
 
+    def has_translation(self, id) -> bool:
+        row = self._con.execute("SELECT uk FROM lines WHERE id=?", (id,)).fetchone()
+        return row is not None and bool(row[0])
+
     def set_status(self, id, status):
         with self._con:
             self._con.execute("UPDATE lines SET status=?, updated=? WHERE id=?", (status, _now(), id))

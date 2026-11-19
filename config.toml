@@ -13,7 +13,7 @@ timeout = 300
 # on the GPU (a browser or Wallpaper Engine push it out of VRAM: 3-4 times slower); 49 never fits
 primary = "lapa-iq4"
 # empty: no fallback model in the bulk run; set "lapa" for a last pass over the failed lines
-secondary = "lapa"
+secondary = ""
 temperatures = [0.2, 0.5, 0.7]
 
 [pilot]

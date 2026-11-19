@@ -180,7 +180,10 @@ def dictionary_forms(name: str):
         us = list(units)
         if case != "nomn":
             for i, f in plan.items():
-                us[2 * i] = f(case)
+                try:
+                    us[2 * i] = f(case)
+                except AttributeError:   # the dictionary has no such form: the model declines it
+                    return None
         out.append("".join(us))
     return out
 

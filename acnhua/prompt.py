@@ -3,7 +3,7 @@
 Markup mode: the model rewrites the masked RU template into Ukrainian, keeping every
 marker, while the meaning and tone come from EN. All illustrations are synthetic.
 """
-from .checks import ELLIPSIS, prompt_en, stand_in, visible_text
+from .checks import ELLIPSIS, en_extras, prompt_en, stand_in, visible_text
 from .corpus import Entry
 from .phrase import FORMS_SYSTEM_TASK, NAME_SYSTEM_TASK
 from .tags import EMPTY_FORM, GLUED_BEFORE, SPACE_IN_FORM, TAG_ORDER_BROKEN, VARIANT_LABELS, Masked, Tag, decode_variants
@@ -187,6 +187,11 @@ def build_messages(entry: Entry, masked: Masked, terms: dict, prev_error, plain:
             parts = [f"EN (шаблон розмітки і зміст):\n{masked.text}",
                      "Переклади шаблон українською. У відповіді мають бути всі маркери: "
                      + _marker_list(masked)]
+    extras = list(dict.fromkeys(stand_in(t) for t in en_extras(entry.en, entry.ru)))
+    if extras and not en_template:
+        parts.append("Виняток: " + ", ".join(extras) + " є лише в EN (у RU цього значення "
+                     "немає). Якщо воно потрібне в реченні, пиши його саме так, з кутовими "
+                     "дужками: гра підставить значення.")
     context = getattr(entry, "context", "")
     if context:
         parts.insert(0, context + "\n\nПереклади лише цей рядок:")

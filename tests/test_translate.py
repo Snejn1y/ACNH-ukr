@@ -793,3 +793,41 @@ def test_rejected_line_falls_back_to_ru_template(tmp_path):
     assert "EN (шаблон розмітки і зміст)" in llm.calls[0]["user"]
     assert "RU (шаблон розмітки)" in llm.calls[1]["user"]
     assert r.status == "done" and r.uk == "{0.4}Зачекай, друже!"
+
+
+NICK = "{110.5}"
+
+
+def test_en_only_insertion_kept_from_stand_in_markup_mode(tmp_path):
+    # RU dropped the nickname EN has: the model keeps <прізвисько>, it becomes the EN tag
+    e = Entry("Mail", "f", "l", f"{COLOR}Hi{COLOR}, {NICK}!", f"{COLOR}Привет{COLOR}!")
+    llm = fake_llm_returning("[[0]]Привіт[[1]], <прізвисько>!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.status == "done" and r.uk == f"{COLOR}Привіт{COLOR}, {NICK}!"
+    assert "Виняток: <прізвисько>" in llm.calls[0]["user"]
+
+
+def test_en_only_insertion_plain_mode(tmp_path):
+    e = Entry("Mail", "f", "l", f"So, how goes it, {NICK}?", "Как делишки, козявка?")
+    r = translate_entry(e, _cfg(tmp_path), {}, [], llm=fake_llm_returning("То як справи, <прізвисько>?"))
+    assert r.status == "done" and r.uk == f"То як справи, {NICK}?"
+
+
+def test_stand_in_without_en_tag_is_still_rejected(tmp_path):
+    e = Entry("Mail", "f", "l", "How goes it?", "Как делишки?")
+    r = translate_entry(e, _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("Як справи, <прізвисько>?"))
+    assert r.status == "failed"
+
+
+def test_en_only_insertion_used_once(tmp_path):
+    e = Entry("Mail", "f", "l", f"Hi, {NICK}!", "Привет!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("Привіт, <прізвисько>, <прізвисько>!"))
+    assert r.status == "failed"
+
+
+def test_en_insertion_with_ru_counterpart_is_not_extra():
+    from acnhua.checks import en_extras
+    assert en_extras("Hi, {110.5}!", "Привет, {50.3}{110.6}!") == []
+    assert [str(t) for t in en_extras("Hi, {110.5}!", "Привет!")] == ["{110.5}"]

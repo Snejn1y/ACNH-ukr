@@ -251,6 +251,43 @@ def stand_in(tag: Tag):
     return None
 
 
+def en_extras(en: str, ru: str) -> list:
+    """EN insertion tags (a name, nickname, number, item: the ones with a stand-in) that RU has no
+    copy of. The model may keep their stand-in (it reads EN), which goes back to the EN tag: the
+    game shows these tags in this very line in English."""
+    from collections import Counter
+    ru_tags = Counter(str(p) for p in split_markup(ru) if isinstance(p, Tag))
+    # RU has its own tag with this stand-in ({110.6} for EN's {110.5}): its marker is the one
+    ru_seen = {stand_in(p) for p in split_markup(ru) if isinstance(p, Tag)}
+    out = []
+    for p in split_markup(en):
+        if not isinstance(p, Tag) or decode_variants(p):
+            continue
+        s = stand_in(p)
+        if not s or s == ELLIPSIS or (s in ru_seen and not ru_tags[str(p)]):
+            continue
+        if ru_tags[str(p)]:
+            ru_tags[str(p)] -= 1
+            continue
+        out.append(p)
+    return out
+
+
+def take_stand_ins(text: str, extras: list, token) -> tuple:
+    """Replace the stand-ins of `extras` in `text` by token(j) (j-th used tag), each tag at most
+    once; (text, used tags). Other stand-ins stay (hard_errors rejects them)."""
+    left, used = list(extras), []
+
+    def repl(m):
+        for t in left:
+            if stand_in(t) == m.group():
+                left.remove(t)
+                used.append(t)
+                return token(len(used) - 1)
+        return m.group()
+    return _STAND_IN_RE.sub(repl, text), used
+
+
 def prompt_en(markup: str) -> str:
     """EN text for the prompt: visible text with insertion tags shown as stand-ins."""
     out = []

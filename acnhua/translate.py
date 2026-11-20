@@ -5,8 +5,9 @@ import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .checks import (LATIN_MISSING, hard_errors, latin_missing, line_limits, load_charset,
-                     load_rusisms, normalize_quotes, soft_flags, visible_text)
+from .checks import (LATIN_MISSING, en_extras, hard_errors, latin_missing, line_limits,
+                     load_charset, load_rusisms, normalize_quotes, soft_flags, take_stand_ins,
+                     visible_text)
 from .dashboard import write_dashboard
 from .db import StateDB
 from .formats.msbt import markup_to_raw
@@ -22,7 +23,7 @@ from .critters import CRITTERS_FILE, critters_glossary
 from .scene import scene_context
 from .song import add_syllable_tags, is_song, strip_song
 from .series import SERIES_ARCHIVE, SERIES_FILE, series_glossary
-from .tags import Tag, decode_variants, mask, split_markup, unmask
+from .tags import Masked, Tag, decode_variants, mask, split_markup, unmask
 from .wrap import is_multiline, rewrap
 
 BATCH = 20
@@ -192,11 +193,19 @@ def _valid_markup(markup: str) -> bool:
     return True
 
 
+_SENTINEL = 0xE000   # private-use characters marking EN-only insertions in a plain answer
+
+
 def _attempt(entry, masked, text: str, plain: bool, charset=None):
     """(uk_markup | None, errors) for one raw model answer."""
     text = normalize_quotes(text)
+    extras = en_extras(entry.en, entry.ru)
     if plain:
         ru_vis = visible_text(entry.ru)
+        # an EN-only insertion kept as its stand-in: a private-use sentinel until the tags are in
+        text, used = take_stand_ins(text, extras, lambda j: chr(_SENTINEL + j))
+        if used and charset is not None:
+            charset = charset | {chr(_SENTINEL + j) for j in range(len(used))}
         errs = hard_errors(text, ru_vis, charset)
         # the tagless prompt has no markers: any marker syntax in the answer is junk
         # (hard_errors ignores well-formed [[n]] / {n:…}, which only make sense in markup mode)
@@ -209,9 +218,16 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
             return None, ["tags_not_placeable"]
         ru_tags = [p for p in split_markup(entry.ru) if isinstance(p, Tag)]
         uk_tags = [p for p in split_markup(uk) if isinstance(p, Tag)]
+        for j, t in enumerate(used):
+            uk = uk.replace(chr(_SENTINEL + j), str(t))
         if uk_tags != ru_tags or not _valid_markup(uk):
             return None, ["stray_markup"]
         return uk, []
+    base = len(masked.slots)
+    text, used = take_stand_ins(text, extras, lambda j: f"[[{base + j}]]")
+    if used:   # extra slots, each written once: unmask turns them into the EN tags
+        stems = list(masked.stems) + [""] * (base - len(masked.stems))
+        masked = Masked(masked.text, masked.slots + used, stems + [""] * len(used))
     errs = hard_errors(text, masked.text, charset)
     if errs:
         return None, errs

@@ -35,6 +35,7 @@ AUTO_PLACED = "tags_auto_placed"
 FORMS_FIXED = "forms_fixed"   # case forms of a name corrected by the dictionary (acnhua.morph)
 LATIN_EXTRA = "latin_extra"    # English words left in a name the Russian translated
 UNKNOWN_WORD = "unknown_word"  # a word the dictionary does not know (russism? calque?)
+REVIEW_WORD = "review_word"    # a word the reviewer named as wrong is back in the new translation
 # waits (s) before re-trying an unreachable Ollama; ~10 min in all, then the run stops
 RETRY_DELAYS = (10, 20, 40, 80, 160, 290)
 LAST_ERROR_MAX = 300
@@ -338,7 +339,30 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=
 
 
 def _unknown(flags) -> list:
-    return [f.partition(":")[2] for f in flags if f.startswith(UNKNOWN_WORD + ":")]
+    """Words worth another attempt: unknown to the dictionary, or named by the reviewer."""
+    return [f.partition(":")[2] for f in flags
+            if f.startswith(UNKNOWN_WORD + ":") or f.startswith(REVIEW_WORD + ":")]
+
+
+_QUOTED = re.compile(r"«([^«»]{1,40})»")
+
+
+def review_words(note: str) -> list:
+    """The Ukrainian words a reviewer's note quotes as wrong («щелкай»). A tags-check note quotes
+    the whole previous translation, which may stay: no words then."""
+    if not note or note.startswith("попередній переклад «"):
+        return []
+    out = []
+    for q in _QUOTED.findall(note):
+        q = q.strip(" .,!?…:;\"'")
+        if _CYRILLIC.search(q) and len(q.split()) <= 4:
+            out.append(q)
+    return list(dict.fromkeys(out))
+
+
+def _used_words(words, text) -> list:
+    return [w for w in words
+            if re.search(r"(?<![\w'’])" + re.escape(w) + r"(?![\w'’])", text, re.I)]
 
 
 def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names=None,
@@ -439,13 +463,18 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
             flags += [f"name_missing:{n}" for n in
                       missing_special_names(visible_text(entry.en), visible_text(uk), names,
                                             term_keys)]
+        flags += [f"{REVIEW_WORD}:{w}" for w in
+                  _used_words(review_words(getattr(entry, "review", "")), visible_text(uk))]
         result = Result("done", uk, attempts, model, flags, term_keys)
         unknown = _unknown(flags)
         if best is not None:
             return result if len(unknown) < len(_unknown(best.flags)) else \
                 replace(best, attempts=attempts)
         if unknown and step < len(plan) - 1:
-            best, prev_error = result, f"{UNKNOWN_WORD}:{', '.join(unknown)}"
+            bad = {k: [f.partition(":")[2] for f in flags if f.startswith(k + ":")]
+                   for k in (REVIEW_WORD, UNKNOWN_WORD)}
+            best, prev_error = result, "; ".join(f"{k}:{', '.join(v)}"
+                                                 for k, v in bad.items() if v)
             continue
         return result
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []

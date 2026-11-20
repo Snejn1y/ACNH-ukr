@@ -845,3 +845,30 @@ def test_ru_insertion_written_as_stand_in_plain_mode():
     e = Entry("Mail", "f", "l", "Thanks, {110.6}, see you!", "Спасибо, увидимся, {110.6}!")
     uk, errs = _attempt(e, None, "Дякую, <прізвисько>, до зустрічі!", True)
     assert errs == [] and uk == "Дякую, {110.6}, до зустрічі!"
+
+
+def test_word_the_reviewer_named_gets_another_attempt(tmp_path):
+    from acnhua.db import Row
+    llm = fake_llm_returning("Щелкай скільки треба!", "Клацай скільки треба!")
+    row = Row(1, "TalkSNpc", "a", "1", "Snap away!", "Щелкай сколько влезет!", "pending", 0,
+              review="русизм — «щелкай» is a Russian verb")
+    r = translate_entry(row, _cfg(tmp_path), {}, [], llm=llm)
+    assert r.uk == "Клацай скільки треба!" and "review_word" in llm.calls[1]["user"]
+    assert "Щелкай скільки" not in llm.calls[0]["user"]       # no previous translation shown
+
+
+def test_prompt_echo_is_rejected():
+    from acnhua.checks import hard_errors
+    assert "prompt_echo" in hard_errors("Добре. Рецензент забракував переклад", "Хорошо.")
+    assert "prompt_echo" not in hard_errors("Добре.", "Хорошо.")
+
+
+def test_review_note_hides_the_rejected_translation(tmp_path):
+    from acnhua.db import StateDB
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("A", "f", "1", "Hi", "Привет")])
+    db._con.execute("INSERT INTO reviews VALUES(1,1,'Привєт',0,'русизм — «Привєт»','x')")
+    db._con.execute("INSERT INTO reviews VALUES(2,0,'Привіт',0,'теги','x')")
+    assert db.review_note(1) == "русизм — «Привєт»"
+    assert db.review_note(2) == "попередній переклад «Привіт» — теги"
+    db.close()

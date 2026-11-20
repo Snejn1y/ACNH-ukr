@@ -82,7 +82,7 @@ def test_review_rounds(tmp_path):
     st = {i: s for i, s in db._con.execute("SELECT id, status FROM lines")}
     assert st[ids[0]] == st[ids[1]] == "pending" and st[ids[2]] == "done"
     pend = db.next_pending(__import__("acnhua.db", fromlist=["Selector"]).Selector(["String"], []), 10)
-    assert "lamp is a light" in pend[0].review and "попередній переклад" in pend[0].review
+    assert pend[0].review == "зміст — lamp is a light"   # the rejected translation is not shown
     assert export_names(dbp, tmp_path / "x.tsv", 1) == 0         # all of round 1 reviewed
     t = "{50.22:0000020030040200430402003004}"
     for i in ids[:2]:

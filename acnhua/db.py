@@ -127,13 +127,15 @@ class StateDB:
     def review_note(self, id) -> str:
         """The latest reviewer note on line `id` when it said the translation was wrong."""
         row = self._con.execute(
-            "SELECT uk, note FROM reviews WHERE line=? ORDER BY round DESC LIMIT 1",
+            "SELECT uk, note, round FROM reviews WHERE line=? ORDER BY round DESC LIMIT 1",
             (id,)).fetchone()
         if row is None or row[1] is None:
             return ""
-        if not row[0]:     # an automatic note on a line that has no translation yet
+        if not row[0] or row[2] > 0:
+            # a reviewer's verdict: the note alone; shown the rejected translation the model
+            # kept most of it (675 of 1011 lines still had the very word the note named)
             return row[1]
-        return f"попередній переклад «{row[0]}» — {row[1]}"
+        return f"попередній переклад «{row[0]}» — {row[1]}"   # tags check: the text may stay
 
     def save_result(self, id, status, uk, attempts, model, flags, terms):
         with self._con:

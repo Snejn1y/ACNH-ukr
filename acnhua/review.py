@@ -317,7 +317,7 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
     return out
 
 
-TEXT_LAST_ROUND = 2
+TEXT_LAST_ROUND = 3   # round 2 kept the rejected wording (fixed): one more try
 
 
 def text_groups(db):

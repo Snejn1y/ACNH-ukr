@@ -64,6 +64,9 @@ RU_COPY_MIN_WORDS = 3      # distinct words of >= RU_COPY_MIN_LEN letters
 RU_COPY_MIN_LEN = 3
 RU_COPY_SHARE = 0.9
 _STAND_IN_RE = re.compile(r"<[^<>\n]{1,30}>")
+# words of the prompt itself: an answer with them copied a part of the prompt (a reviewer's note)
+_PROMPT_ECHO = ("Рецензент", "забракував", "Переклади так", "попередній переклад",
+                "шаблон розмітки", "Глосарій", "Переклади лише")
 _CYR_RE = re.compile(r"[А-Яа-яЁёІіЇїЄєҐґ]")
 
 
@@ -209,6 +212,8 @@ def hard_errors(model_text: str, ru_masked_text: str, charset=None) -> list:
         errs.append("control_char")
     if _has_stand_in(model_text):
         errs.append("stand_in")
+    if any(p in model_text and p not in ru_masked_text for p in _PROMPT_ECHO):
+        errs.append("prompt_echo")
     rest = _PLACEHOLDER_RE.sub("", model_text)
     if _looks_like_ru_copy(rest, _PLACEHOLDER_RE.sub("", ru_masked_text)):
         errs.append("ru_copy")

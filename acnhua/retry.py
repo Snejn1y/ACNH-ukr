@@ -116,6 +116,31 @@ def requeue_broken(db_path) -> tuple:
         db.close()
 
 
+STAND_IN_NOTE = ("у попередніх спробах замість маркерів у відповіді були <…>-підказки з EN: "
+                 "на місці кожної вставки став її маркер [[n]] з RU")
+
+
+def requeue_stand_ins(db_path) -> int:
+    """Failed lines whose answers kept EN stand-ins instead of markers: back to the queue with a
+    note, markup mode only (a plain answer would get its tags placed by position)."""
+    from .checks import en_extras
+    db = StateDB(db_path)
+    try:
+        rows = [(id_, "", STAND_IN_NOTE) for id_, en, ru, flags in db._con.execute(
+            "SELECT id, en, ru, flags FROM lines WHERE status IN ('failed', 'pending') "
+            "AND archive<>'String'")
+            if "stand_in" in (flags or "") or en_extras(en, ru)]
+        with db._con:
+            for id_, _, note in rows:
+                db._con.execute(
+                    "INSERT OR REPLACE INTO reviews(line, round, uk, ok, note, updated) "
+                    "VALUES(?,?,'',0,?,?)", (id_, TAGS_ROUND, note, _now()))
+                db._con.execute("UPDATE lines SET status='pending', attempts=0 WHERE id=?", (id_,))
+        return len(rows)
+    finally:
+        db.close()
+
+
 def requeue_failed(db_path) -> int:
     """Set the failed lines back to pending."""
     db = StateDB(db_path)

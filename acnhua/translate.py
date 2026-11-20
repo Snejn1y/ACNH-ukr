@@ -5,9 +5,9 @@ import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .checks import (LATIN_MISSING, en_extras, hard_errors, latin_missing, line_limits,
-                     load_charset, load_rusisms, normalize_quotes, soft_flags, take_stand_ins,
-                     visible_text)
+from .checks import (ELLIPSIS, LATIN_MISSING, en_extras, hard_errors, latin_missing,
+                     line_limits, load_charset, load_rusisms, normalize_quotes, soft_flags,
+                     stand_in, take_stand_ins, visible_text)
 from .dashboard import write_dashboard
 from .db import StateDB
 from .formats.msbt import markup_to_raw
@@ -193,7 +193,15 @@ def _valid_markup(markup: str) -> bool:
     return True
 
 
-_SENTINEL = 0xE000   # private-use characters marking EN-only insertions in a plain answer
+_SENTINEL = 0xE000   # private-use characters marking insertions in a plain answer
+
+
+def _insert_stand_in(part):
+    """The stand-in of an insertion tag (name, number, item), else None."""
+    if not isinstance(part, Tag) or decode_variants(part):
+        return None
+    s = stand_in(part)
+    return None if s == ELLIPSIS else s
 
 
 def _attempt(entry, masked, text: str, plain: bool, charset=None):
@@ -202,8 +210,18 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
     extras = en_extras(entry.en, entry.ru)
     if plain:
         ru_vis = visible_text(entry.ru)
-        # an EN-only insertion kept as its stand-in: a private-use sentinel until the tags are in
-        text, used = take_stand_ins(text, extras, lambda j: chr(_SENTINEL + j))
+        # an insertion written as its stand-in (<прізвисько>) marks where the tag goes: a
+        # private-use sentinel there, RU's own tag first, else an EN-only one; RU's other tags
+        # are placed by position as before
+        ru_parts, used = split_markup(entry.ru), []
+        for k, p in enumerate(ru_parts):
+            s = _insert_stand_in(p)
+            if s and s in text:
+                text = text.replace(s, chr(_SENTINEL + len(used)), 1)
+                used.append(p)
+                ru_parts[k] = ""
+        text, more = take_stand_ins(text, extras, lambda j: chr(_SENTINEL + len(used) + j))
+        used += more
         if used and charset is not None:
             charset = charset | {chr(_SENTINEL + j) for j in range(len(used))}
         errs = hard_errors(text, ru_vis, charset)
@@ -213,16 +231,22 @@ def _attempt(entry, masked, text: str, plain: bool, charset=None):
             errs.append("stray_bracket")
         if errs:
             return None, errs
-        uk = place_tags_plain(entry.ru, text)
+        rest = "".join(str(p) for p in ru_parts)
+        uk = place_tags_plain(rest, text)
         if uk is None:
             return None, ["tags_not_placeable"]
-        ru_tags = [p for p in split_markup(entry.ru) if isinstance(p, Tag)]
+        ru_tags = [p for p in split_markup(rest) if isinstance(p, Tag)]
         uk_tags = [p for p in split_markup(uk) if isinstance(p, Tag)]
         for j, t in enumerate(used):
             uk = uk.replace(chr(_SENTINEL + j), str(t))
         if uk_tags != ru_tags or not _valid_markup(uk):
             return None, ["stray_markup"]
         return uk, []
+    for n, t in enumerate(masked.slots):
+        # RU's insertion written as its stand-in instead of its marker: the marker it stands for
+        s = _insert_stand_in(t)
+        if s and f"[[{n}]]" not in text and s in text:
+            text = text.replace(s, f"[[{n}]]", 1)
     base = len(masked.slots)
     text, used = take_stand_ins(text, extras, lambda j: f"[[{base + j}]]")
     if used:   # extra slots, each written once: unmask turns them into the EN tags

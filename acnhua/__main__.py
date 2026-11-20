@@ -130,7 +130,7 @@ def main(argv=None) -> int:
     rv.add_argument("--models", default="mamaylm,gemma4,lapa",
                     help="comma-separated Ollama models to examine")
     rt = sub.add_parser("retry", help="send finished lines back to the queue (translation kept)")
-    rt.add_argument("action", choices=["tags", "broken", "failed"],
+    rt.add_argument("action", choices=["tags", "broken", "stand-ins", "failed"],
                     help="tags: lines whose tags were placed by position; broken: inserted words "
                          "glued into a word, empty colour spans (spaces fixed in place); "
                          "failed: failed lines")
@@ -213,6 +213,9 @@ def main(argv=None) -> int:
         if args.action == "broken":
             fixed, n = requeue_broken(cfg.paths.db)
             print(f"retry: {fixed} colour spans fixed in place")
+        elif args.action == "stand-ins":
+            from .retry import requeue_stand_ins
+            n = requeue_stand_ins(cfg.paths.db)
         else:
             n = (requeue_tags if args.action == "tags" else requeue_failed)(cfg.paths.db)
         print(f"retry: {n} lines back in the queue")

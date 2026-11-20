@@ -131,6 +131,8 @@ class StateDB:
             (id,)).fetchone()
         if row is None or row[1] is None:
             return ""
+        if not row[0]:     # an automatic note on a line that has no translation yet
+            return row[1]
         return f"попередній переклад «{row[0]}» — {row[1]}"
 
     def save_result(self, id, status, uk, attempts, model, flags, terms):

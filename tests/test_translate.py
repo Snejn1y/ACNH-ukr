@@ -831,3 +831,17 @@ def test_en_insertion_with_ru_counterpart_is_not_extra():
     from acnhua.checks import en_extras
     assert en_extras("Hi, {110.5}!", "Привет, {50.3}{110.6}!") == []
     assert [str(t) for t in en_extras("Hi, {110.5}!", "Привет!")] == ["{110.5}"]
+
+
+def test_ru_insertion_written_as_stand_in_markup_mode(tmp_path):
+    e = Entry("Mail", "f", "l", f"{COLOR}Hi{COLOR}, {{110.6}}!", f"{COLOR}Привет{COLOR}, {{110.6}}!")
+    r = translate_entry(e, _cfg(tmp_path), {}, [],
+                        llm=fake_llm_returning("[[0]]Привіт[[1]], <прізвисько>!"))
+    assert r.status == "done" and r.uk == f"{COLOR}Привіт{COLOR}, {{110.6}}!"
+
+
+def test_ru_insertion_written_as_stand_in_plain_mode():
+    from acnhua.translate import _attempt
+    e = Entry("Mail", "f", "l", "Thanks, {110.6}, see you!", "Спасибо, увидимся, {110.6}!")
+    uk, errs = _attempt(e, None, "Дякую, <прізвисько>, до зустрічі!", True)
+    assert errs == [] and uk == "Дякую, {110.6}, до зустрічі!"

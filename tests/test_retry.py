@@ -94,3 +94,19 @@ def test_requeue_broken(tmp_path):
     (status, uk), note = _row(cfg, ids[1])
     assert status == "pending" and uk == "фото{110.0}графія" and "посеред слова" in note
     assert "порожнім" in _row(cfg, ids[2])[1]
+
+
+def test_requeue_stand_ins(tmp_path):
+    from acnhua.retry import requeue_stand_ins
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", "a", "Hi, {110.6}!", "Привет, {110.6}!"),
+                       Entry("A", "f", "b", "Hi!", "Привет!")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    db.save_result(ids[0], "failed", None, 3, "m", ["last_error:stand_in"], [])
+    db.save_result(ids[1], "failed", None, 3, "m", ["last_error:ru_copy"], [])
+    db.close()
+    assert requeue_stand_ins(cfg.paths.db) == 1
+    (status, uk), note = _row(cfg, ids[0])
+    assert status == "pending" and uk is None and note.startswith("у попередніх спробах")
+    assert _row(cfg, ids[1])[0][0] == "failed"

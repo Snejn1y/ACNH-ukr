@@ -130,8 +130,10 @@ def main(argv=None) -> int:
     rv.add_argument("--models", default="mamaylm,gemma4,lapa",
                     help="comma-separated Ollama models to examine")
     rt = sub.add_parser("retry", help="send finished lines back to the queue (translation kept)")
-    rt.add_argument("action", choices=["tags", "failed"],
-                    help="tags: lines whose tags were placed by position; failed: failed lines")
+    rt.add_argument("action", choices=["tags", "broken", "failed"],
+                    help="tags: lines whose tags were placed by position; broken: inserted words "
+                         "glued into a word, empty colour spans (spaces fixed in place); "
+                         "failed: failed lines")
     ft = sub.add_parser("fit", help="line widths in the game font (state/fit.json)")
     ft.add_argument("action", choices=["init", "apply", "check"],
                     help="init: measure the font and the windows; apply: re-wrap done lines; "
@@ -207,8 +209,12 @@ def main(argv=None) -> int:
         else:
             print(f"series: {propose_series(cfg, SERIES_FILE)} entries still without a rendering")
     elif args.cmd == "retry":
-        from .retry import requeue_failed, requeue_tags
-        n = (requeue_tags if args.action == "tags" else requeue_failed)(cfg.paths.db)
+        from .retry import requeue_broken, requeue_failed, requeue_tags
+        if args.action == "broken":
+            fixed, n = requeue_broken(cfg.paths.db)
+            print(f"retry: {fixed} colour spans fixed in place")
+        else:
+            n = (requeue_tags if args.action == "tags" else requeue_failed)(cfg.paths.db)
         print(f"retry: {n} lines back in the queue")
     elif args.cmd == "review" and args.action == "owner":
         from .review import init_owner

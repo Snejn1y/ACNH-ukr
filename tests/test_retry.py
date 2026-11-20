@@ -65,3 +65,32 @@ def test_retry_writes_a_better_translation(tmp_path):
         charset=None, context=False)
     (status, uk), _ = _row(cfg, ids[0])
     assert status == "done" and uk == f"Йди до {C}Nook{END} зараз"
+
+
+def test_fix_colour_space_and_tag_problems():
+    from acnhua.retry import fix_colour_space, tag_problems
+    assert fix_colour_space(f"Йди до{C} Nook{END}!") == f"Йди до {C}Nook{END}!"
+    assert fix_colour_space(f"{C} Nook{END}") == f" {C}Nook{END}"
+    assert fix_colour_space(f"a {C}b{END}") == f"a {C}b{END}"
+    assert tag_problems("фото{110.0}графій") == {"glued"}
+    assert tag_problems("фото {110.0} графій") == set()
+    assert tag_problems(f"це {C}{END} тут") == {"empty"}
+
+
+def test_requeue_broken(tmp_path):
+    from acnhua.retry import requeue_broken
+    cfg = _cfg(tmp_path)
+    db = StateDB(cfg.paths.db)
+    db.upsert_entries([Entry("A", "f", "a", f"Go {C}Nook{END}", f"Иди {C}Нук{END}"),
+                       Entry("A", "f", "b", "photo of {110.0}", "фото {110.0}"),
+                       Entry("A", "f", "c", f"Hi {C}x{END}", f"Привет {C}x{END}")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    db.save_result(ids[0], "done", f"Йди{C} Нук{END}", 1, "m", [], [])
+    db.save_result(ids[1], "done", "фото{110.0}графія", 1, "m", [], [])
+    db.save_result(ids[2], "done", f"Привіт {C}{END}x", 1, "m", [], [])
+    db.close()
+    assert requeue_broken(cfg.paths.db) == (1, 2)
+    assert _row(cfg, ids[0])[0] == ("done", f"Йди {C}Нук{END}")
+    (status, uk), note = _row(cfg, ids[1])
+    assert status == "pending" and uk == "фото{110.0}графія" and "посеред слова" in note
+    assert "порожнім" in _row(cfg, ids[2])[1]

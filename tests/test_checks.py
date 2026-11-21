@@ -247,3 +247,6 @@ def test_latin_missing():
     assert latin_missing(en, ru, "Подарунок від Зібзаб Co. і Лего") == ["Zibzab", "LEGO"]
     assert latin_missing(en, ru, "Подарунок від Zibzab Co. і Lego") == ["LEGO"]   # case kept
     assert latin_missing("Mario hat", "кепка Марио", "кепка Маріо") == []    # RU wrote it out
+    # Latin look-alikes typed for Cyrillic in RU are not brands
+    assert latin_missing("And if you do", "A если поймаешь", "А якщо підхопиш") == []
+    assert latin_missing("K.K. Slider", "K. K. Слайдер", "К.К. Слайдер") == []

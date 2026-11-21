@@ -188,11 +188,12 @@ _LATIN_FREE = {"ok"}       # kept in RU, but "гаразд" is fine Ukrainian
 
 def latin_missing(en: str, ru: str, uk: str) -> list:
     """Latin words that EN and RU both keep (brands, collaborations: "Nook Inc.", "LEGO",
-    "Cinnamoroll") but the Ukrainian lost. Visible texts; case must stay."""
+    "Cinnamoroll") but the Ukrainian lost. Visible texts; case must stay. Single letters are
+    skipped: RU has Latin look-alikes typed for Cyrillic ("A если", "K. K. Слайдер")."""
     en_words = {w.lower() for w in _LATIN_WORD.findall(en)} - _LATIN_FREE
     uk_words = set(_LATIN_WORD.findall(uk))
     return list(dict.fromkeys(w for w in _LATIN_WORD.findall(ru)
-                              if w.lower() in en_words and w not in uk_words))
+                              if len(w) > 1 and w.lower() in en_words and w not in uk_words))
 
 
 def hard_errors(model_text: str, ru_masked_text: str, charset=None) -> list:

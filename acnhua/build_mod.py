@@ -45,6 +45,44 @@ def override_valid(ru_markup: str, markup: str) -> bool:
     return _tag_multiset(markup) == _tag_multiset(ru_markup)
 
 
+CASE_TABLE = (50, 22)     # one per declined word: the Ukrainian name has its own count
+GENDER = (50, 0)          # the gender of the name: the Ukrainian one may differ
+SYLLABLE = (100, 12)      # song syllables: the Ukrainian lyric has its own count
+
+
+def _loose_key(tag: Tag):
+    if (tag.group, tag.type) == GENDER:
+        return ("gender",)
+    return _tag_key(tag)
+
+
+def _loose_multiset(markup: str) -> Counter:
+    return Counter(_loose_key(p) for p in split_markup(markup)
+                   if isinstance(p, Tag) and (p.group, p.type) not in (CASE_TABLE, SYLLABLE))
+
+
+def _has(markup: str, kind) -> bool:
+    return any(isinstance(p, Tag) and (p.group, p.type) == kind for p in split_markup(markup))
+
+
+def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
+    """A done translation may differ from RU where the pipeline means it to: its own number of
+    case tables (none for an indeclinable name) and song syllables, its own name gender, and
+    EN insertions RU dropped
+    (checks.en_extras). Every other tag must be there exactly as in RU."""
+    from .checks import en_extras
+    if override_valid(ru_markup, markup):
+        return True
+    # no case table is fine (an indeclinable name: барбекю), no syllables is not (a song)
+    if _has(ru_markup, SYLLABLE) and not _has(markup, SYLLABLE):
+        return False
+    uk, ru = _loose_multiset(markup), _loose_multiset(ru_markup)
+    if ru - uk:
+        return False
+    allowed = Counter(_loose_key(t) for t in en_extras(en, ru_markup)) if en else Counter()
+    return not (uk - ru) - allowed
+
+
 def build(cfg) -> dict:
     """Write every *_EUru.sarc.zs into cfg.paths.mod_out. Returns {archive: replaced lines}."""
     src = Path(cfg.paths.romfs_message)
@@ -62,13 +100,16 @@ def build(cfg) -> dict:
             arc = load_archive(path)
             index = {(f, l): (f, i) for f, m in arc.items() for i, l in enumerate(m.labels)}
             chosen = {}
+            ens = {(f, l): en for f, l, en in db._con.execute(
+                "SELECT file, label, en FROM lines WHERE archive=? AND status='done'", (archive,))}
             for (f, l), markup in db.done_lines(archive).items():
                 if (f, l) not in index:
                     continue
                 fi, i = index[(f, l)]
                 # same tag check as overrides: a translation saved under older/looser checks
                 # must not reach the mod with broken tags
-                if not override_valid(raw_to_markup(arc[fi].messages[i]), markup or ""):
+                if not translation_valid(raw_to_markup(arc[fi].messages[i]), markup or "",
+                                         ens.get((f, l), "")):
                     print(f"warning: {archive}/{f}:{l}: done translation's tags differ from the "
                           f"RU line, RU kept")
                     continue

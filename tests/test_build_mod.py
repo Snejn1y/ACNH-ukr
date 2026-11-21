@@ -119,3 +119,20 @@ def test_build_ships_size_table_raised_for_grown_archive(cfg):
     assert t.get("Message/LayoutMsg_EUru.sarc") >= grown
     assert t.get("Message/Tutorials_EUru.sarc") == load_rstb(
         cfg.paths.romfs_message.parent / RSTB_PATH).get("Message/Tutorials_EUru.sarc")
+
+
+def test_translation_valid_allows_the_pipeline_differences():
+    from acnhua.build_mod import translation_valid
+    case = "{50.22:000000000200430402003004}"
+    ru = "{50.0:020000cd}высок" + case + " стойк" + case
+    # its own number of case tables and its own gender; none for an indeclinable name
+    assert translation_valid(ru, "{50.0:010000cd}висок" + case + " бетонн" + case + " стійк" + case)
+    assert translation_valid(ru, "{50.0:010000cd}барбекю")
+    assert not translation_valid(ru, "висока стійка")                  # the gender tag lost
+    # an EN insertion RU dropped may come back; any other extra tag may not
+    assert translation_valid("Привет!", "Привіт, {110.6}!", "Hi, {110.6}!")
+    assert not translation_valid("Привет!", "Привіт, {110.6}!", "Hi!")
+    assert not translation_valid("Иди {0.3:0500}туда{0.3:ffff}", "Йди туди")
+    # a song keeps syllable tags, their count is its own
+    assert translation_valid("{100.12}ля{100.12}ля", "{100.12}ла{100.12}ла{100.12}ла")
+    assert not translation_valid("{100.12}ля{100.12}ля", "ла-ла-ла")

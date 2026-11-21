@@ -260,10 +260,14 @@ def init_owner(db_path, path=OWNER_FILE) -> int:
 
 
 def _owner_forms(name, cfg, llm):
-    """[nom, acc, dat, gen] of the owner's name, or an error string."""
+    """[nom, acc, dat, gen] of the owner's name, or an error string. The owner may write the
+    forms out ("червона космея|червону космею|червоній космеї|червоної космеї"): taken as is."""
     from .morph import dictionary_forms, fix_forms
     from .phrase import parse_forms
     from .prompt import forms_messages
+    if "|" in name:
+        parsed = parse_forms(name, name.split("|")[0])
+        return parsed if isinstance(parsed, str) else parsed[1]
     forms = dictionary_forms(name)
     if isinstance(forms, list):
         return [name, *forms[1:]]
@@ -299,7 +303,7 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
                 if isinstance(forms, str):
                     out["failed"].append(f"{e.term}: {forms}")
                     continue
-                forms = match_ru_case(forms, visible_text(ru), [e.chosen])
+                forms = match_ru_case(forms, visible_text(ru), [e.chosen.split("|")[0]])
                 uk = build_phrase_markup(ru, forms, gender_of(forms))
             with db._con:
                 for id_, flags in rows:

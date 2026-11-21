@@ -84,6 +84,10 @@ def test_parse_forms_rejects_far_forms_and_instrumental():
                        "підставка").startswith("forms_case")
     assert parse_forms("двері|двері|дверям|дверей", "двері") == (None, ["двері", "двері", "дверям", "дверей"])
 
+    # -ею is also the accusative of -ея nouns, -ею in the dative is still the instrumental
+    assert parse_forms("червона космея|червону космею|червоній космеї|червоної космеї",
+                       "червона космея")[1][1] == "червону космею"
+    assert parse_forms("космея|космею|космеєю|космеї", "космея").startswith("forms_case")
 
 def test_hyphenated_words_decline_per_part():
     forms = ["капелюх-котелок", "капелюх-котелок", "капелюху-котелку", "капелюха-котелка"]

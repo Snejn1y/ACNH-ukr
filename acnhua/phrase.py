@@ -72,7 +72,9 @@ def parse_forms(answer: str, name: str):
         stem = common_prefix(list(ws))
         if any(len(w) - len(stem) > MAX_TAIL for w in ws):
             return f"forms_stem: the forms of «{ws[0]}» are different words"
-        if any(w != ws[0] and _INSTRUMENTAL.search(w) for w in ws[1:]):
+        # -ею/-єю is also the accusative of -ея/-єя nouns (космея → космею, алея → алею)
+        if any(w != ws[0] and _INSTRUMENTAL.search(w)
+               and not (ws[0][-2:] in ("ея", "єя") and w == ws[0][:-1] + "ю") for w in ws[1:]):
             return f"forms_case: «{ws[0]}» has an instrumental form (-ою/-ом); need acc, dat, gen"
     return gender, forms
 

@@ -283,6 +283,7 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
     from .checks import visible_text
     from .db import StateDB, _now
     from .llm import chat
+    from .names_markup import ru_nominative
     from .phrase import build_phrase_markup, gender_of, match_ru_case
     from .series import load_series
     llm = llm or chat
@@ -295,10 +296,14 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
             rep = int(e.term.rsplit("[", 1)[1].rstrip("]"))
             en, ru = db._con.execute("SELECT en, ru FROM lines WHERE id=?", (rep,)).fetchone()
             rows = db._con.execute(
-                "SELECT id, flags FROM lines WHERE archive='String' AND en=? AND ru=? "
-                "AND status IN ('done', 'failed')", (en, ru)).fetchall()
+                "SELECT id, flags, status, model, uk FROM lines WHERE archive='String' AND en=? "
+                "AND ru=? AND status IN ('done', 'failed')", (en, ru)).fetchall()
+            name = e.chosen.split("|")[0]
+            # written on an earlier run: the model is not asked for the forms again
+            applied = rows and all(st == "done" and m == "owner" and u
+                                   and ru_nominative(u) == name for _, _, st, m, u in rows)
             uk = None
-            if e.chosen != e.proposal:
+            if e.chosen != e.proposal and not applied:
                 forms = _owner_forms(e.chosen, cfg, llm)
                 if isinstance(forms, str):
                     out["failed"].append(f"{e.term}: {forms}")
@@ -306,7 +311,7 @@ def apply_owner(cfg, path=OWNER_FILE, llm=None) -> dict:
                 forms = match_ru_case(forms, visible_text(ru), [e.chosen.split("|")[0]])
                 uk = build_phrase_markup(ru, forms, gender_of(forms))
             with db._con:
-                for id_, flags in rows:
+                for id_, flags, *_ in rows:
                     kept = [f for f in json.loads(flags or "[]")
                             if not f.startswith(REVIEW_FLAG + ":")]
                     db._con.execute("UPDATE lines SET flags=?, updated=? WHERE id=?",

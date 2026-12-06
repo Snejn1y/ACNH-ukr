@@ -162,6 +162,24 @@ def test_apply_owner_writes_all_rows_and_clears_the_flag(tmp_path):
                for s, u, m, f in rows)
 
 
+def test_apply_owner_again_does_not_ask_the_model(tmp_path):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from acnhua.review import apply_owner, init_owner
+    from acnhua.series import load_series, save_series
+    dbp, ids = _owner_db(tmp_path)
+    path = tmp_path / "o.tsv"
+    init_owner(dbp, path)
+    a, b = load_series(path)
+    save_series(path, [replace(a, chosen="морозна лампа", reviewed=True), b])
+    cfg = SimpleNamespace(paths=SimpleNamespace(db=dbp))
+    assert apply_owner(cfg, path)["written"] == 1
+
+    def no_model(*_):
+        raise AssertionError("the model was asked again")
+    assert apply_owner(cfg, path, llm=no_model) == {"kept": 1, "written": 0, "failed": []}
+
+
 def test_text_verdicts_requeue_the_line_and_its_twins(tmp_path):
     from acnhua.corpus import Entry
     from acnhua.db import StateDB

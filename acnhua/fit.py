@@ -103,16 +103,18 @@ def build_fit(romfs, db_path, path=FIT_FILE) -> Fit:
     return fit
 
 
-def apply_fit(db_path, fit, dry_run=False) -> dict:
+def apply_fit(db_path, fit, dry_run=False, since=None) -> dict:
     """Re-wrap the done Ukrainian lines in font units and set their too_long flag again; no
-    model involved. Returns {"rewrapped": n, "too_long": n, "done": n}."""
+    model involved. `since`: only lines updated at or after that time (e.g. after edits).
+    Returns {"rewrapped": n, "too_long": n, "done": n}."""
     from .checks import TOO_LONG, overflows
     from .wrap import is_multiline, rewrap
     out = {"rewrapped": 0, "too_long": 0, "done": 0}
     db = StateDB(db_path)
     try:
         rows = db._con.execute(
-            "SELECT id, archive, en, ru, uk, flags FROM lines WHERE status='done'").fetchall()
+            "SELECT id, archive, en, ru, uk, flags FROM lines WHERE status='done'"
+            + (" AND updated>=?" if since else ""), (since,) if since else ()).fetchall()
         changes = []
         for id_, archive, en, ru, uk, flags in rows:
             out["done"] += 1

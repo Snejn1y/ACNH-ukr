@@ -138,6 +138,7 @@ def main(argv=None) -> int:
     ft.add_argument("action", choices=["init", "apply", "check"],
                     help="init: measure the font and the windows; apply: re-wrap done lines; "
                          "check: only count what would change")
+    ft.add_argument("--since", help="only lines updated at or after this time (YYYY-MM-DD…)")
     cr = sub.add_parser("critters", help="real names of insects, fish, sea creatures (critters.tsv)")
     cr.add_argument("action", choices=["init", "propose"],
                     help="init: look the names up (Wikidata, ref/stardew; needs internet)")
@@ -275,7 +276,7 @@ def main(argv=None) -> int:
             if fit is None:
                 print(f"fit: {FIT_FILE} missing; run: python -E -m acnhua fit init")
                 return 1
-            r = apply_fit(cfg.paths.db, fit, dry_run=args.action == "check")
+            r = apply_fit(cfg.paths.db, fit, dry_run=args.action == "check", since=args.since)
             print(f"fit: {r['done']} done lines, {r['rewrapped']} re-wrapped, "
                   f"{r['too_long']} still too long" + (" (check only)" if args.action == "check" else ""))
     elif args.cmd == "critters":

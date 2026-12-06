@@ -42,3 +42,21 @@ def test_apply_fit_rewraps_done_lines_and_flags_overflow(tmp_path):
     assert got[ids[0]] == ("аа бб\nвв", [])                          # fits now: flag dropped
     assert got[ids[1]] == ("аа бб\nвв гг\nдд ее\nкк", ["too_long"])  # 4 lines, window has 2
     assert got[ids[2]] == ("аа бб", [])
+
+
+def test_apply_fit_since_touches_only_lines_updated_since(tmp_path):
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("TalkX", "f", "a", "a\nb", "а\nб"),
+                       Entry("TalkX", "f", "b", "a\nb", "а\nб")])
+    ids = [r[0] for r in db._con.execute("SELECT id FROM lines ORDER BY id")]
+    for i in ids:
+        db.save_result(i, "done", "аа\nбб вв", 1, "m", [], [])
+    with db._con:
+        db._con.execute("UPDATE lines SET updated='2000-01-01T00:00:00' WHERE id=?", (ids[0],))
+    db.close()
+    r = apply_fit(tmp_path / "t.db", FIT, since="2020-01-01")
+    assert r["done"] == 1 and r["rewrapped"] == 1
+    db = StateDB(tmp_path / "t.db")
+    got = dict(db._con.execute("SELECT id, uk FROM lines"))
+    db.close()
+    assert got[ids[0]] == "аа\nбб вв" and got[ids[1]] == "аа бб\nвв"

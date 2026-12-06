@@ -5,6 +5,7 @@ mod_out = "mod/atmosphere/contents/01006F8002326000/romfs/Message"
 glossary = "glossary.txt"
 overrides = "overrides.tsv"
 rusisms = "rusisms.txt"
+assets = "assets/romfs"     # sign textures of the other translator (his permission), shipped as is
 
 [ollama]
 url = "http://127.0.0.1:11434/v1"

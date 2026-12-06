@@ -143,8 +143,34 @@ def build(cfg) -> dict:
             counts[archive] = n
     finally:
         db.close()
+    sizes.update(copy_assets(Path(cfg.paths.assets), src.parent, out_dir.parent))
     write_size_table(src.parent, out_dir.parent, sizes)
     return counts
+
+
+def copy_assets(assets: Path, romfs_root: Path, mod_root: Path) -> dict:
+    """Copy every file under `assets` to the same path in the mod. Returns {romfs path without
+    .zs: (original, new) decompressed bytes} for the size table."""
+    import zstandard
+    sizes = {}
+    if not assets.is_dir():
+        return sizes
+    dz = zstandard.ZstdDecompressor()
+    for f in sorted(p for p in assets.rglob("*") if p.is_file()):
+        rel = f.relative_to(assets)
+        dst = mod_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        data = f.read_bytes()
+        dst.write_bytes(data)
+        orig = romfs_root / rel
+        if f.suffix == ".zs" and orig.is_file():
+            new = len(dz.decompress(data, max_output_size=1 << 30))
+            old = len(dz.decompress(orig.read_bytes(), max_output_size=1 << 30))
+            sizes[rel.as_posix()[:-3]] = (old, new)
+        elif not orig.is_file():
+            print(f"warning: asset {rel} has no original in romfs")
+    print(f"assets: {len(list(assets.rglob('*.*')))} files copied")
+    return sizes
 
 
 RSTB_PATH = Path("System/Resource/ResourceSizeTable.srsizetable")
@@ -153,7 +179,8 @@ RSTB_PATH = Path("System/Resource/ResourceSizeTable.srsizetable")
 def write_size_table(romfs_root: Path, mod_root: Path, sizes: dict):
     """Ships the game's size table with every grown Message archive's entry raised by its growth.
 
-    sizes: {"LayoutMsg_EUru.sarc": (original, new) decompressed bytes}. The game sizes the load
+    sizes: {"LayoutMsg_EUru.sarc" (a Message archive) or "Model/X.Nin_NX_NVN" (a romfs path):
+    (original, new) decompressed bytes}. The game sizes the load
     buffer from this table, so an archive larger than its entry crashes at boot.
     """
     src = romfs_root / RSTB_PATH
@@ -162,7 +189,7 @@ def write_size_table(romfs_root: Path, mod_root: Path, sizes: dict):
         return
     table = load_rstb(src)
     for name, (orig, new) in sizes.items():
-        key = f"Message/{name}"
+        key = name if "/" in name else f"Message/{name}"
         old = table.get(key)
         if old is None:
             print(f"warning: {key} not in the size table")

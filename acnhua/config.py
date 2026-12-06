@@ -12,6 +12,7 @@ class Paths:
     glossary: Path
     overrides: Path
     rusisms: Path
+    assets: Path = Path("assets/romfs")   # files copied into the mod's romfs as they are
 
 
 @dataclass

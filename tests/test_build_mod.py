@@ -28,7 +28,7 @@ def cfg(tmp_path, romfs_message):
     shutil.copy(table, tmp_path / RSTB_PATH)
     return Config(Paths(rom, tmp_path / "state" / "t.db", tmp_path / "mod" / "Message",
                         tmp_path / "g.txt",
-                        tmp_path / "overrides.tsv", tmp_path / "r.txt"),
+                        tmp_path / "overrides.tsv", tmp_path / "r.txt", tmp_path / "assets"),
                   Ollama("http://x", 5, "a", "b", [0.2]), Pilot([], []))
 
 
@@ -136,3 +136,15 @@ def test_translation_valid_allows_the_pipeline_differences():
     # a song keeps syllable tags, their count is its own
     assert translation_valid("{100.12}ля{100.12}ля", "{100.12}ла{100.12}ла{100.12}ла")
     assert not translation_valid("{100.12}ля{100.12}ля", "ла-ла-ла")
+
+
+def test_copy_assets(tmp_path):
+    from acnhua.build_mod import copy_assets
+    zc = zstandard.ZstdCompressor()
+    (tmp_path / "a/Model").mkdir(parents=True)
+    (tmp_path / "rom/Model").mkdir(parents=True)
+    (tmp_path / "a/Model/X_EUru.bin.zs").write_bytes(zc.compress(b"12345678"))
+    (tmp_path / "rom/Model/X_EUru.bin.zs").write_bytes(zc.compress(b"1234"))
+    sizes = copy_assets(tmp_path / "a", tmp_path / "rom", tmp_path / "mod")
+    assert sizes == {"Model/X_EUru.bin": (4, 8)}
+    assert (tmp_path / "mod/Model/X_EUru.bin.zs").is_file()

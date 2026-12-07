@@ -103,6 +103,9 @@ def build_fit(romfs, db_path, path=FIT_FILE) -> Fit:
     return fit
 
 
+SELECT_LISTS = ("STR_Select",)
+
+
 def apply_fit(db_path, fit, dry_run=False, since=None) -> dict:
     """Re-wrap the done Ukrainian lines in font units and set their too_long flag again; no
     model involved. `since`: only lines updated at or after that time (e.g. after edits).
@@ -113,13 +116,15 @@ def apply_fit(db_path, fit, dry_run=False, since=None) -> dict:
     db = StateDB(db_path)
     try:
         rows = db._con.execute(
-            "SELECT id, archive, en, ru, uk, flags FROM lines WHERE status='done'"
+            "SELECT id, archive, file, en, ru, uk, flags FROM lines WHERE status='done'"
             + (" AND updated>=?" if since else ""), (since,) if since else ()).fetchall()
         changes = []
-        for id_, archive, en, ru, uk, flags in rows:
+        for id_, archive, file, en, ru, uk, flags in rows:
             out["done"] += 1
             limits = fit.limits(archive, en, ru)
-            new = rewrap(uk, limits[0], fit.measure) if is_multiline(en, ru) else uk
+            # STR_Select_*: one choice / phrase per line; the line breaks are not wrapping
+            keep = file.rsplit("/", 1)[-1].startswith(SELECT_LISTS)
+            new = rewrap(uk, limits[0], fit.measure) if is_multiline(en, ru) and not keep else uk
             old_flags = json.loads(flags or "[]")
             new_flags = [f for f in old_flags if f != TOO_LONG]
             if overflows(new, limits, fit.measure):

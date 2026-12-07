@@ -60,3 +60,16 @@ def test_apply_fit_since_touches_only_lines_updated_since(tmp_path):
     got = dict(db._con.execute("SELECT id, uk FROM lines"))
     db.close()
     assert got[ids[0]] == "аа\nбб вв" and got[ids[1]] == "аа бб\nвв"
+
+
+def test_apply_fit_keeps_select_lists(tmp_path):
+    # STR_Select_*: every line is one choice / phrase; its line breaks are not wrapping
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("String", "STR_Select_Talk", "a", "aa a\nbb b", "аа а\nбб б")])
+    (i,) = db._con.execute("SELECT id FROM lines").fetchone()
+    db.save_result(i, "done", "аа а\nбб бб", 1, "m", [], [])
+    db.close()
+    apply_fit(tmp_path / "t.db", FIT)
+    db = StateDB(tmp_path / "t.db")
+    assert db._con.execute("SELECT uk FROM lines").fetchone()[0] == "аа а\nбб бб"
+    db.close()

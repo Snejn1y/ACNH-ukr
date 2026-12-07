@@ -62,8 +62,10 @@ class Fit:
     def limits(self, archive: str, en: str, ru: str) -> tuple:
         """(max line width, max lines per page) for the Ukrainian text of this string."""
         if archive in self.caps:
+            # the window's width, or EN's if wider; a single over-long RU line (the RU text has
+            # some, up to twice the window) must not widen the window for the Ukrainian text
             cap_w, cap_lines = self.caps[archive]
-            row_w = self._row((en, ru))[0]
+            row_w = self._row((en,))[0]
             return max(cap_w, row_w), max(cap_lines, self._row((ru,))[1])
         return self._row((en, ru))
 
@@ -105,13 +107,15 @@ def build_fit(romfs, db_path, path=FIT_FILE) -> Fit:
 
 
 SELECT_LISTS = ("STR_Select",)
+LAID_OUT = ("Bbs/",)        # bulletin-board notices: "★ title ★" line, then hand-wrapped text
 VARIANT_LABEL = re.compile(r"_[a-z]$")
 
 
 def is_phrase_list(archive: str, file: str, label: str) -> bool:
     """Strings whose lines are separate phrases (alternatives / choices), not wrapped text:
-    STR_Select_* menus and the villagers' *_a / *_b labels."""
-    return (file.rsplit("/", 1)[-1].startswith(SELECT_LISTS)
+    STR_Select_* menus and the villagers' *_a / *_b labels; also laid-out notices (Bbs/*) whose
+    first line is a title."""
+    return (file.rsplit("/", 1)[-1].startswith(SELECT_LISTS) or file.startswith(LAID_OUT)
             or (archive.startswith("Talk") and bool(VARIANT_LABEL.search(label or ""))))
 
 

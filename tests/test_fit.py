@@ -19,7 +19,9 @@ def test_measure_and_rewrap_in_font_units():
 def test_limits_window_or_own_lines():
     # a boxed archive: its window, unless the original itself was wider / longer
     assert FIT.limits("TalkX", "ab", "аб") == (60, 2)
-    assert FIT.limits("TalkX", "ab", "аааааааа\nб\nв") == (80, 3)
+    assert FIT.limits("TalkX", "AAAAAAAA", "аб") == (80, 2)        # EN wider: its width
+    # an over-long RU line does not widen the window (RU has some); more RU lines still count
+    assert FIT.limits("TalkX", "ab", "аааааааа\nб\nв") == (60, 3)
     # elsewhere: the string's own longest EN/RU line and line count
     assert FIT.limits("String", "AB AB", "абв") == (50, 1)
 
@@ -79,6 +81,20 @@ def test_apply_fit_keeps_villager_phrase_lists(tmp_path):
     # TalkNNpc labels *_a / *_b: every line is one alternative phrase
     db = StateDB(tmp_path / "t.db")
     db.upsert_entries([Entry("TalkX", "f", "010_a", "a\nb", "а\nб")])
+    (i,) = db._con.execute("SELECT id FROM lines").fetchone()
+    db.save_result(i, "done", "аа\nбб", 1, "m", [], [])
+    db.close()
+    apply_fit(tmp_path / "t.db", FIT)
+    db = StateDB(tmp_path / "t.db")
+    assert db._con.execute("SELECT uk FROM lines").fetchone()[0] == "аа\nбб"
+    db.close()
+
+
+def test_apply_fit_keeps_bulletin_board_layout(tmp_path):
+    # Bbs/* notices: a "★ title ★" line, then text; re-wrapping would merge the title
+    db = StateDB(tmp_path / "t.db")
+    # the window is 6 letters wide (own EN/RU lines), so a plain re-wrap would give "аа бб"
+    db.upsert_entries([Entry("System", "Bbs/Bbs_EventNotice", "x_Msg", "aaaaaa\nb", "аааааа\nб")])
     (i,) = db._con.execute("SELECT id FROM lines").fetchone()
     db.save_result(i, "done", "аа\nбб", 1, "m", [], [])
     db.close()

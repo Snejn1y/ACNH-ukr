@@ -1,0 +1,41 @@
+name: "✏️ Помилка в перекладі"
+description: Друкарська помилка, русизм, невдалий вираз, неправильний зміст, рід чи відмінок
+title: "[Переклад] "
+labels: ["переклад"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо, що допомагаєте! Скриншот — найкраща річ, яку можна додати (кнопка 📷 на лівому Joy-Con).
+  - type: textarea
+    id: text
+    attributes:
+      label: Текст у грі
+      description: Перепишіть фразу з помилкою (хоча б частину) — так її легше знайти.
+      placeholder: "Наприклад: «Ти отримав імперська скриня!»"
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Як має бути
+      description: Ваш варіант або що саме не так.
+      placeholder: "«Ти отримав імперську скриню!» — неправильний відмінок"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Де це
+      description: Хто говорить, яке меню, яка подія.
+      placeholder: "Тімі в Крамничці Нука, при продажу"
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Скриншот
+      description: Перетягніть зображення сюди.
+  - type: input
+    id: version
+    attributes:
+      label: Версія українізатора
+      placeholder: "v1.0.0"

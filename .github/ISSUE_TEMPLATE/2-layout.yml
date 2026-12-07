@@ -1,0 +1,28 @@
+name: "📐 Текст не влазить / обрізаний"
+description: Текст виходить за рамку, обрізаний, кнопки налазять одна на одну, дивні переноси
+title: "[Не влазить] "
+labels: ["не влазить"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для таких помилок **скриншот обов'язковий** — без нього важко зрозуміти, яке саме вікно.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Скриншот
+      description: Перетягніть зображення сюди.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Де це
+      placeholder: "Каталог Нукофона, назва предмета в банері"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версія українізатора
+      placeholder: "v1.0.0"

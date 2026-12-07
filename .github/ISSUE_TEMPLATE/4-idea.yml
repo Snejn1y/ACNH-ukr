@@ -1,0 +1,12 @@
+name: "💡 Пропозиція"
+description: Інший варіант імені, назви, терміна чи ідея щодо українізатора
+title: "[Ідея] "
+labels: ["пропозиція"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Пропозиція
+      description: Що змінити і чому так краще.
+    validations:
+      required: true

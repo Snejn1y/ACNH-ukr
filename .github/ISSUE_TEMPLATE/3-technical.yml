@@ -1,0 +1,39 @@
+name: "💥 Технічна проблема"
+description: Гра вилітає, зависає, текст не українською, мод не працює
+title: "[Технічне] "
+labels: ["технічне"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося
+      description: Що ви робили і що пішло не так.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Версія гри
+      description: На головному меню Switch → «+» на іконці гри → Оновлення програми.
+      placeholder: "2.0.6"
+    validations:
+      required: true
+  - type: input
+    id: atmo
+    attributes:
+      label: Версія Atmosphère і системи
+      placeholder: "Atmosphère 1.8.0, система 19.0.1"
+  - type: input
+    id: lang
+    attributes:
+      label: Мова консолі
+      placeholder: "Русский"
+  - type: input
+    id: version
+    attributes:
+      label: Версія українізатора
+      placeholder: "v1.0.0"
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Скриншот або код помилки

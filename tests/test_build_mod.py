@@ -156,3 +156,12 @@ def test_translation_valid_allows_en_page_breaks_where_ru_has_fewer():
     assert translation_valid(ru, "а{0.4}б{0.4}в", en)
     assert not translation_valid(ru, "а{0.4}б{0.4}в{0.4}г", en)      # more than EN has
     assert not translation_valid("а{0.4}б", "а{0.4}б{0.4}в", "a{0.4}b")  # EN has no more than RU
+
+
+def test_capitalisable_swaps_leading_ukrainian_i_for_latin_lookalike():
+    from acnhua.build_mod import capitalisable
+    tag = "{50.0:020000cd}"
+    assert capitalisable(tag + "імперська скриня") == tag + "iмперська скриня"
+    assert capitalisable("їдальня") == "ïдальня"
+    assert capitalisable("автомат і стіл") == "автомат і стіл"     # only the first letter
+    assert capitalisable(tag + "Автомат") == tag + "Автомат"

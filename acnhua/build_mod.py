@@ -90,6 +90,26 @@ def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
     return not (uk - ru) - allowed
 
 
+# The game capitalises the first letter of a name in lists and headers (catalogue, inventory)
+# with a table that only knows the Russian letters: і/ї stay small. Their Latin look-alikes
+# (same glyphs, same widths in the font) are capitalised.
+LATIN_LOOKALIKE = {"і": "i", "ї": "ï"}
+
+
+def capitalisable(markup: str) -> str:
+    """The String markup with a leading і/ї (after any tags) swapped for its Latin look-alike."""
+    parts = split_markup(markup)
+    for k, part in enumerate(parts):
+        if isinstance(part, Tag):
+            continue
+        if part and part[0] in LATIN_LOOKALIKE:
+            parts[k] = LATIN_LOOKALIKE[part[0]] + part[1:]
+            return "".join(str(x) for x in parts)
+        if part:
+            return markup
+    return markup
+
+
 def build(cfg) -> dict:
     """Write every *_EUru.sarc.zs into cfg.paths.mod_out. Returns {archive: replaced lines}."""
     src = Path(cfg.paths.romfs_message)
@@ -120,7 +140,7 @@ def build(cfg) -> dict:
                     print(f"warning: {archive}/{f}:{l}: done translation's tags differ from the "
                           f"RU line, RU kept")
                     continue
-                chosen[(f, l)] = markup
+                chosen[(f, l)] = capitalisable(markup) if archive == "String" else markup
             for (a, f, l), markup in overrides.items():
                 if a != archive:
                     continue

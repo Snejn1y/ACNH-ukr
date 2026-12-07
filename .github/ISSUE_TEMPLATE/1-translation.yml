@@ -28,7 +28,7 @@ body:
     attributes:
       label: Де це
       description: Хто говорить, яке меню, яка подія.
-      placeholder: "Тімі в Крамничці Нука, при продажу"
+      placeholder: "Тіммі в Крамничці Нука, при продажу"
   - type: textarea
     id: screenshot
     attributes:

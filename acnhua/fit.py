@@ -7,6 +7,7 @@ dialogue archives (BOXED) the Russian lines stop at one width and one number of 
 the string's own EN/RU lines are the limit, as before but measured in the font.
 """
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -104,6 +105,14 @@ def build_fit(romfs, db_path, path=FIT_FILE) -> Fit:
 
 
 SELECT_LISTS = ("STR_Select",)
+VARIANT_LABEL = re.compile(r"_[a-z]$")
+
+
+def is_phrase_list(archive: str, file: str, label: str) -> bool:
+    """Strings whose lines are separate phrases (alternatives / choices), not wrapped text:
+    STR_Select_* menus and the villagers' *_a / *_b labels."""
+    return (file.rsplit("/", 1)[-1].startswith(SELECT_LISTS)
+            or (archive.startswith("Talk") and bool(VARIANT_LABEL.search(label or ""))))
 
 
 def apply_fit(db_path, fit, dry_run=False, since=None) -> dict:
@@ -116,14 +125,13 @@ def apply_fit(db_path, fit, dry_run=False, since=None) -> dict:
     db = StateDB(db_path)
     try:
         rows = db._con.execute(
-            "SELECT id, archive, file, en, ru, uk, flags FROM lines WHERE status='done'"
+            "SELECT id, archive, file, label, en, ru, uk, flags FROM lines WHERE status='done'"
             + (" AND updated>=?" if since else ""), (since,) if since else ()).fetchall()
         changes = []
-        for id_, archive, file, en, ru, uk, flags in rows:
+        for id_, archive, file, label, en, ru, uk, flags in rows:
             out["done"] += 1
             limits = fit.limits(archive, en, ru)
-            # STR_Select_*: one choice / phrase per line; the line breaks are not wrapping
-            keep = file.rsplit("/", 1)[-1].startswith(SELECT_LISTS)
+            keep = is_phrase_list(archive, file, label)   # one phrase per line, not wrapping
             new = rewrap(uk, limits[0], fit.measure) if is_multiline(en, ru) and not keep else uk
             old_flags = json.loads(flags or "[]")
             new_flags = [f for f in old_flags if f != TOO_LONG]

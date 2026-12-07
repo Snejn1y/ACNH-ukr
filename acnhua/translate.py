@@ -2,6 +2,7 @@
 import re
 import struct
 import time
+from .fit import is_phrase_list
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -451,7 +452,8 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
                 return replace(best, attempts=attempts)
             prev_error = last_error = _summary(errs)
             continue
-        uk = rewrap(uk, max_len, measure)
+        if not is_phrase_list(entry.archive, entry.file, entry.label):   # one phrase per line
+            uk = rewrap(uk, max_len, measure)
         uk = restore_edges(uk, visible_text(entry.ru) if plain else masked.text)
         flags = soft_flags(entry.en, uk, rusisms, ru=entry.ru, limits=limits, measure=measure)
         if plain:

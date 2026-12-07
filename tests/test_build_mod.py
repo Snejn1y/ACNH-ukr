@@ -148,3 +148,11 @@ def test_copy_assets(tmp_path):
     sizes = copy_assets(tmp_path / "a", tmp_path / "rom", tmp_path / "mod")
     assert sizes == {"Model/X_EUru.bin": (4, 8)}
     assert (tmp_path / "mod/Model/X_EUru.bin.zs").is_file()
+
+
+def test_translation_valid_allows_en_page_breaks_where_ru_has_fewer():
+    from acnhua.build_mod import translation_valid
+    en, ru = "a{0.4}b{0.4}c", "а"
+    assert translation_valid(ru, "а{0.4}б{0.4}в", en)
+    assert not translation_valid(ru, "а{0.4}б{0.4}в{0.4}г", en)      # more than EN has
+    assert not translation_valid("а{0.4}б", "а{0.4}б{0.4}в", "a{0.4}b")  # EN has no more than RU

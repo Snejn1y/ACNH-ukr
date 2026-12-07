@@ -73,3 +73,16 @@ def test_apply_fit_keeps_select_lists(tmp_path):
     db = StateDB(tmp_path / "t.db")
     assert db._con.execute("SELECT uk FROM lines").fetchone()[0] == "аа а\nбб бб"
     db.close()
+
+
+def test_apply_fit_keeps_villager_phrase_lists(tmp_path):
+    # TalkNNpc labels *_a / *_b: every line is one alternative phrase
+    db = StateDB(tmp_path / "t.db")
+    db.upsert_entries([Entry("TalkX", "f", "010_a", "a\nb", "а\nб")])
+    (i,) = db._con.execute("SELECT id FROM lines").fetchone()
+    db.save_result(i, "done", "аа\nбб", 1, "m", [], [])
+    db.close()
+    apply_fit(tmp_path / "t.db", FIT)
+    db = StateDB(tmp_path / "t.db")
+    assert db._con.execute("SELECT uk FROM lines").fetchone()[0] == "аа\nбб"
+    db.close()

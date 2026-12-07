@@ -4,9 +4,9 @@
 
 **Фанатський українізатор Animal Crossing: New Horizons для Nintendo Switch (Atmosphère)**
 
-[![Завантажити](https://img.shields.io/github/v/release/Snejn1y/ACNH-?label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B8%D1%82%D0%B8&style=for-the-badge&color=2ea44f)](https://github.com/Snejn1y/ACNH-/releases/latest)
-[![Завантаження](https://img.shields.io/github/downloads/Snejn1y/ACNH-/total?label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D1%8C&style=for-the-badge&color=0969da)](https://github.com/Snejn1y/ACNH-/releases)
-[![Повідомити про помилку](https://img.shields.io/badge/%D0%BF%D0%BE%D0%B2%D1%96%D0%B4%D0%BE%D0%BC%D0%B8%D1%82%D0%B8-%D0%BF%D1%80%D0%BE%20%D0%BF%D0%BE%D0%BC%D0%B8%D0%BB%D0%BA%D1%83-d73a49?style=for-the-badge)](https://github.com/Snejn1y/ACNH-/issues/new/choose)
+[![Завантажити](https://img.shields.io/github/v/release/Snejn1y/ACNH-ukr?label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B8%D1%82%D0%B8&style=for-the-badge&color=2ea44f)](https://github.com/Snejn1y/ACNH-ukr/releases/latest)
+[![Завантаження](https://img.shields.io/github/downloads/Snejn1y/ACNH-ukr/total?label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D1%8C&style=for-the-badge&color=0969da)](https://github.com/Snejn1y/ACNH-ukr/releases)
+[![Повідомити про помилку](https://img.shields.io/badge/%D0%BF%D0%BE%D0%B2%D1%96%D0%B4%D0%BE%D0%BC%D0%B8%D1%82%D0%B8-%D0%BF%D1%80%D0%BE%20%D0%BF%D0%BE%D0%BC%D0%B8%D0%BB%D0%BA%D1%83-d73a49?style=for-the-badge)](https://github.com/Snejn1y/ACNH-ukr/issues/new/choose)
 
 </div>
 
@@ -31,16 +31,45 @@
 
 Іменники мають відмінки: гра пише «Ти отримав **імперську скриню**», а не «отримав імперська скриня». Окремо підігнано довжину рядків під вікна діалогів і банери назв предметів.
 
+## 📸 Як це виглядає
+
+<table>
+<tr>
+<td><img src="docs/img/isabelle.jpg" alt="Ізабель"></td>
+<td><img src="docs/img/villager.jpg" alt="Мешканка"></td>
+</tr>
+<tr>
+<td><img src="docs/img/blathers.jpg" alt="Блезерс"></td>
+<td><img src="docs/img/fishing.jpg" alt="Риболовля"></td>
+</tr>
+<tr>
+<td><img src="docs/img/catalog.jpg" alt="Каталог"></td>
+<td><img src="docs/img/inventory.jpg" alt="Кишені"></td>
+</tr>
+<tr>
+<td><img src="docs/img/nookphone.jpg" alt="Нукофон"></td>
+<td><img src="docs/img/nook-miles.jpg" alt="Нук-милі"></td>
+</tr>
+<tr>
+<td><img src="docs/img/letter.jpg" alt="Лист"></td>
+<td><img src="docs/img/bulletin.jpg" alt="Дошка оголошень"></td>
+</tr>
+<tr>
+<td><img src="docs/img/atm.jpg" alt="Банкомат"></td>
+<td><img src="docs/img/keyboard.jpg" alt="Українська клавіатура"></td>
+</tr>
+</table>
+
 ## 📦 Що потрібно
 
 - Nintendo Switch з **Atmosphère** (кастомна прошивка)
 - Animal Crossing: New Horizons, **версія 3.0.3** (на інших версіях не перевірено)
 - **Мова гри: русский** (усієї консолі або тільки цієї гри, див. [встановлення](#-встановлення)). Українізатор займає місце російської мови гри, бо в ній уже є відмінки й роди, потрібні українському тексту.
-  Потрібна версія замість англійської? [Напишіть нам](https://github.com/Snejn1y/ACNH-/issues/new/choose), і ми її зберемо.
+  Потрібна версія замість англійської? [Напишіть нам](https://github.com/Snejn1y/ACNH-ukr/issues/new/choose), і ми її зберемо.
 
 ## 🔧 Встановлення
 
-1. Завантаж `ACNH-UA-*.zip` з [останнього релізу](https://github.com/Snejn1y/ACNH-/releases/latest).
+1. Завантаж `ACNH-UA-*.zip` з [останнього релізу](https://github.com/Snejn1y/ACNH-ukr/releases/latest).
 2. Розпакуй архів у **корінь SD-карти**. Має вийти шлях
    `atmosphere/contents/01006F8002326000/romfs/…`
    Якщо система спитає, чи замінювати файли, погоджуйся.
@@ -77,7 +106,7 @@
 
 Ми хочемо, щоб переклад був якомога кращим, тож **будь-яке зауваження допоможе**: друкарська помилка, русизм, невдалий вираз, текст, що не влазить у вікно, чи переклад, який спотворює зміст.
 
-👉 **[Створити повідомлення](https://github.com/Snejn1y/ACNH-/issues/new/choose)**: виберіть тип і заповніть коротку форму.
+👉 **[Створити повідомлення](https://github.com/Snejn1y/ACNH-ukr/issues/new/choose)**: виберіть тип і заповніть коротку форму.
 
 Найкраще, що можна додати, — **скриншот** (кнопка 📷 на лівому Joy-Con; знімки лежать в «Альбомі», їх можна передати на телефон через QR-код). Також напишіть, **хто говорить або де це меню** і **як має бути**.
 

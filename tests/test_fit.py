@@ -102,3 +102,10 @@ def test_apply_fit_keeps_bulletin_board_layout(tmp_path):
     db = StateDB(tmp_path / "t.db")
     assert db._con.execute("SELECT uk FROM lines").fetchone()[0] == "аа\nбб"
     db.close()
+
+
+def test_rewrap_keeps_line_break_after_pause_tag():
+    # EN "I caught a squid!{pause}\nIt's off the hook!": the joke starts its own line
+    uk = "аа бб!{10.0:0a00}\nвв гг дд ее"            # "!" is not in the toy font: 20
+    assert rewrap(uk, 70, FIT.measure) == "аа бб!{10.0:0a00}\nвв гг\nдд ее"
+    assert rewrap("аа бб!{10.0:0a00} вв гг", 200, FIT.measure) == "аа бб!{10.0:0a00} вв гг"

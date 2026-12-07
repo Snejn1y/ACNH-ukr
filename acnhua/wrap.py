@@ -1,5 +1,11 @@
 """Greedy re-wrapping of Ukrainian markup within each {0.4}-delimited page."""
+import re
+
 from .checks import PAGE_BREAK, visible_text
+
+# a line break right after a pause tag ({10.0:...}) is deliberate, like EN's
+# "I caught a squid!{pause}\nIt's off the hook!": the second sentence starts a new line
+PAUSE_BREAK = re.compile(r"(\{10\.0:[0-9a-f]*\})\n")
 
 
 def _wrap_page(page: str, max_len, measure=len) -> str:
@@ -30,4 +36,10 @@ def rewrap(uk_markup: str, max_len, measure=len) -> str:
     max_len None joins each page into one line (no breaks)."""
     if max_len is None:
         max_len = float("inf")
-    return PAGE_BREAK.join(_wrap_page(p, max_len, measure) for p in uk_markup.split(PAGE_BREAK))
+    def page(p):
+        parts = PAUSE_BREAK.split(p)        # text, tag, text, tag, text ...
+        out = _wrap_page(parts[0], max_len, measure)
+        for k in range(1, len(parts), 2):
+            out += parts[k] + "\n" + _wrap_page(parts[k + 1], max_len, measure)
+        return out
+    return PAGE_BREAK.join(page(p) for p in uk_markup.split(PAGE_BREAK))

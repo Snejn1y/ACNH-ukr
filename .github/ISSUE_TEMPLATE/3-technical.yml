@@ -15,7 +15,7 @@ body:
     attributes:
       label: Версія гри
       description: На головному меню Switch → «+» на іконці гри → Оновлення програми.
-      placeholder: "2.0.6"
+      placeholder: "3.0.3"
     validations:
       required: true
   - type: input

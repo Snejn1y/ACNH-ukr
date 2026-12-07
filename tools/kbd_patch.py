@@ -4,7 +4,8 @@ The game links its own copy of the software keyboard; every layout is a UTF-16 t
 .rodata. The Russian one (ЙЦУКЕН) becomes Ukrainian in place, like the standard Ukrainian layout:
 ъ→ї ы→і э→є ё→' (both cases), and ґ/Ґ take the places of ` and ~ on that layout's symbols page.
 
-    python -E -X utf8 tools/kbd_patch.py <decompressed main.bin> <build id hex, NSO header 0x40> <out dir>
+    python -E -X utf8 tools/kbd_patch.py <decompressed main.bin> <build id hex, NSO header 0x40>
+(game 3.0.3: main build id FF1D1C05670DB6021C85B624A710B963) <out dir>
 writes <out dir>/<BUILD ID>.ips (IPS32: offsets are NSO offsets, i.e. image offset + 0x100).
 """
 import struct

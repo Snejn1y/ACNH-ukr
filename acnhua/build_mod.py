@@ -170,9 +170,45 @@ def build(cfg) -> dict:
             counts[archive] = n
     finally:
         db.close()
+    counts.update(build_swkbd(cfg, src.parent, out_dir.parent))
     sizes.update(copy_assets(Path(cfg.paths.assets), src.parent, out_dir.parent))
     write_size_table(src.parent, out_dir.parent, sizes)
     return counts
+
+
+def build_swkbd(cfg, romfs_root: Path, mod_root: Path) -> dict:
+    """The game's own keyboard messages (Swkbd/message/EUru/*.msbt.szs, Yaz0 MSBT). They have no
+    size-table entry. Returns {"Swkbd": replaced lines}, or {} without the romfs files."""
+    from .corpus import SWKBD_ARCHIVE, SWKBD_FILES, load_swkbd, swkbd_path
+    from .formats.rstb import yaz0_compress
+    db = StateDB(cfg.paths.db)
+    try:
+        done = db.done_lines(SWKBD_ARCHIVE)
+        ens = {(f, l): en for f, l, en in db._con.execute(
+            "SELECT file, label, en FROM lines WHERE archive=? AND status='done'", (SWKBD_ARCHIVE,))}
+    finally:
+        db.close()
+    n, found = 0, False
+    for name in SWKBD_FILES:
+        if not swkbd_path(romfs_root, "EUru", name).is_file():
+            continue
+        found = True
+        msbt = load_swkbd(romfs_root, "EUru", name)
+        changed = False
+        for i, label in enumerate(msbt.labels):
+            markup = done.get((name, label))
+            if not markup:
+                continue
+            if not translation_valid(raw_to_markup(msbt.messages[i]), markup, ens.get((name, label), "")):
+                print(f"warning: {SWKBD_ARCHIVE}/{name}:{label}: tags differ from the RU line, RU kept")
+                continue
+            msbt.messages[i] = markup_to_raw(markup)
+            changed, n = True, n + 1
+        if changed:
+            dst = swkbd_path(mod_root, "EUru", name)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(yaz0_compress(msbt.to_bytes()))
+    return {SWKBD_ARCHIVE: n} if found else {}
 
 
 def copy_assets(assets: Path, romfs_root: Path, mod_root: Path) -> dict:

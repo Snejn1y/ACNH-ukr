@@ -8,7 +8,7 @@ from pathlib import Path
 from .build_mod import build
 from .checks import build_charset
 from .config import load_config
-from .corpus import iter_corpus
+from .corpus import iter_corpus, iter_swkbd
 from .db import Selector, StateDB
 
 
@@ -149,6 +149,7 @@ def main(argv=None) -> int:
         db = StateDB(cfg.paths.db)
         try:
             n = db.upsert_entries(iter_corpus(cfg.paths.romfs_message))
+            n += db.upsert_entries(iter_swkbd(Path(cfg.paths.romfs_message).parent))
         finally:
             db.close()
         print(f"init: {n} new lines added")

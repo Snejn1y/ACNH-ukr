@@ -66,13 +66,16 @@ def _has(markup: str, kind) -> bool:
 
 
 PAGE_BREAK_TAG = "{0.4}"
+PLAYER_GENDER = ("variant", 50, 6, "", 2)    # masculine|feminine by the player's gender
 
 
 def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
     """A done translation may differ from RU where the pipeline means it to: its own number of
     case tables (none for an indeclinable name) and song syllables, its own name gender, and
     EN insertions RU dropped
-    (checks.en_extras), EN page breaks where RU has fewer pages. Every other tag must be there exactly as in RU."""
+    (checks.en_extras), EN page breaks where RU has fewer pages, more player-gender variants
+    (Ukrainian verbs show the player's gender where RU found a neutral wording). Every other tag
+    must be there exactly as in RU."""
     from .checks import en_extras
     if override_valid(ru_markup, markup):
         return True
@@ -87,7 +90,9 @@ def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
     if en and en.count(PAGE_BREAK_TAG) > ru_markup.count(PAGE_BREAK_TAG):
         (pb,) = [t for t in split_markup(PAGE_BREAK_TAG) if isinstance(t, Tag)]
         allowed[_loose_key(pb)] += en.count(PAGE_BREAK_TAG) - ru_markup.count(PAGE_BREAK_TAG)
-    return not (uk - ru) - allowed
+    extra = (uk - ru) - allowed
+    extra.pop(PLAYER_GENDER, None)
+    return not extra
 
 
 # The game capitalises the first letter of a name in lists and headers (catalogue, inventory)

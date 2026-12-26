@@ -165,3 +165,13 @@ def test_capitalisable_swaps_leading_ukrainian_i_for_latin_lookalike():
     assert capitalisable("їдальня") == "ïдальня"
     assert capitalisable("автомат і стіл") == "автомат і стіл"     # only the first letter
     assert capitalisable(tag + "Автомат") == tag + "Автомат"
+
+
+def test_translation_may_add_player_gender_variants():
+    from acnhua.build_mod import translation_valid
+    from acnhua.tags import encode_variants
+    v = str(encode_variants(50, 6, "", ["в", "ла"]))
+    assert translation_valid("Спасибо за письмо!", "Дякую, що написа" + v + "!")
+    # but RU's own variant must not be lost, and no other variant tag may be added
+    assert not translation_valid("Ты приш" + v, "Ти тут")
+    assert not translation_valid("Привет", "Привіт" + str(encode_variants(50, 17, "", ["а", "б"])))

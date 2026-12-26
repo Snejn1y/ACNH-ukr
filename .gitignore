@@ -18,3 +18,7 @@ ref/
 
 # the owner's raw screenshots (README uses docs/img)
 docs/screenshots/
+
+# built from the game's own files (tools/*.py make them); only our own art in assets/src is published
+assets/romfs/
+assets/**/*.zs

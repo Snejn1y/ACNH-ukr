@@ -49,3 +49,24 @@ def test_is_multiline():
     assert is_multiline("Pick a resident\nto move.", "Кто должен переехать?")
     assert is_multiline("Pick one.", "Кто должен\nпереехать?")
     assert not is_multiline("a{0.4}b", "в{0.4}г")
+
+
+def test_rewrap_keeps_the_break_after_a_page_heading():
+    s = "Подія: {0.3:0100}Обон{0.3:ffff}\nВідзначається в Японії.{0.4}{0.3:0100}Карта{0.3:ffff}\nТут видно острів."
+    assert rewrap(s, 60) == s
+
+
+def test_rewrap_still_joins_a_coloured_word_inside_a_sentence():
+    s = "{0.3:0100}Ведучий{0.3:ffff}\nграє як завжди."
+    assert rewrap(s, 60) == "{0.3:0100}Ведучий{0.3:ffff} грає як завжди."
+
+
+def test_rewrap_keeps_the_break_before_small_print():
+    s = "Ім'я підходить?\n{0.2:4b00}{0.3:0600}Усім має бути комфортно.{0.3:ffff}{0.2:6400}"
+    assert rewrap(s, 90) == s
+    s = "{0.2:4b00}Місце печатки{0.2:6400}\n{0.3:0100}Тиха лавка{0.3:ffff}"
+    assert rewrap(s, 90) == s
+
+
+def test_rewrap_joins_a_size_change_inside_a_sentence():
+    assert rewrap("четверте\n{0.2:4b00}чи шосте{0.2:6400} число", 60) == "четверте {0.2:4b00}чи шосте{0.2:6400} число"

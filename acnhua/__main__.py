@@ -1,4 +1,4 @@
-"""CLI: python -E -m acnhua <init|translate|build|status|requeue|dashboard|names|series|critters|fit|review>
+"""CLI: python -E -m acnhua <init|translate|build|pack|status|requeue|dashboard|names|series|critters|fit|review>
 (run from the repo root)."""
 import argparse
 import os
@@ -100,6 +100,7 @@ def main(argv=None) -> int:
     _add_selector(t)
     t.add_argument("--max-minutes", type=float, default=None)
     sub.add_parser("build", help="write the mod archives")
+    sub.add_parser("pack", help="zip the built mod for a release, write the console branch's tree")
     sub.add_parser("dashboard", help="rewrite state/dashboard.html and print its path")
     s = sub.add_parser("status", help="counts per status")
     s.add_argument("--pilot", action="store_true")
@@ -158,6 +159,10 @@ def main(argv=None) -> int:
     elif args.cmd == "translate":
         from .translate import run
         print(run(cfg, _selector(cfg, args), args.max_minutes, priority=cfg.bulk_order))
+    elif args.cmd == "pack":
+        from .package import pack
+        # mod_out is <mod>/atmosphere/contents/<title id>/romfs/Message
+        print(pack(Path(cfg.paths.mod_out).parents[4], cfg.version))
     elif args.cmd == "build":
         counts = build(cfg)
         for a, n in counts.items():

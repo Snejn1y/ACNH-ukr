@@ -36,6 +36,7 @@ class Config:
     ollama: Ollama
     pilot: Pilot
     bulk_order: list = field(default_factory=list)   # archives `translate --all` does first
+    version: str = ""   # of the release `pack` makes
 
 
 def load_config(path="config.toml") -> Config:
@@ -49,4 +50,5 @@ def load_config(path="config.toml") -> Config:
                [float(t) for t in o["temperatures"]]),
         Pilot(list(d["pilot"]["archives"]), list(d["pilot"]["file_prefixes"])),
         list(d.get("bulk", {}).get("order", [])),
+        d.get("mod", {}).get("version", ""),
     )

@@ -117,9 +117,15 @@
 
 Розпакуй новий архів так само, із заміною файлів.
 
+**Через [Кефір Хаб](https://github.com/rashevskyv/kefir-hub)** (від версії українізатора 1.2.2) можна оновлюватися прямо на консолі, без комп'ютера. Хаб показує версію перекладу у списку модів гри, а новий переклад — в **Оновлювач → Програми**, рядок «Animal Crossing: українською». Він завантажує лише змінені файли; перше оновлення завантажить усі, близько 7 МБ. Щоб Хаб перевіряв оновлення сам, увімкни **Налаштування → Загальний → Автооновлення → Програми та папки**.
+
+- Рядка немає? Вибери «Додати синхронізацію папки», встав посилання `https://github.com/Snejn1y/ACNH-ukr/tree/console/atmosphere` і вкажи теку `/atmosphere`.
+- Оновлюй, коли переклад у Хабі увімкнено.
+- Якщо ти вимикав переклад у Хабі й увімкнув знову, після оновлення перемикач може заблокуватися: на карті лежать дві копії. Видали теку `atmosphere/contents/01006F8002326000/enabled_Ukrainian/romfs`.
+
 ### Видалення
 
-Видали теку `atmosphere/contents/01006F8002326000` (якщо там немає інших твоїх модів для цієї гри) або лише `romfs/Message`, `romfs/Model`, `romfs/Layout`, `romfs/Swkbd` і файл `romfs/System/Resource/ResourceSizeTable.srsizetable`. Ще видали теку `atmosphere/exefs_patches/acnh_ua_keyboard` (там лежить патч клавіатури).
+Видали теку `atmosphere/contents/01006F8002326000` (якщо там немає інших твоїх модів для цієї гри) або лише `romfs/Message`, `romfs/Model`, `romfs/Layout`, `romfs/Swkbd` і файл `romfs/System/Resource/ResourceSizeTable.srsizetable`. Ще видали теку `atmosphere/exefs_patches/acnh_ua_keyboard` (там лежить патч клавіатури) і теку `enabled_Ukrainian` поруч із `romfs`. Якщо користуєшся Кефір Хабом, прибери переклад і з **Оновлювач → Програми**, інакше оновлення поверне файли.
 
 ## ⌨️ Українська клавіатура
 
@@ -156,6 +162,7 @@
 ```
 pip install -r requirements.txt
 python -m acnhua build        # мод → mod/atmosphere
+python -m acnhua pack         # архів релізу і тека для гілки console
 python -m pytest              # тести
 ```
 

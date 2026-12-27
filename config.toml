@@ -1,3 +1,7 @@
+[mod]
+# raised for every release: the archive's name and the version Kefir Hub shows
+version = "1.2.2"
+
 [paths]
 romfs_message = "romfs/Message"
 db = "state/acnhua.db"

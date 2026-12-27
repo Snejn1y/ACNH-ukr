@@ -109,3 +109,22 @@ def test_rewrap_keeps_line_break_after_pause_tag():
     uk = "аа бб!{10.0:0a00}\nвв гг дд ее"            # "!" is not in the toy font: 20
     assert rewrap(uk, 70, FIT.measure) == "аа бб!{10.0:0a00}\nвв гг\nдд ее"
     assert rewrap("аа бб!{10.0:0a00} вв гг", 200, FIT.measure) == "аа бб!{10.0:0a00} вв гг"
+
+
+def test_letters_are_measured_in_their_own_font():
+    letter = Fit({"а": 7}, {"Mail": (70, 6)})
+    fit = Fit(FIT.widths, FIT.caps, letter)
+    assert fit.face("Mail") is letter and fit.face("TalkX") is fit and FIT.face("Mail") is FIT
+
+
+def test_width_keeps_room_for_insertions():
+    from acnhua.fit import ITEM, NAME
+    assert FIT.width("аа {110.1}") == 30 + NAME
+    assert FIT.width("{125.0:0000}") == ITEM
+    assert FIT.width("а{110.0}") == 10 + FIT.measure("…")
+    assert FIT.width("а{40.2:00cd0000}{0.3:ffff}") == 10
+
+
+def test_balloon_width_ignores_a_wider_english_line():
+    fit = Fit({"a": 10, "A": 10, "б": 10}, {"Tutorials": (60, 3)})
+    assert fit.limits("Tutorials", "AAAAAAAA", "б") == (60, 3)

@@ -70,3 +70,27 @@ def test_rewrap_keeps_the_break_before_small_print():
 
 def test_rewrap_joins_a_size_change_inside_a_sentence():
     assert rewrap("четверте\n{0.2:4b00}чи шосте{0.2:6400} число", 60) == "четверте {0.2:4b00}чи шосте{0.2:6400} число"
+
+
+def _w(s):
+    from acnhua.tags import Tag, split_markup
+    return len(visible_text(s)) + 4 * sum(isinstance(t, Tag) and t.group == 110 and t.type == 1
+                                          for t in split_markup(s))
+
+
+def _name(s):
+    return "{110.1}" in s
+
+
+def test_rewrap_leaves_text_after_a_name_to_the_game():
+    s = "аа бб\nвв {110.1} гг\nдд ее жж"
+    assert rewrap(s, 5, len, _w, _name) == "аа бб\nвв {110.1} гг дд ее жж"
+    assert rewrap(s, 5, len, _w) == "аа бб\nвв\n{110.1}\nгг дд\nее жж"      # a window: room is kept
+
+
+def test_split_pages_breaks_between_sentences():
+    from acnhua.wrap import split_pages
+    s = "Аа бб.\nВв гг\nдд ее.{10.2} {40.2:00cd0000}Жж\nзз ии."
+    assert split_pages(s, 6, 3, _w) == "Аа бб.\nВв гг\nдд ее.{10.2}{0.4}{40.2:00cd0000}Жж зз\nии."
+    assert split_pages("Аа бб.\nВв гг.", 6, 3, _w) == "Аа бб.\nВв гг."
+    assert split_pages("аа бб\nвв гг\nдд ее\nжж", 6, 3, _w) == "аа бб\nвв гг\nдд ее\nжж"   # one sentence

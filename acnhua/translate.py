@@ -331,8 +331,8 @@ def _translate_name(entry, cfg, terms, name_lines, rusisms, llm, charset, hints=
             prev_error = last_error if name_failed else None
             continue
         flags = (soft_flags(entry.en, uk, rusisms, ru=entry.ru,
-                            limits=fit.limits(entry.archive, entry.en, entry.ru),
-                            measure=fit.measure) if fit else soft_flags(entry.en, uk, rusisms))
+                            limits=fit.face(entry.archive).limits(entry.archive, entry.en, entry.ru),
+                            measure=fit.face(entry.archive).measure) if fit else soft_flags(entry.en, uk, rusisms))
         flags += extra
         return Result("done", uk, attempts, model, flags, list(terms))
     flags = [f"last_error:{last_error}"[:LAST_ERROR_MAX]] if last_error else []
@@ -400,7 +400,7 @@ def translate_entry(entry, cfg, glossary, rusisms, llm=chat, charset=None, names
     masked = mask(entry.en if en_template else entry.ru)
     # single-line sources (UI strings) never get line breaks; too_long still flags overflow
     if fit:
-        limits, measure = fit.limits(entry.archive, entry.en, entry.ru), fit.measure
+        limits, measure = fit.face(entry.archive).limits(entry.archive, entry.en, entry.ru), fit.face(entry.archive).measure
     else:
         limits, measure = line_limits(entry.en, entry.ru), len
     max_len = limits[0] if is_multiline(entry.en, entry.ru) else None

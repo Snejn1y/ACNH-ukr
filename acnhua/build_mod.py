@@ -66,6 +66,7 @@ def _has(markup: str, kind) -> bool:
 
 
 PAGE_BREAK_TAG = "{0.4}"
+PAGE_CHARS = 40          # a full page is about 90
 PLAYER_GENDER = ("variant", 50, 6, "", 2)    # masculine|feminine by the player's gender
 
 
@@ -76,7 +77,7 @@ def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
     (checks.en_extras), EN page breaks where RU has fewer pages, more player-gender variants
     (Ukrainian verbs show the player's gender where RU found a neutral wording). Every other tag
     must be there exactly as in RU."""
-    from .checks import en_extras
+    from .checks import en_extras, visible_text
     if override_valid(ru_markup, markup):
         return True
     # no case table is fine (an indeclinable name: барбекю), no syllables is not (a song)
@@ -87,9 +88,12 @@ def translation_valid(ru_markup: str, markup: str, en: str = "") -> bool:
         return False
     allowed = Counter(_loose_key(t) for t in en_extras(en, ru_markup)) if en else Counter()
     # where RU has fewer pages than EN (RU wrote another text), the EN page breaks may be used
-    if en and en.count(PAGE_BREAK_TAG) > ru_markup.count(PAGE_BREAK_TAG):
+    # and a long text may have a page for every PAGE_CHARS letters (wrap.split_pages: the game
+    # would turn the page after 3 lines anyway)
+    pages = max(en.count(PAGE_BREAK_TAG), len(visible_text(markup)) // PAGE_CHARS)
+    if en and pages > ru_markup.count(PAGE_BREAK_TAG):
         (pb,) = [t for t in split_markup(PAGE_BREAK_TAG) if isinstance(t, Tag)]
-        allowed[_loose_key(pb)] += en.count(PAGE_BREAK_TAG) - ru_markup.count(PAGE_BREAK_TAG)
+        allowed[_loose_key(pb)] += pages - ru_markup.count(PAGE_BREAK_TAG)
     extra = (uk - ru) - allowed
     extra.pop(PLAYER_GENDER, None)
     return not extra

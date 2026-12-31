@@ -94,3 +94,19 @@ def test_split_pages_breaks_between_sentences():
     assert split_pages(s, 6, 3, _w) == "Аа бб.\nВв гг\nдд ее.{10.2}{0.4}{40.2:00cd0000}Жж зз\nии."
     assert split_pages("Аа бб.\nВв гг.", 6, 3, _w) == "Аа бб.\nВв гг."
     assert split_pages("аа бб\nвв гг\nдд ее\nжж", 6, 3, _w) == "аа бб\nвв гг\nдд ее\nжж"   # one sentence
+
+
+def test_rewrap_keeps_the_score_line_and_the_starred_title():
+    t = "Бали: {90.8:0000}. Ранг: {140.4:00cd}.\n☆Порада☆\nаа бб\nвв"
+    assert rewrap(t, 100) == "Бали: {90.8:0000}. Ранг: {140.4:00cd}.\n☆Порада☆\nаа бб вв"
+
+
+def test_rewrap_keeps_a_list_of_insertions():
+    t = "Товари\nдня\n{50.3}{125.0:0000}\n{50.3}{125.0:0100}"
+    assert rewrap(t, 100) == "Товари дня\n{50.3}{125.0:0000}\n{50.3}{125.0:0100}"
+    t = "{110.8}{110.0}\n{110.8}{110.0}\nаа\nбб{0.4}вв"
+    assert rewrap(t, 100) == "{110.8}{110.0}\n{110.8}{110.0}\nаа бб{0.4}вв"
+
+
+def test_rewrap_joins_a_single_insertion_line():
+    assert rewrap("аа\n{125.0:0000}\nбб", 100) == "аа {125.0:0000} бб"

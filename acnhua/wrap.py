@@ -18,6 +18,15 @@ SIZE_BREAK = re.compile(
     r"(\{0\.2:[^{}]*\}(?:\{[^{}]*\})*\n(?=(?:\{[^{}]*\})*[«\"(0-9A-ZА-ЯҐЄІЇ])"
     r"|\n(?=(?:\{[^{}]*\})*\{0\.2:[^{}]*\}(?:\{[^{}]*\})*[«\"(0-9A-ZА-ЯҐЄІЇ]))")
 
+# lines of their own in the letters of the Happy Home Academy: the score ("Бали: {90.8}. Ранг:
+# {140.4}.") and the "☆ title ☆" under it
+ROW_BREAK = re.compile(r"([^\n{]*\{90\.8:[^{}]*\}[^\n{]*\{140\.4:[^{}]*\}\.|☆[^☆\n]+☆)\n")
+# two or more lines in a row with nothing but an insertion: a list (the goods on the shop's sign) or
+# a name said over and over
+_INSERTION = (r"(?:\{(?:0|10|20|40|50)\.[^{}]*\})*\{(?:90|110|115|125|135|140)\.(?!0\})[^{}]*\}"
+              r"(?:\{[^{}]*\})*")
+LIST_BREAK = re.compile(rf"(?:^|\n)({_INSERTION}(?:\n{_INSERTION})+)(?=\n|$)")
+
 
 def _wrap_page(page: str, max_len, measure=len, width=None, unknown=None) -> str:
     width = width or (lambda markup: measure(visible_text(markup)))
@@ -57,6 +66,14 @@ def rewrap(uk_markup: str, max_len, measure=len, width=None, unknown=None) -> st
     if max_len is None:
         max_len = float("inf")
     def page(p):
+        m = ROW_BREAK.match(p)
+        if m:
+            return _wrap_page(m[1], max_len, measure, width, unknown) + "\n" + page(p[m.end():])
+        m = LIST_BREAK.search(p)
+        if m:
+            before, after = p[:m.start()], p[m.end():]
+            return ((page(before) + "\n" if before else "") + m[1]
+                    + ("\n" + page(after[1:]) if after else ""))
         m = SIZE_BREAK.search(p)
         if m and visible_text(p[:m.start()]).strip():
             return page(p[:m.start()] + m[1][:-1]) + "\n" + page(p[m.end():])

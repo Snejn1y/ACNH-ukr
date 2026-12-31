@@ -31,7 +31,7 @@ LETTER_WIDTH = 18950
 
 # Room for what the game inserts, in font units ("…" is measured). A name: 10 letters, as wide as
 # the room the Russian lines leave for {110.5} and {110.6}; items as in the English lines.
-NAME, ITEM, NUMBER = 7000, 11000, 3500
+NAME, ITEM, NUMBER, RANK = 7000, 11000, 3500, 2000
 _NAMES_110 = {1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 15, 17, 31, 33, 34}
 
 
@@ -46,6 +46,8 @@ def reserve(tag: Tag) -> int:
         return NAME
     if g == 125 or g == 135 or (g, t) in ((150, 0), (150, 3)):
         return ITEM
+    if (g, t) == (140, 4):          # the Happy Home Academy's rank: "А+"
+        return RANK
     if g == 140:
         return ITEM
     if g == 90:
